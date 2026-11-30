@@ -1,0 +1,44 @@
+name: Atualizacao Diaria do Instagram
+
+on:
+  schedule:
+    # Executa todos os dias às 10:00 AM (Horário de Brasília: UTC-3 -> 13:00 UTC)
+    - cron: '0 13 * * *'
+  workflow_dispatch: # Permite execução manual a qualquer momento via painel do GitHub Actions
+
+permissions:
+  contents: write
+
+jobs:
+  sync-instagram:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do Repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar Dependências
+        run: |
+          pip install requests
+
+      - name: Executar Script de Atualização
+        env:
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+        run: |
+          python scripts/update_instagram.py
+
+      - name: Salvar e Publicar Alterações no GitHub
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets/instagram/ index.html
+          if git diff --staged --quiet; then
+            echo "Nenhuma alteração ou novo post encontrado."
+          else
+            git commit -m "chore(instagram): atualizacao automatica das 10h [skip ci]"
+            git push origin main
+          fi
