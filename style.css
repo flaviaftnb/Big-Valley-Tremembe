@@ -1426,6 +1426,42 @@ h1, h2, h3, h4, h5, h6, .section-title, .title-display {
   transform: translateY(0);
 }
 
+/* Card Dinâmico com Foto do Feed do Instagram */
+.insta-post-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.insta-post-card:hover .insta-post-img {
+  transform: scale(1.08);
+}
+
+.insta-img-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(10, 10, 10, 0.55);
+  backdrop-filter: blur(2px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.insta-post-card:hover .insta-img-overlay {
+  opacity: 1;
+}
+
 /* Botão Seguir */
 .social-feed-footer {
   margin-top: 0.5rem;
