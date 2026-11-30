@@ -1467,6 +1467,13 @@ h1, h2, h3, h4, h5, h6, .section-title, .title-display {
   opacity: 1;
 }
 
+.insta-img-overlay .insta-view-label {
+  position: relative;
+  bottom: auto;
+  opacity: 1;
+  transform: none;
+}
+
 /* Botão Seguir */
 .social-feed-footer {
   margin-top: 0.5rem;
