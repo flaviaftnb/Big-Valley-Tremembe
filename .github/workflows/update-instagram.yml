@@ -2,8 +2,8 @@ name: Atualizacao Diaria do Instagram
 
 on:
   schedule:
-    # Executa todos os dias às 10:00 AM (Horário de Brasília: UTC-3 -> 13:00 UTC)
-    - cron: '0 13 * * *'
+    # Executa todos os dias às 07:00 AM (Horário de Brasília: UTC-3 -> 10:00 UTC)
+    - cron: '0 10 * * *'
   workflow_dispatch: # Permite execução manual a qualquer momento via painel do GitHub Actions
 
 permissions:
@@ -23,10 +23,11 @@ jobs:
 
       - name: Instalar Dependências
         run: |
-          pip install requests
+          pip install requests instaloader
 
       - name: Executar Script de Atualização
         env:
+          BEHOLD_FEED_URL: ${{ secrets.BEHOLD_FEED_URL }}
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
         run: |
           python scripts/update_instagram.py
@@ -39,6 +40,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "Nenhuma alteração ou novo post encontrado."
           else
-            git commit -m "chore(instagram): atualizacao automatica das 10h [skip ci]"
+            git commit -m "chore(instagram): atualizacao automatica diaria das 07h"
             git push origin main
           fi

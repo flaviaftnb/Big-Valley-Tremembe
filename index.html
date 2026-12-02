@@ -398,11 +398,11 @@
       <!-- Carrossel com os 4 Últimos Posts do Instagram -->
       <div class="insta-carousel-wrapper">
         <div class="insta-carousel-track" id="instaFeedTrack">
-          
-          <!-- Post 1: Já somos 100 -->
+          <!-- INSTA_FEED_START -->
+          <!-- Post 1 -->
           <article class="insta-post-card">
-            <a href="https://www.instagram.com/p/DgWOJZGNdKE/" target="_blank" rel="noopener noreferrer" class="insta-card-link" aria-label="Ver Post no Instagram: Já somos 100">
-              <img src="assets/instagram/post_1.jpg" alt="Já somos 100 seguidores - Tremembé Big Valley" class="insta-post-img" loading="lazy">
+            <a href="https://www.instagram.com/bigvalleytremembe/reel/DgaO3FsBs9u/" target="_blank" rel="noopener noreferrer" class="insta-card-link" aria-label="Ver Post 1 no Instagram">
+              <img src="assets/instagram/post_1.jpg?v=DgaO3FsBs9u" alt="Nossa seletiva foi um sucesso! - Tremembé Big Valley" class="insta-post-img" loading="lazy">
               <div class="insta-img-overlay">
                 <svg class="insta-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
@@ -414,10 +414,10 @@
             </a>
           </article>
 
-          <!-- Post 2: O primeiro voo começa aqui -->
+          <!-- Post 2 -->
           <article class="insta-post-card">
-            <a href="https://www.instagram.com/p/DgU-uRRB2qI/" target="_blank" rel="noopener noreferrer" class="insta-card-link" aria-label="Ver Post no Instagram: O primeiro voo começa aqui">
-              <img src="assets/instagram/post_2.jpg" alt="O primeiro voo começa aqui - Tremembé Big Valley" class="insta-post-img" loading="lazy">
+            <a href="https://www.instagram.com/bigvalleytremembe/reel/DgXqkT_haiQ/" target="_blank" rel="noopener noreferrer" class="insta-card-link" aria-label="Ver Post 2 no Instagram">
+              <img src="assets/instagram/post_2.jpg?v=DgXqkT_haiQ" alt="Um passarinho me contou - Tremembé Big Valley" class="insta-post-img" loading="lazy">
               <div class="insta-img-overlay">
                 <svg class="insta-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
@@ -429,10 +429,10 @@
             </a>
           </article>
 
-          <!-- Post 3: Toda grande história tem um começo -->
+          <!-- Post 3 -->
           <article class="insta-post-card">
-            <a href="https://www.instagram.com/p/DgS-d-wBfCu/" target="_blank" rel="noopener noreferrer" class="insta-card-link" aria-label="Ver Post no Instagram: Toda grande história tem um começo">
-              <img src="assets/instagram/post_3.jpg" alt="Toda grande história tem um começo - Tremembé Big Valley" class="insta-post-img" loading="lazy">
+            <a href="https://www.instagram.com/bigvalleytremembe/p/DgWOJZGNdKE/" target="_blank" rel="noopener noreferrer" class="insta-card-link" aria-label="Ver Post 3 no Instagram">
+              <img src="assets/instagram/post_3.jpg?v=DgWOJZGNdKE" alt="Já somos 100 seguidores - Tremembé Big Valley" class="insta-post-img" loading="lazy">
               <div class="insta-img-overlay">
                 <svg class="insta-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
@@ -444,21 +444,21 @@
             </a>
           </article>
 
-          <!-- Post 4 / Siga no Instagram -->
+          <!-- Post 4 -->
           <article class="insta-post-card">
-            <a href="https://www.instagram.com/bigvalleytremembe/" target="_blank" rel="noopener noreferrer" class="insta-card-link" aria-label="Acompanhe novidades no Instagram @bigvalleytremembe">
-              <div class="insta-post-content">
+            <a href="https://www.instagram.com/bigvalleytremembe/p/DgU-uRRB2qI/" target="_blank" rel="noopener noreferrer" class="insta-card-link" aria-label="Ver Post 4 no Instagram">
+              <img src="assets/instagram/post_4.jpg?v=DgU-uRRB2qI" alt="O primeiro voo começa aqui - Tremembé Big Valley" class="insta-post-img" loading="lazy">
+              <div class="insta-img-overlay">
                 <svg class="insta-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
                   <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
                 </svg>
-                <span class="insta-post-label" style="font-size: clamp(1.15rem, 1.8vw, 1.5rem); text-align: center;">SIGA NOSSO INSTAGRAM</span>
-                <span class="insta-view-label">Ver Perfil →</span>
+                <span class="insta-view-label">Ver no Instagram →</span>
               </div>
             </a>
           </article>
-
+          <!-- INSTA_FEED_END -->
         </div>
       </div>
 
@@ -706,24 +706,34 @@
 
     startSlideTimer();
 
-    // Carregar feed dinâmico do Instagram caso posts.json exista
-    fetch('assets/instagram/posts.json')
+    // Carregar feed dinâmico do Instagram caso posts.json exista (com cache-busting)
+    fetch('assets/instagram/posts.json?t=' + Date.now(), { cache: 'no-store' })
       .then(res => res.json())
       .then(posts => {
         if (!Array.isArray(posts) || posts.length === 0) return;
         const track = document.getElementById('instaFeedTrack');
         if (!track) return;
-        
-        const hasImages = posts.some(p => p.image);
-        if (!hasImages) return; // Mantém os cards estilizados atuais se não houver imagens baixadas
+
+        const validPosts = posts.filter(p => p && p.image);
+        if (validPosts.length === 0) return; // Mantém os cards estáticos se não houver imagens válidas
+
+        const escapeAttr = (str) => String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
 
         track.innerHTML = '';
-        posts.slice(0, 4).forEach((post, i) => {
+        validPosts.slice(0, 4).forEach((post, i) => {
           const article = document.createElement('article');
           article.className = 'insta-post-card';
+          const ver = encodeURIComponent(post.id || String(i + 1));
+          const permalink = escapeAttr(post.permalink || 'https://www.instagram.com/bigvalleytremembe/');
+          const caption = escapeAttr(post.caption || 'Post Instagram Big Valley');
+          const imgSrc = escapeAttr(post.image) + '?v=' + ver;
           article.innerHTML = `
-            <a href="${post.permalink || 'https://www.instagram.com/bigvalleytremembe/'}" target="_blank" rel="noopener noreferrer" class="insta-card-link" aria-label="Ver Post ${i + 1} no Instagram">
-              <img src="${post.image}" alt="${post.caption || 'Post Instagram Big Valley'}" class="insta-post-img" loading="lazy">
+            <a href="${permalink}" target="_blank" rel="noopener noreferrer" class="insta-card-link" aria-label="Ver Post ${i + 1} no Instagram">
+              <img src="${imgSrc}" alt="${caption}" class="insta-post-img" loading="lazy">
               <div class="insta-img-overlay">
                 <svg class="insta-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
@@ -737,7 +747,7 @@
           track.appendChild(article);
         });
 
-        if (posts.length < 4) {
+        if (validPosts.length < 4) {
           const followCard = document.createElement('article');
           followCard.className = 'insta-post-card';
           followCard.innerHTML = `
