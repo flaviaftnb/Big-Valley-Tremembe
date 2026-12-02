@@ -1,0 +1,1018 @@
+/* ========================================================
+   PÁGINA: FAÇA PARTE DA NOSSA EQUIPE (faca-parte.html)
+   Identidade Visual Oficial Tremembé Big Valley
+   ======================================================== */
+
+:root {
+  --fp-gold: #D4A017;
+  --fp-gold-bright: #E5AE19;
+  --fp-gold-hover: #F0B31E;
+  --fp-black: #0A0A0A;
+  --fp-surface: #121212;
+  --fp-surface-elevated: #171717;
+  --fp-border-subtle: rgba(255, 255, 255, 0.11);
+  --fp-border-gold: rgba(212, 160, 23, 0.45);
+  --fp-cream: #FFFCEF;
+  --fp-text-muted: #CFCFCF;
+  --fp-card-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+/* Container padrão alinhado ao site principal */
+.fp-container {
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 2rem;
+  position: relative;
+  z-index: 2;
+}
+
+/* Cabeçalhos de Seção */
+.fp-section-head {
+  text-align: center;
+  max-width: 820px;
+  margin: 0 auto 3.2rem;
+}
+
+.fp-section-head--left {
+  text-align: left;
+  margin: 0 0 2.8rem;
+}
+
+.fp-eyebrow {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--fp-gold);
+  margin-bottom: 0.85rem;
+}
+
+.fp-section-title {
+  font-family: var(--font-title);
+  font-size: clamp(2.5rem, 4.4vw, 3.9rem);
+  line-height: 0.98;
+  color: #FFFFFF;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.fp-section-title--dark {
+  color: #0A0A0A;
+}
+
+.fp-section-title .fp-gold-text {
+  color: var(--fp-gold);
+}
+
+/* Botões CTA — Sempre 1 única linha no desktop */
+.fp-btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: auto;
+  max-width: 100%;
+  white-space: nowrap;
+  padding: 1.05rem 2.3rem;
+  background-color: var(--fp-gold);
+  color: #0A0A0A;
+  text-decoration: none;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(212, 160, 23, 0.3);
+  transition: transform 0.28s ease, background-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.fp-btn-gold:hover {
+  background-color: var(--fp-gold-hover);
+  transform: translateY(-3px);
+  box-shadow: 0 16px 36px rgba(212, 160, 23, 0.48);
+}
+
+.fp-btn-gold .btn-arrow-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: transform 0.25s ease;
+}
+
+.fp-btn-gold:hover .btn-arrow-icon {
+  transform: translateX(4px);
+}
+
+/* ========================================================
+   PRIMEIRA DOBRA: HERO MANIFESTO
+   ======================================================== */
+.fp-hero {
+  position: relative;
+  width: 100%;
+  padding: 6.5rem 0 6rem;
+  background-color: var(--fp-black);
+  overflow: hidden;
+  border-bottom: 1px solid rgba(212, 160, 23, 0.22);
+}
+
+/* Fundo com montanhas + linhas topográficas sutis inspiradas no manual */
+.fp-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('assets/bg-montanhas.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.14;
+  mix-blend-mode: luminosity;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.fp-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 80% 25%, rgba(212, 160, 23, 0.12), transparent 65%),
+    linear-gradient(180deg, rgba(10, 10, 10, 0.55) 0%, rgba(10, 10, 10, 0.94) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.fp-topo-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.08;
+  pointer-events: none;
+  z-index: 1;
+  object-fit: cover;
+}
+
+.fp-hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 920px;
+}
+
+.fp-hero-title {
+  font-family: var(--font-title);
+  font-size: clamp(3.4rem, 7.2vw, 6.4rem);
+  line-height: 0.93;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  margin: 0 0 2rem;
+}
+
+.fp-hero-title .line-white {
+  display: block;
+  color: #FFFFFF;
+}
+
+.fp-hero-title .line-gold {
+  display: block;
+  color: var(--fp-gold);
+  text-shadow: 0 0 36px rgba(212, 160, 23, 0.25);
+}
+
+.fp-hero-quote {
+  position: relative;
+  font-family: var(--font-body);
+  font-size: clamp(1.08rem, 1.8vw, 1.35rem);
+  font-weight: 400;
+  line-height: 1.7;
+  color: #E6E6E6;
+  max-width: 720px;
+  padding-left: 1.5rem;
+  border-left: 3px solid var(--fp-gold);
+  margin: 0 0 2.6rem;
+}
+
+.fp-hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+/* ========================================================
+   SEGUNDA DOBRA: MENSALIDADE & TRANSPARÊNCIA
+   ======================================================== */
+.fp-tuition-section {
+  width: 100%;
+  padding: 5.5rem 0;
+  background-color: var(--fp-black);
+  position: relative;
+}
+
+.fp-tuition-grid {
+  display: grid;
+  grid-template-columns: 0.92fr 1.18fr;
+  gap: 1.75rem;
+  align-items: stretch;
+}
+
+/* Card Esquerdo: Amarelo/Dourado Sólido (Print 2) */
+.fp-price-card {
+  background-color: var(--fp-gold);
+  color: #0A0A0A;
+  border-radius: 20px;
+  padding: 2.6rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--fp-card-shadow), 0 0 0 1px rgba(212, 160, 23, 0.2);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.fp-price-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), 0 0 24px rgba(212, 160, 23, 0.22);
+}
+
+.fp-price-label {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #0A0A0A;
+  margin-bottom: 0.45rem;
+}
+
+.fp-price-value {
+  font-family: var(--font-title);
+  font-size: clamp(4.2rem, 6.2vw, 5.6rem);
+  line-height: 0.92;
+  color: #0A0A0A;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.35rem;
+}
+
+.fp-price-value .fp-cents {
+  font-size: 0.52em;
+  vertical-align: baseline;
+  margin-left: 2px;
+}
+
+.fp-price-sub {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  color: #161616;
+  margin-bottom: 1.8rem;
+}
+
+.fp-price-divider {
+  width: 100%;
+  height: 1px;
+  background-color: rgba(10, 10, 10, 0.22);
+  margin-bottom: 1.6rem;
+}
+
+.fp-price-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.fp-price-meta-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  font-family: var(--font-body);
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: #121212;
+}
+
+.fp-price-meta-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #0A0A0A;
+}
+
+.fp-price-meta-item strong {
+  font-weight: 800;
+  color: #0A0A0A;
+}
+
+/* Card Direito: 100% do valor volta para o time (Print 2) */
+.fp-structure-card {
+  background: linear-gradient(155deg, #141414 0%, #0E0E0E 100%);
+  border: 1px solid var(--fp-border-subtle);
+  border-radius: 20px;
+  padding: 2.6rem 2.8rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-shadow: var(--fp-card-shadow);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.fp-structure-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--fp-border-gold);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+}
+
+.fp-structure-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.8rem;
+}
+
+.fp-structure-percent {
+  font-family: var(--font-title);
+  font-size: clamp(3.4rem, 5vw, 4.4rem);
+  line-height: 0.9;
+  color: var(--fp-gold);
+  letter-spacing: 0.02em;
+}
+
+.fp-structure-headline {
+  font-family: var(--font-body);
+  font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+
+.fp-structure-lead {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: #BDBDBD;
+  margin-bottom: 2rem;
+  line-height: 1.5;
+}
+
+.fp-structure-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem 2rem;
+}
+
+.fp-structure-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: #F0F0F0;
+  line-height: 1.45;
+}
+
+.fp-bullet-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--fp-gold);
+  flex-shrink: 0;
+  margin-top: 0.42rem;
+  box-shadow: 0 0 10px rgba(212, 160, 23, 0.55);
+}
+
+/* ========================================================
+   TERCEIRA DOBRA: CADA ATLETA DEVERÁ TER (KITS)
+   ======================================================== */
+.fp-kits-section {
+  width: 100%;
+  padding: 5rem 0 5.5rem;
+  background-color: #0D0D0D;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  position: relative;
+}
+
+.fp-kits-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.75rem;
+}
+
+.fp-kit-card {
+  background: linear-gradient(160deg, #151515 0%, #0E0E0E 100%);
+  border: 1px solid var(--fp-border-subtle);
+  border-radius: 20px;
+  padding: 3rem 2.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: var(--fp-card-shadow);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.fp-kit-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--fp-border-gold);
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.58), 0 0 24px rgba(212, 160, 23, 0.12);
+}
+
+.fp-kit-eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--fp-gold);
+  margin-bottom: 1.6rem;
+}
+
+.fp-kit-illustration {
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.8rem;
+}
+
+.fp-kit-illustration svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 8px 18px rgba(212, 160, 23, 0.18));
+  transition: transform 0.3s ease;
+}
+
+.fp-kit-card:hover .fp-kit-illustration svg {
+  transform: scale(1.05);
+}
+
+.fp-kit-title {
+  font-family: var(--font-title);
+  font-size: clamp(1.9rem, 2.8vw, 2.45rem);
+  color: #FFFFFF;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  margin-bottom: 1rem;
+}
+
+.fp-kit-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.42rem 1.35rem;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+
+.fp-kit-badge--filled {
+  background-color: var(--fp-gold);
+  color: #0A0A0A;
+}
+
+.fp-kit-badge--outline {
+  background-color: transparent;
+  color: var(--fp-gold);
+  border: 1.5px solid var(--fp-gold);
+}
+
+.fp-kit-desc {
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  line-height: 1.72;
+  color: #D2D2D2;
+  max-width: 410px;
+  margin: 0;
+}
+
+/* ========================================================
+   QUARTA DOBRA: COMPROMISSO, PONTUALIDADE & TOLERÂNCIA ZERO
+   ======================================================== */
+.fp-culture-section {
+  width: 100%;
+  padding: 5.5rem 0 6rem;
+  background-color: var(--fp-black);
+  position: relative;
+}
+
+.fp-culture-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+/* Card Pontualidade (Print 4) */
+.fp-punctuality-card {
+  background: linear-gradient(155deg, #141414 0%, #0E0E0E 100%);
+  border: 1px solid var(--fp-border-subtle);
+  border-radius: 20px;
+  padding: 2.8rem 3rem;
+  box-shadow: var(--fp-card-shadow);
+  transition: border-color 0.3s ease;
+}
+
+.fp-punctuality-card:hover {
+  border-color: var(--fp-border-gold);
+}
+
+.fp-timeline-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 2.2rem;
+  margin-bottom: 2rem;
+}
+
+.fp-time-before {
+  text-align: center;
+}
+
+.fp-time-big {
+  font-family: var(--font-title);
+  font-size: clamp(2.8rem, 4.4vw, 3.8rem);
+  line-height: 0.95;
+  color: #FFFFFF;
+  letter-spacing: 0.04em;
+  display: block;
+}
+
+.fp-time-sub {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: #BDBDBD;
+  margin-top: 0.4rem;
+  display: block;
+}
+
+.fp-timeline-connector {
+  position: relative;
+  height: 4px;
+  background: linear-gradient(90deg, rgba(212, 160, 23, 0.45), var(--fp-gold));
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fp-timeline-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--fp-gold);
+  box-shadow: 0 0 0 6px rgba(212, 160, 23, 0.2), 0 0 18px rgba(212, 160, 23, 0.65);
+}
+
+.fp-time-start-box {
+  background-color: var(--fp-gold);
+  color: #0A0A0A;
+  border-radius: 16px;
+  padding: 1.35rem 2.4rem;
+  text-align: center;
+  box-shadow: 0 10px 26px rgba(212, 160, 23, 0.28);
+}
+
+.fp-time-start-title {
+  font-family: var(--font-title);
+  font-size: clamp(1.9rem, 3vw, 2.5rem);
+  line-height: 1;
+  color: #0A0A0A;
+  letter-spacing: 0.04em;
+  display: block;
+}
+
+.fp-time-start-sub {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #141414;
+  margin-top: 0.25rem;
+  display: block;
+}
+
+.fp-punctuality-note {
+  font-family: var(--font-body);
+  font-size: 1.04rem;
+  line-height: 1.72;
+  color: #D8D8D8;
+  margin: 0;
+  padding-top: 1.4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fp-punctuality-note strong {
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+/* Card Aviso 24H (Print 4) */
+.fp-notice-24h-card {
+  background: linear-gradient(155deg, #131313 0%, #0C0C0C 100%);
+  border: 1.5px solid var(--fp-gold);
+  border-radius: 18px;
+  padding: 2rem 2.8rem;
+  display: flex;
+  align-items: center;
+  gap: 2.2rem;
+  box-shadow: var(--fp-card-shadow), 0 0 24px rgba(212, 160, 23, 0.12);
+}
+
+.fp-24h-badge {
+  font-family: var(--font-title);
+  font-size: clamp(3.4rem, 5vw, 4.6rem);
+  line-height: 0.88;
+  color: var(--fp-gold);
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.fp-24h-text {
+  font-family: var(--font-body);
+  font-size: 1.04rem;
+  line-height: 1.68;
+  color: #E0E0E0;
+  margin: 0;
+}
+
+.fp-24h-text strong {
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+/* Card Tolerância Zero (Print 5) */
+.fp-zero-tolerance-card {
+  background-color: var(--fp-gold);
+  color: #0A0A0A;
+  border-radius: 20px;
+  padding: 2.8rem 3rem;
+  box-shadow: var(--fp-card-shadow), 0 0 30px rgba(212, 160, 23, 0.18);
+  margin-top: 0.5rem;
+}
+
+.fp-zt-header {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.65rem;
+}
+
+.fp-zt-icon {
+  width: 34px;
+  height: 34px;
+  color: #0A0A0A;
+  flex-shrink: 0;
+}
+
+.fp-zt-title {
+  font-family: var(--font-title);
+  font-size: clamp(2.4rem, 4vw, 3.2rem);
+  line-height: 1;
+  color: #0A0A0A;
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+
+.fp-zt-subtitle {
+  font-family: var(--font-body);
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: #161616;
+  margin: 0 0 1.6rem;
+}
+
+.fp-zt-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.fp-zt-pill {
+  display: inline-flex;
+  align-items: center;
+  background-color: #0A0A0A;
+  color: #FFFFFF;
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.35;
+  padding: 0.65rem 1.35rem;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  transition: transform 0.22s ease;
+}
+
+.fp-zt-pill:hover {
+  transform: translateY(-2px);
+}
+
+/* ========================================================
+   QUINTA DOBRA: GALERIA DE FOTOS DOS TREINOS (ALVENARIA / MASONRY)
+   ======================================================== */
+.fp-gallery-section {
+  width: 100%;
+  padding: 5.5rem 0 6rem;
+  background-color: var(--fp-cream);
+  color: #0A0A0A;
+  position: relative;
+}
+
+.fp-gallery-section .fp-eyebrow {
+  color: #B8860B;
+}
+
+.fp-masonry-grid {
+  column-count: 3;
+  column-gap: 1.35rem;
+}
+
+.fp-masonry-item {
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  margin-bottom: 1.35rem;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  background-color: #121212;
+  border: 1px solid rgba(184, 134, 11, 0.28);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.32s ease,
+              border-color 0.32s ease;
+}
+
+.fp-masonry-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  border-color: var(--fp-gold);
+}
+
+.fp-masonry-item img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fp-masonry-item:hover img {
+  transform: scale(1.04);
+}
+
+.fp-masonry-item--tall img {
+  aspect-ratio: 3 / 4;
+}
+
+.fp-masonry-item--wide img {
+  aspect-ratio: 16 / 11;
+}
+
+.fp-masonry-item--square img {
+  aspect-ratio: 1 / 1;
+}
+
+.fp-masonry-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 45%, rgba(10, 10, 10, 0.72) 100%);
+  opacity: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 1.2rem 1.35rem;
+  transition: opacity 0.3s ease;
+}
+
+.fp-masonry-item:hover .fp-masonry-overlay {
+  opacity: 1;
+}
+
+.fp-masonry-tag {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fp-gold);
+}
+
+.fp-masonry-zoom {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: rgba(212, 160, 23, 0.92);
+  color: #0A0A0A;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fp-masonry-zoom svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Lightbox da Galeria */
+.fp-lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 5, 5, 0.92);
+  backdrop-filter: blur(8px);
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.fp-lightbox.active {
+  display: flex;
+}
+
+.fp-lightbox-img {
+  max-width: min(92vw, 1080px);
+  max-height: 86vh;
+  border-radius: 14px;
+  border: 1px solid rgba(212, 160, 23, 0.45);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+  object-fit: contain;
+}
+
+.fp-lightbox-close {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.75rem;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 160, 23, 0.55);
+  background: rgba(18, 18, 18, 0.88);
+  color: #FFFFFF;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.fp-lightbox-close:hover {
+  background-color: var(--fp-gold);
+  color: #0A0A0A;
+}
+
+/* ========================================================
+   SEXTA DOBRA: CTA FINAL MOVIMENTO
+   ======================================================== */
+.fp-final-cta {
+  position: relative;
+  width: 100%;
+  padding: 6.5rem 0;
+  background-color: var(--fp-black);
+  text-align: center;
+  overflow: hidden;
+  border-top: 1px solid rgba(212, 160, 23, 0.25);
+}
+
+.fp-final-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('assets/bg-montanhas.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.14;
+  mix-blend-mode: luminosity;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.fp-final-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(212, 160, 23, 0.16) 0%, rgba(10, 10, 10, 0.92) 68%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.fp-final-cta-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.fp-final-title {
+  font-family: var(--font-title);
+  font-size: clamp(2.8rem, 5.4vw, 4.8rem);
+  line-height: 0.96;
+  color: #FFFFFF;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0 0 2.2rem;
+}
+
+.fp-final-title .fp-gold-text {
+  color: var(--fp-gold);
+}
+
+/* ========================================================
+   RESPONSIVIDADE (TABLET E MOBILE)
+   ======================================================== */
+@media (max-width: 960px) {
+  .fp-tuition-grid,
+  .fp-kits-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fp-timeline-row {
+    grid-template-columns: 1fr;
+    gap: 1.4rem;
+  }
+
+  .fp-timeline-connector {
+    width: 4px;
+    height: 46px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, rgba(212, 160, 23, 0.45), var(--fp-gold));
+  }
+
+  .fp-masonry-grid {
+    column-count: 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .fp-container {
+    padding: 0 1.25rem;
+  }
+
+  .fp-hero {
+    padding: 4.2rem 0 4.2rem;
+  }
+
+  .fp-hero-quote {
+    padding-left: 1.1rem;
+    font-size: 1rem;
+  }
+
+  .fp-tuition-section,
+  .fp-kits-section,
+  .fp-culture-section,
+  .fp-gallery-section,
+  .fp-final-cta {
+    padding: 3.8rem 0;
+  }
+
+  .fp-price-card,
+  .fp-structure-card,
+  .fp-kit-card,
+  .fp-punctuality-card,
+  .fp-zero-tolerance-card {
+    padding: 2rem 1.5rem;
+  }
+
+  .fp-structure-list {
+    grid-template-columns: 1fr;
+    gap: 0.95rem;
+  }
+
+  .fp-notice-24h-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 1.75rem 1.5rem;
+  }
+
+  .fp-zt-pill {
+    font-size: 0.86rem;
+    padding: 0.55rem 1.05rem;
+    border-radius: 14px;
+  }
+
+  .fp-masonry-grid {
+    column-count: 1;
+  }
+
+  .fp-btn-gold {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+    padding: 1rem 1.4rem;
+    font-size: 0.86rem;
+  }
+}
