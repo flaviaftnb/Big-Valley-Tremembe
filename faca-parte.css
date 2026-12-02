@@ -772,14 +772,17 @@
 
 .fp-masonry-item--tall img {
   aspect-ratio: 3 / 4;
+  object-position: center top;
 }
 
 .fp-masonry-item--wide img {
   aspect-ratio: 16 / 11;
+  object-position: center;
 }
 
 .fp-masonry-item--square img {
   aspect-ratio: 1 / 1;
+  object-position: center 20%;
 }
 
 .fp-masonry-overlay {
