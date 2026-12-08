@@ -471,12 +471,6 @@
   function updateManualSummary() {
     const r = state.activeRaffle;
     if (!r) return;
-    if (!validateManualCpf()) {
-      setAlert("manualError", "CPF inválido. Verifique os números digitados.");
-      $("manualCpf").focus();
-      return;
-    }
-
     const nums = [...state.manualSelected].sort((a, b) => a - b);
     $("manualSelectedSummary").textContent = nums.length
       ? `${nums.length} selecionado(s): ${nums.map(n => U.padNum(n, r.total_numbers)).join(", ")}`
