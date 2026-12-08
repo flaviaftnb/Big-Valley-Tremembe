@@ -32,9 +32,13 @@ CREATE TABLE IF NOT EXISTS public.raffles (
   status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'closed', 'draft')),
   winner_number integer,
   winner_name text,
+  drawn_numbers jsonb NOT NULL DEFAULT '[]'::jsonb,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+ALTER TABLE public.raffles
+  ADD COLUMN IF NOT EXISTS drawn_numbers jsonb NOT NULL DEFAULT '[]'::jsonb;
 
 -- 3. Tabela de Pedidos / Compradores
 CREATE TABLE IF NOT EXISTS public.raffle_orders (
@@ -283,6 +287,7 @@ BEGIN
         'raffle_draw_date', r.draw_date,
         'raffle_status', r.status,
         'raffle_winner_number', r.winner_number,
+        'raffle_drawn_numbers', coalesce(r.drawn_numbers, '[]'::jsonb),
         'numbers', o.numbers,
         'total_amount', o.total_amount,
         'status', o.status,

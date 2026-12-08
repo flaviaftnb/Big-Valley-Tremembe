@@ -150,16 +150,23 @@
     const drawInfo = raffle.draw_date ? ` • Sorteio: ${U.formatDateBR(raffle.draw_date)}` : "";
     $("raffleMeta").textContent = `Cartela de 01 a ${raffle.total_numbers}${drawInfo} • Pix: ${raffle.pix_key}`;
 
-    // Banner de ganhador
+    // Banner de ganhadores / números sorteados (somente leitura na página pública)
     const winnerBanner = $("raffleWinnerBanner");
-    if (raffle.winner_number) {
+    const drawnList = Store.getDrawnNumbers(raffle);
+    if (drawnList.length > 0) {
       winnerBanner.classList.remove("rf-hidden");
-      $("winnerNumberBadge").textContent = U.padNum(raffle.winner_number, raffle.total_numbers);
-      $("winnerNameText").textContent = raffle.winner_name
-        ? `Ganhador(a): ${raffle.winner_name}`
-        : `Número vencedor oficial`;
+      winnerBanner.innerHTML = drawnList.map(item => `
+        <div style="display:flex;align-items:center;gap:0.85rem;margin-right:1.25rem;">
+          <span class="rf-winner-num">${U.padNum(item.number, raffle.total_numbers)}</span>
+          <div>
+            <div style="font-size:0.74rem;text-transform:uppercase;letter-spacing:0.14em;color:var(--rf-gold);font-weight:800;">${U.escapeHTML(item.label || "Número Sorteado")}</div>
+            <div style="font-size:1.05rem;font-weight:700;color:#fff;">${U.escapeHTML(item.buyer_name || "Ganhador(a) oficial")}</div>
+          </div>
+        </div>
+      `).join("");
     } else {
       winnerBanner.classList.add("rf-hidden");
+      winnerBanner.innerHTML = "";
     }
 
     await refreshBoard();

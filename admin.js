@@ -529,25 +529,87 @@
     state.pendingDrawnWinner = null;
     $("btnConfirmWinner").classList.add("rf-hidden");
 
-    if (r.winner_number) {
-      $("drawNumberDisplay").textContent = U.padNum(r.winner_number, r.total_numbers);
-      $("drawWinnerDisplay").textContent = `Ganhador(a) oficial: ${r.winner_name || "Registrado"}`;
+    const drawn = Store.getDrawnNumbers(r);
+    const labelInput = $("drawPrizeLabel");
+    if (labelInput) {
+      labelInput.value = `${drawn.length + 1}º Lugar`;
+    }
+
+    if (drawn.length > 0) {
+      const last = drawn[drawn.length - 1];
+      $("drawNumberDisplay").textContent = U.padNum(last.number, r.total_numbers);
+      $("drawWinnerDisplay").textContent = `Último sorteado (${last.label || "Prêmio"}): ${last.buyer_name || "Registrado"}`;
     } else {
       $("drawNumberDisplay").textContent = "--";
       $("drawWinnerDisplay").textContent = "Aguardando sorteio";
     }
+
+    const listEl = $("adminDrawnList");
+    const clearBtn = $("btnClearAllDrawn");
+    if (drawn.length === 0) {
+      clearBtn.classList.add("rf-hidden");
+      listEl.innerHTML = `<div style="font-size:0.86rem;color:var(--ad-muted);padding:0.75rem 0;">Nenhum número sorteado nesta rifa ainda.</div>`;
+    } else {
+      clearBtn.classList.remove("rf-hidden");
+      listEl.innerHTML = drawn.map(item => `
+        <div class="ad-drawn-item">
+          <div class="ad-drawn-left">
+            <span class="ad-drawn-num">${U.padNum(item.number, r.total_numbers)}</span>
+            <div class="ad-drawn-meta">
+              <span class="ad-drawn-label">${U.escapeHTML(item.label || "Sorteado")}</span>
+              <span class="ad-drawn-name">${U.escapeHTML(item.buyer_name || "Não informado")}</span>
+            </div>
+          </div>
+          <button type="button" class="ad-btn-reject btn-remove-drawn" data-drawn-num="${item.number}" style="padding:0.45rem 0.85rem;font-size:0.74rem;">Excluir</button>
+        </div>
+      `).join("");
+
+      listEl.querySelectorAll(".btn-remove-drawn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const num = Number(btn.dataset.drawnNum);
+          if (!window.confirm(`Deseja excluir o número sorteado ${U.padNum(num, r.total_numbers)} da lista de ganhadores?`)) return;
+          try {
+            await Store.adminRemoveDrawnNumber(r, num);
+            await loadRafflesAndData(r.id);
+          } catch (err) {
+            alert(err.message || "Erro ao excluir número sorteado.");
+          }
+        });
+      });
+    }
   }
+
+  $("btnClearAllDrawn").addEventListener("click", async () => {
+    const r = state.activeRaffle;
+    if (!r) return;
+    if (!window.confirm("Deseja excluir TODOS os números já sorteados desta rifa?")) return;
+    try {
+      await Store.adminClearDrawnNumbers(r.id);
+      await loadRafflesAndData(r.id);
+    } catch (err) {
+      alert(err.message || "Erro ao limpar números sorteados.");
+    }
+  });
 
   $("btnRunRandomDraw").addEventListener("click", () => {
     const r = state.activeRaffle;
     if (!r) return;
+    const alreadyDrawn = new Set(Store.getDrawnNumbers(r).map(x => Number(x.number)));
     const paidEntries = [];
     state.orders
       .filter(o => o.status === "paid")
-      .forEach(o => (o.numbers || []).forEach(n => paidEntries.push({ number: n, buyer_name: o.buyer_name })));
+      .forEach(o => (o.numbers || []).forEach(n => {
+        if (!alreadyDrawn.has(Number(n))) {
+          paidEntries.push({ number: Number(n), buyer_name: o.buyer_name });
+        }
+      }));
 
     if (paidEntries.length === 0) {
-      alert("Ainda não há números confirmados (Pagos) nesta rifa para sortear.");
+      alert(
+        alreadyDrawn.size > 0
+          ? "Todos os números pagos já foram sorteados! Exclua algum número sorteado se quiser sortear novamente."
+          : "Ainda não há números confirmados (Pagos) nesta rifa para sortear."
+      );
       return;
     }
 
@@ -570,10 +632,16 @@
 
   $("btnConfirmWinner").addEventListener("click", async () => {
     if (!state.pendingDrawnWinner || !state.activeRaffle) return;
+    const r = state.activeRaffle;
     const w = state.pendingDrawnWinner;
-    await Store.adminSaveWinner(state.activeRaffle.id, w.number, w.buyer_name, true);
-    await loadRafflesAndData(state.activeRaffle.id);
-    alert(`Ganhador salvo oficialmente: Nº ${U.padNum(w.number)} — ${w.buyer_name}!`);
+    const label = ($("drawPrizeLabel") && $("drawPrizeLabel").value.trim()) || "";
+    try {
+      await Store.adminAddDrawnNumber(r, w.number, w.buyer_name, label, false);
+      await loadRafflesAndData(r.id);
+      alert(`Número sorteado salvo: Nº ${U.padNum(w.number, r.total_numbers)} — ${w.buyer_name}!`);
+    } catch (err) {
+      alert(err.message || "Erro ao salvar número sorteado.");
+    }
   });
 
   $("btnSaveManualWinner").addEventListener("click", async () => {
@@ -586,10 +654,15 @@
     }
     const occ = getOccupiedByNumber().get(num);
     const name = occ ? occ.buyer_name : window.prompt("Este número não consta como vendido no sistema. Informe o nome do ganhador(a):", "") || "Não informado";
-    await Store.adminSaveWinner(r.id, num, name, true);
-    $("manualWinnerInput").value = "";
-    await loadRafflesAndData(r.id);
-    alert(`Número sorteado ${U.padNum(num, r.total_numbers)} (${name}) salvo na rifa!`);
+    const label = ($("drawPrizeLabel") && $("drawPrizeLabel").value.trim()) || "";
+    try {
+      await Store.adminAddDrawnNumber(r, num, name, label, false);
+      $("manualWinnerInput").value = "";
+      await loadRafflesAndData(r.id);
+      alert(`Número sorteado ${U.padNum(num, r.total_numbers)} (${name}) salvo na rifa!`);
+    } catch (err) {
+      alert(err.message || "Erro ao salvar número sorteado.");
+    }
   });
 
   $("btnExportCsv").addEventListener("click", () => {

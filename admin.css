@@ -514,6 +514,70 @@ body.ad-body {
   color: var(--ad-gold);
 }
 
+/* Lista de números já sorteados (Exclusivo Admin) */
+.ad-drawn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.ad-drawn-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  background: #0B0B0B;
+  border: 1px solid var(--ad-border-gold);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+}
+
+.ad-drawn-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.ad-drawn-num {
+  min-width: 46px;
+  height: 40px;
+  padding: 0 0.6rem;
+  border-radius: 9px;
+  background: var(--ad-gold);
+  color: #0A0A0A;
+  font-family: var(--font-title);
+  font-size: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ad-drawn-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ad-drawn-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ad-gold);
+}
+
+.ad-drawn-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 @media (max-width: 960px) {
   .ad-kpi-grid {
     grid-template-columns: repeat(2, 1fr);

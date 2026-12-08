@@ -233,8 +233,13 @@
           <div class="ad-panel-card">
             <h2 class="ad-panel-title">REALIZAR SORTEIO</h2>
             <p style="font-size:0.88rem;color:var(--ad-muted);margin:0;">
-              Sorteie aleatoriamente apenas entre os números <strong>Confirmados / Pagos</strong> desta rifa ou registre o número oficial (ex.: Loteria Federal).
+              Sorteie aleatoriamente apenas entre os números <strong>Confirmados / Pagos</strong> desta rifa. <strong>Números já sorteados são excluídos automaticamente</strong> para não repetir.
             </p>
+
+            <div class="rf-field" style="margin-top:1rem;margin-bottom:0.5rem;">
+              <label for="drawPrizeLabel">Prêmio / Colocação deste sorteio</label>
+              <input type="text" id="drawPrizeLabel" class="rf-input" placeholder="Ex.: 1º Lugar">
+            </div>
 
             <div class="ad-draw-display">
               <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.14em;color:var(--ad-muted);margin-bottom:0.4rem;">Número Sorteado</div>
@@ -244,7 +249,7 @@
 
             <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
               <button type="button" class="rf-btn-gold" id="btnRunRandomDraw" style="flex:1;">Sortear Aleatório</button>
-              <button type="button" class="rf-btn-outline rf-hidden" id="btnConfirmWinner">Salvar Ganhador Oficial</button>
+              <button type="button" class="rf-btn-outline rf-hidden" id="btnConfirmWinner">Salvar Número Sorteado</button>
             </div>
 
             <div class="ad-divider-or">ou registrar número manual</div>
@@ -255,14 +260,27 @@
             </div>
           </div>
 
-          <div class="ad-panel-card">
-            <h2 class="ad-panel-title">EXPORTAR RELATÓRIO</h2>
-            <p style="font-size:0.88rem;color:var(--ad-muted);line-height:1.6;margin:0 0 1.4rem;">
-              Baixe a planilha completa (CSV compatível com Excel e Google Sheets) com todos os compradores, WhatsApp, CPF, números escolhidos, valores e status de pagamento da rifa selecionada.
-            </p>
-            <button type="button" class="rf-btn-gold" id="btnExportCsv" style="width:100%;">
-              Baixar Planilha da Rifa (CSV) →
-            </button>
+          <div style="display:flex;flex-direction:column;gap:1.5rem;">
+            <div class="ad-panel-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+                <h2 class="ad-panel-title" style="margin:0;">NÚMEROS JÁ SORTEADOS</h2>
+                <button type="button" class="ad-btn-reject rf-hidden" id="btnClearAllDrawn" style="padding:0.42rem 0.8rem;font-size:0.72rem;">Excluir Todos</button>
+              </div>
+              <p style="font-size:0.84rem;color:var(--ad-muted);margin:0.45rem 0 0;">
+                Apenas administradoras podem excluir números já sorteados (caso seja teste ou erro de sorteio).
+              </p>
+              <div class="ad-drawn-list" id="adminDrawnList"></div>
+            </div>
+
+            <div class="ad-panel-card">
+              <h2 class="ad-panel-title">EXPORTAR RELATÓRIO</h2>
+              <p style="font-size:0.88rem;color:var(--ad-muted);line-height:1.6;margin:0 0 1.2rem;">
+                Baixe a planilha completa (CSV compatível com Excel e Google Sheets) com todos os compradores, WhatsApp, CPF, números escolhidos, valores e status de pagamento da rifa selecionada.
+              </p>
+              <button type="button" class="rf-btn-gold" id="btnExportCsv" style="width:100%;">
+                Baixar Planilha da Rifa (CSV) →
+              </button>
+            </div>
           </div>
         </div>
       </section>

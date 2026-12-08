@@ -478,6 +478,7 @@
           raffle_draw_date: r.draw_date || null,
           raffle_status: r.status || "active",
           raffle_winner_number: r.winner_number || null,
+          raffle_drawn_numbers: Array.isArray(r.drawn_numbers) ? r.drawn_numbers : [],
           numbers: o.numbers,
           total_amount: o.total_amount,
           status: o.status,
@@ -704,6 +705,7 @@
         ...record,
         winner_number: null,
         winner_name: null,
+        drawn_numbers: [],
         created_at: new Date().toISOString()
       };
       db.raffles.unshift(created);
@@ -711,13 +713,37 @@
       return created;
     },
 
-    async adminSaveWinner(raffleId, winnerNumber, winnerName, closeRaffle = true) {
+    getDrawnNumbers(raffle) {
+      if (!raffle) return [];
+      if (Array.isArray(raffle.drawn_numbers) && raffle.drawn_numbers.length > 0) {
+        return raffle.drawn_numbers;
+      }
+      if (raffle.winner_number) {
+        return [{
+          number: Number(raffle.winner_number),
+          buyer_name: raffle.winner_name || "Ganhador(a)",
+          label: "1º Lugar",
+          drawn_at: raffle.updated_at || new Date().toISOString()
+        }];
+      }
+      return [];
+    },
+
+    async adminSaveDrawnNumbers(raffleId, drawnList, statusOverride = null) {
+      const cleanList = (Array.isArray(drawnList) ? drawnList : []).map(item => ({
+        number: Number(item.number),
+        buyer_name: String(item.buyer_name || "Não informado").trim(),
+        label: String(item.label || "").trim(),
+        drawn_at: item.drawn_at || new Date().toISOString()
+      }));
+      const first = cleanList[0] || null;
       const update = {
-        winner_number: Number(winnerNumber),
-        winner_name: String(winnerName || "").trim(),
+        drawn_numbers: cleanList,
+        winner_number: first ? first.number : null,
+        winner_name: first ? first.buyer_name : null,
         updated_at: new Date().toISOString()
       };
-      if (closeRaffle) update.status = "closed";
+      if (statusOverride) update.status = statusOverride;
 
       if (IS_SUPABASE) {
         const { data, error } = await sb
@@ -736,6 +762,46 @@
       Object.assign(r, update);
       saveDemoDB(db);
       return r;
+    },
+
+    async adminAddDrawnNumber(raffle, winnerNumber, winnerName, label, closeRaffle = false) {
+      const num = Number(winnerNumber);
+      const current = this.getDrawnNumbers(raffle);
+      if (current.some(item => Number(item.number) === num)) {
+        throw new Error(`O número ${padNum(num, raffle.total_numbers)} já está na lista de sorteados.`);
+      }
+      const nextLabel = (label && label.trim()) || `${current.length + 1}º Lugar`;
+      const updated = [
+        ...current,
+        {
+          number: num,
+          buyer_name: String(winnerName || "Não informado").trim(),
+          label: nextLabel,
+          drawn_at: new Date().toISOString()
+        }
+      ];
+      return this.adminSaveDrawnNumbers(raffle.id, updated, closeRaffle ? "closed" : null);
+    },
+
+    async adminRemoveDrawnNumber(raffle, numberToRemove) {
+      const num = Number(numberToRemove);
+      const current = this.getDrawnNumbers(raffle);
+      const updated = current.filter(item => Number(item.number) !== num);
+      return this.adminSaveDrawnNumbers(raffle.id, updated, null);
+    },
+
+    async adminClearDrawnNumbers(raffleId) {
+      return this.adminSaveDrawnNumbers(raffleId, [], null);
+    },
+
+    async adminSaveWinner(raffleId, winnerNumber, winnerName, closeRaffle = true) {
+      const list = [{
+        number: Number(winnerNumber),
+        buyer_name: String(winnerName || "").trim(),
+        label: "1º Lugar",
+        drawn_at: new Date().toISOString()
+      }];
+      return this.adminSaveDrawnNumbers(raffleId, list, closeRaffle ? "closed" : null);
     }
   };
 
