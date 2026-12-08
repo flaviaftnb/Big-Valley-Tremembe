@@ -69,6 +69,62 @@
     return rev === parseInt(d[10], 10);
   }
 
+  function attachLiveCPFValidation(inputEl, feedbackEl) {
+    if (!inputEl) return () => true;
+
+    function validate(showIncompleteError) {
+      inputEl.value = formatCPF(inputEl.value);
+      const digits = onlyDigits(inputEl.value);
+
+      inputEl.classList.remove("is-valid", "is-invalid");
+      if (feedbackEl) {
+        feedbackEl.classList.remove("is-valid", "is-invalid");
+        feedbackEl.textContent = "";
+      }
+
+      if (digits.length === 0) {
+        inputEl.setCustomValidity("");
+        return false;
+      }
+
+      if (digits.length < 11) {
+        if (showIncompleteError) {
+          inputEl.classList.add("is-invalid");
+          inputEl.setCustomValidity("CPF incompleto. Digite os 11 números.");
+          if (feedbackEl) {
+            feedbackEl.classList.add("is-invalid");
+            feedbackEl.textContent = "CPF incompleto. Digite todos os 11 números.";
+          }
+        } else {
+          inputEl.setCustomValidity("");
+        }
+        return false;
+      }
+
+      if (isValidCPF(digits)) {
+        inputEl.classList.add("is-valid");
+        inputEl.setCustomValidity("");
+        if (feedbackEl) {
+          feedbackEl.classList.add("is-valid");
+          feedbackEl.textContent = "✓ CPF válido";
+        }
+        return true;
+      }
+
+      inputEl.classList.add("is-invalid");
+      inputEl.setCustomValidity("CPF inválido. Verifique os números digitados.");
+      if (feedbackEl) {
+        feedbackEl.classList.add("is-invalid");
+        feedbackEl.textContent = "CPF inválido. Verifique os números digitados.";
+      }
+      return false;
+    }
+
+    inputEl.addEventListener("input", () => validate(false));
+    inputEl.addEventListener("blur", () => validate(true));
+    return () => validate(true);
+  }
+
   function formatPhone(val) {
     const d = onlyDigits(val).slice(0, 11);
     if (d.length <= 10) {
@@ -295,6 +351,7 @@
       formatCPF,
       maskCPF,
       isValidCPF,
+      attachLiveCPFValidation,
       formatPhone,
       formatMoney,
       padNum,

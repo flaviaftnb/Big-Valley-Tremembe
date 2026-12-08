@@ -859,6 +859,34 @@
   box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.18);
 }
 
+.rf-input.is-valid {
+  border-color: var(--rf-green);
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16);
+}
+
+.rf-input.is-invalid {
+  border-color: var(--rf-red);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+}
+
+.rf-field-feedback {
+  font-size: 0.78rem;
+  font-weight: 600;
+  min-height: 1.05rem;
+  line-height: 1.3;
+  display: none;
+}
+
+.rf-field-feedback.is-valid {
+  display: block;
+  color: var(--rf-green);
+}
+
+.rf-field-feedback.is-invalid {
+  display: block;
+  color: #FCA5A5;
+}
+
 .rf-field-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

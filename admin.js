@@ -424,7 +424,7 @@
   });
 
   /* ---------------- Aba 3: Cadastro de Venda Manual ---------------- */
-  $("manualCpf").addEventListener("input", (e) => { e.target.value = U.formatCPF(e.target.value); });
+  const validateManualCpf = U.attachLiveCPFValidation($("manualCpf"), $("manualCpfFeedback"));
   $("manualWhatsapp").addEventListener("input", (e) => { e.target.value = U.formatPhone(e.target.value); });
 
   function renderManualGrid() {
@@ -471,6 +471,12 @@
   function updateManualSummary() {
     const r = state.activeRaffle;
     if (!r) return;
+    if (!validateManualCpf()) {
+      setAlert("manualError", "CPF inválido. Verifique os números digitados.");
+      $("manualCpf").focus();
+      return;
+    }
+
     const nums = [...state.manualSelected].sort((a, b) => a - b);
     $("manualSelectedSummary").textContent = nums.length
       ? `${nums.length} selecionado(s): ${nums.map(n => U.padNum(n, r.total_numbers)).join(", ")}`
@@ -484,6 +490,12 @@
     setAlert("manualSuccess", "");
     const r = state.activeRaffle;
     if (!r) return;
+
+    if (!validateManualCpf()) {
+      setAlert("manualError", "CPF inválido. Verifique os números digitados.");
+      $("manualCpf").focus();
+      return;
+    }
 
     const nums = [...state.manualSelected].sort((a, b) => a - b);
     if (nums.length === 0) {

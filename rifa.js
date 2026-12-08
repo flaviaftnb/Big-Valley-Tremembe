@@ -347,9 +347,9 @@
     if (e.target === $("checkoutModal")) closeCheckoutModal();
   });
 
-  // Máscaras de input
-  $("buyerCpf").addEventListener("input", (e) => { e.target.value = U.formatCPF(e.target.value); });
-  $("loginCpf").addEventListener("input", (e) => { e.target.value = U.formatCPF(e.target.value); });
+  // Máscaras e validação em tempo real de CPF e WhatsApp
+  const validateBuyerCpf = U.attachLiveCPFValidation($("buyerCpf"), $("buyerCpfFeedback"));
+  const validateLoginCpf = U.attachLiveCPFValidation($("loginCpf"), $("loginCpfFeedback"));
   $("buyerWhatsapp").addEventListener("input", (e) => { e.target.value = U.formatPhone(e.target.value); });
 
   // Copiar Chave Pix Telefone
@@ -433,8 +433,9 @@
     const buyerCpf = $("buyerCpf").value.trim();
     const buyerBirthDate = $("buyerBirth").value;
 
-    if (!U.isValidCPF(buyerCpf)) {
+    if (!validateBuyerCpf()) {
       showAlert("checkoutError", "CPF inválido. Verifique os dígitos informados.");
+      $("buyerCpf").focus();
       return;
     }
     if (!state.receiptFile) {
@@ -503,6 +504,11 @@
   $("customerLoginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     showAlert("customerLoginError", "");
+    if (!validateLoginCpf()) {
+      showAlert("customerLoginError", "CPF inválido. Verifique os números digitados.");
+      $("loginCpf").focus();
+      return;
+    }
     const cpf = $("loginCpf").value;
     const birth = $("loginBirth").value;
     await loadCustomerProfile(cpf, birth, false);

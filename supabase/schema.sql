@@ -17,6 +17,42 @@ AS $$
      );
 $$;
 
+-- 1.1 Função de validação matemática oficial de CPF (dígitos verificadores)
+CREATE OR REPLACE FUNCTION public.is_valid_cpf(p_cpf text)
+RETURNS boolean
+LANGUAGE plpgsql
+IMMUTABLE
+AS $$
+DECLARE
+  d text := regexp_replace(coalesce(p_cpf, ''), '\D', '', 'g');
+  i integer;
+  s integer;
+  r integer;
+BEGIN
+  IF length(d) <> 11 OR d ~ '^(\d)\1{10}$' THEN
+    RETURN false;
+  END IF;
+
+  s := 0;
+  FOR i IN 1..9 LOOP
+    s := s + substr(d, i, 1)::integer * (11 - i);
+  END LOOP;
+  r := 11 - (s % 11);
+  IF r >= 10 THEN r := 0; END IF;
+  IF r <> substr(d, 10, 1)::integer THEN
+    RETURN false;
+  END IF;
+
+  s := 0;
+  FOR i IN 1..10 LOOP
+    s := s + substr(d, i, 1)::integer * (12 - i);
+  END LOOP;
+  r := 11 - (s % 11);
+  IF r >= 10 THEN r := 0; END IF;
+  RETURN r = substr(d, 11, 1)::integer;
+END;
+$$;
+
 -- 2. Tabela de Rifas (suporta várias rifas simultâneas ou históricas)
 CREATE TABLE IF NOT EXISTS public.raffles (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -174,8 +210,8 @@ BEGIN
     RAISE EXCEPTION 'Informe um WhatsApp válido com DDD.';
   END IF;
 
-  IF length(v_clean_cpf) <> 11 THEN
-    RAISE EXCEPTION 'Informe um CPF válido com 11 dígitos.';
+  IF NOT public.is_valid_cpf(v_clean_cpf) THEN
+    RAISE EXCEPTION 'CPF inválido. Verifique os dígitos informados.';
   END IF;
 
   IF p_buyer_birth_date IS NULL THEN
