@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Interno | Rifas Tremembé Big Valley</title>
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="rifa.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="ad-body">
+
+  <!-- Banner automático em modo demonstração -->
+  <div class="rf-demo-banner rf-hidden" id="adminDemoBanner">
+    <strong>Modo Demonstração Local:</strong> entre com <code>flavia.ftnb@gmail.com</code> ou <code>tremembebigvalley@gmail.com</code> e qualquer senha de 6+ dígitos para testar. Para sincronizar em tempo real, configure o Supabase em <code>rifa-config.js</code>.
+  </div>
+
+  <!-- ==============================================
+       TELA DE LOGIN ADMIN (RESTRITO AOS 2 E-MAILS)
+       ============================================== -->
+  <section class="ad-login-screen" id="adminLoginScreen">
+    <div class="ad-login-box">
+      <img src="assets/Logotipo.png" alt="Escudo Tremembé Big Valley" class="ad-login-logo">
+      <h1 class="ad-login-title">PAINEL <span>INTERNO</span></h1>
+      <p class="ad-login-sub">
+        Gestão de Rifas • Tremembé Big Valley<br>
+        Acesso exclusivo para administradoras autorizadas.
+      </p>
+
+      <div class="rf-alert rf-alert--error" id="adminLoginError"></div>
+      <div class="rf-alert rf-alert--success" id="adminLoginSuccess"></div>
+
+      <form id="adminLoginForm">
+        <div class="rf-field">
+          <label for="adminEmail">E-mail Administrador</label>
+          <input type="email" id="adminEmail" class="rf-input" placeholder="flavia.ftnb@gmail.com" autocomplete="email" required>
+        </div>
+
+        <div class="rf-field">
+          <label for="adminPassword">Senha</label>
+          <input type="password" id="adminPassword" class="rf-input" placeholder="••••••••" autocomplete="current-password" required>
+        </div>
+
+        <button type="submit" class="rf-btn-gold" style="width:100%;" id="btnAdminLogin">
+          <span>Entrar no Painel</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </form>
+
+      <div class="ad-divider-or">ou</div>
+
+      <button type="button" class="rf-btn-outline" style="width:100%;" id="btnMagicLink">
+        Receber link de acesso no e-mail
+      </button>
+
+      <div style="text-align:center;margin-top:1.4rem;">
+        <a href="rifa.html" style="font-size:0.82rem;color:var(--ad-gold);text-decoration:none;">← Ir para a página pública da rifa</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==============================================
+       DASHBOARD ADMINISTRATIVO
+       ============================================== -->
+  <div id="adminDashboardScreen" class="rf-hidden">
+
+    <header class="ad-topbar">
+      <div class="ad-topbar-inner">
+        <a href="index.html" class="ad-brand">
+          <img src="assets/carcara-dourado.png" alt="Big Valley">
+          <div class="ad-brand-text">
+            <span class="ad-brand-title">TREMEMBÉ BIG VALLEY</span>
+            <span class="ad-brand-sub">Gestão Interna de Rifas</span>
+          </div>
+        </a>
+
+        <div class="ad-user-bar">
+          <a href="rifa.html" target="_blank" rel="noopener noreferrer" class="rf-btn-outline" style="padding:0.5rem 0.95rem;font-size:0.75rem;">Ver Página Pública ↗</a>
+          <span class="ad-user-email" id="loggedAdminEmail">admin</span>
+          <button type="button" class="rf-btn-outline" id="btnAdminLogout" style="padding:0.5rem 0.95rem;font-size:0.75rem;">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="ad-wrap">
+
+      <!-- Barra de Rifa Selecionada + Ações -->
+      <div class="ad-raffle-bar">
+        <div class="ad-raffle-select-group">
+          <label for="adminRaffleSelect" style="font-size:0.76rem;font-weight:800;text-transform:uppercase;letter-spacing:0.12em;color:var(--ad-gold);">Rifa:</label>
+          <select id="adminRaffleSelect" class="ad-select"></select>
+        </div>
+
+        <div class="ad-raffle-actions">
+          <button type="button" class="rf-btn-outline" id="btnCopyRaffleLink" style="padding:0.62rem 1rem;font-size:0.76rem;">Copiar Link da Rifa</button>
+          <button type="button" class="rf-btn-outline" id="btnEditRaffle" style="padding:0.62rem 1rem;font-size:0.76rem;">Editar Rifa</button>
+          <button type="button" class="rf-btn-gold" id="btnNewRaffle" style="padding:0.65rem 1.2rem;font-size:0.78rem;">+ Nova Rifa</button>
+        </div>
+      </div>
+
+      <!-- KPIs Financeiros -->
+      <div class="ad-kpi-grid">
+        <div class="ad-kpi-card ad-kpi-card--gold">
+          <div class="ad-kpi-label">Arrecadado (Pago)</div>
+          <div class="ad-kpi-value" id="kpiRevenue">R$ 0,00</div>
+          <div class="ad-kpi-sub" id="kpiPaidCount">0 números confirmados</div>
+        </div>
+        <div class="ad-kpi-card">
+          <div class="ad-kpi-label">Aguardando Aprovação</div>
+          <div class="ad-kpi-value" id="kpiPendingValue" style="color:var(--ad-amber);">R$ 0,00</div>
+          <div class="ad-kpi-sub" id="kpiPendingCount">0 pedidos pendentes</div>
+        </div>
+        <div class="ad-kpi-card">
+          <div class="ad-kpi-label">Números Disponíveis</div>
+          <div class="ad-kpi-value" id="kpiFreeCount">100</div>
+          <div class="ad-kpi-sub" id="kpiTotalNumbers">de 100 números</div>
+        </div>
+        <div class="ad-kpi-card">
+          <div class="ad-kpi-label">Progresso de Vendas</div>
+          <div class="ad-kpi-value" id="kpiProgressPct">0%</div>
+          <div class="ad-kpi-sub" id="kpiRaffleMeta">R$ 10,00 / número</div>
+        </div>
+      </div>
+
+      <!-- Abas Internas -->
+      <div class="ad-tabs" role="tablist">
+        <button type="button" class="ad-tab active" data-adtab="orders">
+          <span>Pedidos &amp; Comprovantes</span>
+          <span class="ad-badge-count rf-hidden" id="pendingTabBadge">0</span>
+        </button>
+        <button type="button" class="ad-tab" data-adtab="map">Mapa dos 100 Números</button>
+        <button type="button" class="ad-tab" data-adtab="manual">+ Cadastrar Venda Manual</button>
+        <button type="button" class="ad-tab" data-adtab="draw">Sorteio &amp; Exportação</button>
+      </div>
+
+      <!-- ABA 1: PEDIDOS & COMPROVANTES -->
+      <section id="adTabOrders">
+        <div class="ad-orders-toolbar">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" class="rf-filter-btn active" data-ostatus="all">Todos</button>
+            <button type="button" class="rf-filter-btn" data-ostatus="pending">Pendentes</button>
+            <button type="button" class="rf-filter-btn" data-ostatus="paid">Pagos</button>
+            <button type="button" class="rf-filter-btn" data-ostatus="rejected">Recusados</button>
+          </div>
+          <input type="search" id="orderSearchInput" class="rf-input ad-search" placeholder="Buscar nome, WhatsApp, CPF ou número...">
+        </div>
+        <div id="adminOrdersList"></div>
+      </section>
+
+      <!-- ABA 2: MAPA DOS 100 NÚMEROS -->
+      <section id="adTabMap" class="rf-hidden">
+        <div class="rf-board-toolbar">
+          <div class="rf-legend">
+            <span class="rf-legend-item"><span class="rf-dot rf-dot--free"></span> Disponível (clique para vender)</span>
+            <span class="rf-legend-item"><span class="rf-dot rf-dot--pending"></span> Pendente (clique para conferir)</span>
+            <span class="rf-legend-item"><span class="rf-dot rf-dot--paid"></span> Pago (clique para ver comprador)</span>
+          </div>
+          <button type="button" class="rf-filter-btn" id="btnRefreshAdmin">Atualizar Dados</button>
+        </div>
+        <div class="rf-numbers-grid ad-map-grid" id="adminMapGrid"></div>
+      </section>
+
+      <!-- ABA 3: CADASTRAR VENDA MANUAL -->
+      <section id="adTabManual" class="rf-hidden">
+        <div class="ad-panel-card">
+          <h2 class="ad-panel-title">CADASTRAR VENDA MANUAL</h2>
+          <p style="font-size:0.9rem;color:var(--ad-muted);margin:0 0 1.5rem;">
+            Registre vendas feitas presencialmente ou pelo WhatsApp. O comprador poderá consultar os números dele usando o CPF e a data de nascimento cadastrados.
+          </p>
+
+          <div class="rf-alert rf-alert--error" id="manualError"></div>
+          <div class="rf-alert rf-alert--success" id="manualSuccess"></div>
+
+          <form id="manualOrderForm">
+            <div class="rf-field-grid">
+              <div class="rf-field">
+                <label for="manualName">Nome do Comprador *</label>
+                <input type="text" id="manualName" class="rf-input" placeholder="Nome completo" required>
+              </div>
+              <div class="rf-field">
+                <label for="manualWhatsapp">WhatsApp *</label>
+                <input type="text" id="manualWhatsapp" class="rf-input" placeholder="(12) 99999-9999" maxlength="15" required>
+              </div>
+            </div>
+
+            <div class="rf-field-grid">
+              <div class="rf-field">
+                <label for="manualCpf">CPF *</label>
+                <input type="text" id="manualCpf" class="rf-input" placeholder="000.000.000-00" maxlength="14" required>
+              </div>
+              <div class="rf-field">
+                <label for="manualBirth">Data de Nascimento *</label>
+                <input type="date" id="manualBirth" class="rf-input" required>
+              </div>
+            </div>
+
+            <div class="rf-field-grid">
+              <div class="rf-field">
+                <label for="manualStatus">Status do Pagamento</label>
+                <select id="manualStatus" class="rf-input">
+                  <option value="paid">Pago / Confirmado</option>
+                  <option value="pending">Pendente (aguardando Pix)</option>
+                </select>
+              </div>
+              <div class="rf-field">
+                <label for="manualReceipt">Comprovante (opcional)</label>
+                <input type="file" id="manualReceipt" class="rf-input" accept="image/jpeg,image/png,image/webp,application/pdf">
+              </div>
+            </div>
+
+            <div class="rf-field">
+              <label>Escolha os Números Disponíveis * (<span id="manualSelectedSummary" style="color:var(--ad-gold);">nenhum selecionado</span>)</label>
+              <div class="rf-numbers-grid" id="manualNumbersGrid" style="padding:1rem;"></div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-top:1.2rem;">
+              <div style="font-size:1.05rem;">Total da venda: <strong id="manualTotalText" style="color:var(--ad-gold);font-size:1.3rem;">R$ 0,00</strong></div>
+              <button type="submit" class="rf-btn-gold" id="btnSubmitManual">Registrar Venda →</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ABA 4: SORTEIO & EXPORTAÇÃO -->
+      <section id="adTabDraw" class="rf-hidden">
+        <div class="ad-draw-grid">
+          <div class="ad-panel-card">
+            <h2 class="ad-panel-title">REALIZAR SORTEIO</h2>
+            <p style="font-size:0.88rem;color:var(--ad-muted);margin:0;">
+              Sorteie aleatoriamente apenas entre os números <strong>Confirmados / Pagos</strong> desta rifa ou registre o número oficial (ex.: Loteria Federal).
+            </p>
+
+            <div class="ad-draw-display">
+              <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.14em;color:var(--ad-muted);margin-bottom:0.4rem;">Número Sorteado</div>
+              <div class="ad-draw-number" id="drawNumberDisplay">--</div>
+              <div id="drawWinnerDisplay" style="margin-top:0.5rem;font-weight:700;color:#fff;">Aguardando sorteio</div>
+            </div>
+
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+              <button type="button" class="rf-btn-gold" id="btnRunRandomDraw" style="flex:1;">Sortear Aleatório</button>
+              <button type="button" class="rf-btn-outline rf-hidden" id="btnConfirmWinner">Salvar Ganhador Oficial</button>
+            </div>
+
+            <div class="ad-divider-or">ou registrar número manual</div>
+
+            <div style="display:flex;gap:0.65rem;align-items:center;">
+              <input type="number" id="manualWinnerInput" class="rf-input" placeholder="Ex.: 42" min="1" max="1000" style="max-width:140px;">
+              <button type="button" class="rf-btn-outline" id="btnSaveManualWinner" style="flex:1;">Registrar Número Sorteado</button>
+            </div>
+          </div>
+
+          <div class="ad-panel-card">
+            <h2 class="ad-panel-title">EXPORTAR RELATÓRIO</h2>
+            <p style="font-size:0.88rem;color:var(--ad-muted);line-height:1.6;margin:0 0 1.4rem;">
+              Baixe a planilha completa (CSV compatível com Excel e Google Sheets) com todos os compradores, WhatsApp, CPF, números escolhidos, valores e status de pagamento da rifa selecionada.
+            </p>
+            <button type="button" class="rf-btn-gold" id="btnExportCsv" style="width:100%;">
+              Baixar Planilha da Rifa (CSV) →
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL CRIAR / EDITAR RIFA -->
+  <div class="rf-modal-backdrop" id="raffleFormModal" role="dialog" aria-modal="true">
+    <div class="rf-modal">
+      <button type="button" class="rf-modal-close" id="closeRaffleModal" aria-label="Fechar">&times;</button>
+      <h3 class="rf-modal-title" id="raffleModalTitle">NOVA RIFA</h3>
+      <div class="rf-alert rf-alert--error" id="raffleFormError"></div>
+
+      <form id="raffleForm">
+        <input type="hidden" id="rfEditId">
+        <div class="rf-field">
+          <label for="rfTitle">Nome da Rifa *</label>
+          <input type="text" id="rfTitle" class="rf-input" placeholder="Ex.: Rifa Oficial Tremembé Big Valley - Edição 01" required>
+        </div>
+        <div class="rf-field">
+          <label for="rfPrize">Prêmio *</label>
+          <input type="text" id="rfPrize" class="rf-input" placeholder="Ex.: Camisa Oficial + Prêmio Especial" required>
+        </div>
+        <div class="rf-field">
+          <label for="rfDesc">Descrição</label>
+          <textarea id="rfDesc" class="rf-input" rows="2" placeholder="Objetivo da arrecadação, regras ou detalhes..."></textarea>
+        </div>
+        <div class="rf-field-grid">
+          <div class="rf-field">
+            <label for="rfTotalNumbers">Total de Números *</label>
+            <input type="number" id="rfTotalNumbers" class="rf-input" value="100" min="10" max="1000" required>
+          </div>
+          <div class="rf-field">
+            <label for="rfPrice">Valor por Número (R$) *</label>
+            <input type="number" id="rfPrice" class="rf-input" value="10.00" step="0.50" min="1" required>
+          </div>
+        </div>
+        <div class="rf-field-grid">
+          <div class="rf-field">
+            <label for="rfPixKey">Chave Pix *</label>
+            <input type="text" id="rfPixKey" class="rf-input" value="(12) 99175-7869" required>
+          </div>
+          <div class="rf-field">
+            <label for="rfDrawDate">Data do Sorteio (opcional)</label>
+            <input type="date" id="rfDrawDate" class="rf-input">
+          </div>
+        </div>
+        <div class="rf-field">
+          <label for="rfStatus">Status da Rifa</label>
+          <select id="rfStatus" class="rf-input">
+            <option value="active">Ativa (aberta para compras)</option>
+            <option value="draft">Rascunho (oculta do público)</option>
+            <option value="closed">Encerrada (apenas consulta)</option>
+          </select>
+        </div>
+        <button type="submit" class="rf-btn-gold" style="width:100%;" id="btnSaveRaffle">Salvar Rifa →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE DETALHE DO NÚMERO / COMPROVANTE -->
+  <div class="rf-modal-backdrop" id="adminDetailModal" role="dialog" aria-modal="true">
+    <div class="rf-modal">
+      <button type="button" class="rf-modal-close" id="closeDetailModal" aria-label="Fechar">&times;</button>
+      <h3 class="rf-modal-title" id="detailModalTitle">DETALHES</h3>
+      <div id="detailModalBody" style="margin-top:0.85rem;"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="rifa-config.js"></script>
+  <script src="rifa-store.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

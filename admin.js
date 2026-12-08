@@ -1,0 +1,707 @@
+/* ============================================================================
+   CONTROLADOR DO PAINEL INTERNO ADMIN - RIFAS TREMEMBÉ BIG VALLEY
+   Administradoras autorizadas: flavia.ftnb@gmail.com, tremembebigvalley@gmail.com
+   ============================================================================ */
+
+(function () {
+  const Store = window.RifaStore;
+  const U = Store.utils;
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    admin: null,
+    raffles: [],
+    activeRaffle: null,
+    orders: [],
+    orderStatusFilter: "all",
+    orderSearch: "",
+    manualSelected: new Set(),
+    pendingDrawnWinner: null
+  };
+
+  if (!Store.isSupabase) {
+    $("adminDemoBanner").classList.remove("rf-hidden");
+  }
+
+  /* ---------------- Inicialização & Sessão ---------------- */
+  async function init() {
+    const sess = await Store.getAdminSession();
+    if (sess) {
+      await enterDashboard(sess);
+    } else {
+      showLoginScreen();
+    }
+  }
+
+  function showLoginScreen() {
+    $("adminLoginScreen").classList.remove("rf-hidden");
+    $("adminDashboardScreen").classList.add("rf-hidden");
+  }
+
+  async function enterDashboard(sess) {
+    state.admin = sess;
+    $("loggedAdminEmail").textContent = sess.email;
+    $("adminLoginScreen").classList.add("rf-hidden");
+    $("adminDashboardScreen").classList.remove("rf-hidden");
+    await loadRafflesAndData();
+  }
+
+  // Login E-mail e Senha
+  $("adminLoginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setAlert("adminLoginError", "");
+    setAlert("adminLoginSuccess", "");
+    const btn = $("btnAdminLogin");
+    const orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = "<span>Autenticando...</span>";
+
+    try {
+      const sess = await Store.adminSignIn($("adminEmail").value, $("adminPassword").value);
+      await enterDashboard(sess);
+    } catch (err) {
+      setAlert("adminLoginError", err.message || "Falha no login.");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = orig;
+    }
+  });
+
+  // Link Mágico
+  $("btnMagicLink").addEventListener("click", async () => {
+    setAlert("adminLoginError", "");
+    setAlert("adminLoginSuccess", "");
+    const email = $("adminEmail").value.trim();
+    if (!email) {
+      setAlert("adminLoginError", "Digite seu e-mail de administradora acima primeiro.");
+      return;
+    }
+    try {
+      await Store.adminSendMagicLink(email);
+      setAlert("adminLoginSuccess", `Link de acesso enviado para ${email}! Verifique sua caixa de entrada e clique no link.`);
+    } catch (err) {
+      setAlert("adminLoginError", err.message);
+    }
+  });
+
+  // Sair
+  $("btnAdminLogout").addEventListener("click", async () => {
+    await Store.adminSignOut();
+    state.admin = null;
+    $("adminLoginForm").reset();
+    showLoginScreen();
+  });
+
+  /* ---------------- Carregamento de Rifas e Pedidos ---------------- */
+  async function loadRafflesAndData(preferredRaffleId) {
+    state.raffles = await Store.listRaffles(true);
+    const sel = $("adminRaffleSelect");
+
+    if (state.raffles.length === 0) {
+      sel.innerHTML = `<option value="">Nenhuma rifa criada ainda</option>`;
+      state.activeRaffle = null;
+      state.orders = [];
+      renderAll();
+      return;
+    }
+
+    const keepId = preferredRaffleId || (state.activeRaffle && state.activeRaffle.id);
+    const target = state.raffles.find(r => r.id === keepId) || state.raffles[0];
+    state.activeRaffle = target;
+
+    sel.innerHTML = state.raffles
+      .map(r => {
+        const tag = r.status === "active" ? "ATIVA" : r.status === "closed" ? "ENCERRADA" : "RASCUNHO";
+        return `<option value="${U.escapeHTML(r.id)}" ${r.id === target.id ? "selected" : ""}>[${tag}] ${U.escapeHTML(r.title)}</option>`;
+      })
+      .join("");
+
+    await reloadOrders();
+  }
+
+  async function reloadOrders() {
+    if (!state.activeRaffle) return;
+    state.orders = await Store.adminListOrders(state.activeRaffle.id);
+    state.manualSelected.clear();
+    renderAll();
+  }
+
+  $("adminRaffleSelect").addEventListener("change", async (e) => {
+    const chosen = state.raffles.find(r => r.id === e.target.value);
+    if (chosen) {
+      state.activeRaffle = chosen;
+      await reloadOrders();
+    }
+  });
+
+  $("btnRefreshAdmin").addEventListener("click", () => reloadOrders());
+
+  // Copiar link público da rifa
+  $("btnCopyRaffleLink").addEventListener("click", async () => {
+    if (!state.activeRaffle) return;
+    const base = window.location.href.replace(/admin\.html.*$/, "rifa.html");
+    const url = `${base}?r=${encodeURIComponent(state.activeRaffle.slug || state.activeRaffle.id)}`;
+    const btn = $("btnCopyRaffleLink");
+    const orig = btn.textContent;
+    try { await navigator.clipboard.writeText(url); } catch (_) {}
+    btn.textContent = "Link Copiado!";
+    setTimeout(() => { btn.textContent = orig; }, 2000);
+  });
+
+  /* ---------------- Renderização Geral ---------------- */
+  function getOccupiedByNumber() {
+    const map = new Map();
+    state.orders.forEach(o => {
+      if (o.status === "pending" || o.status === "paid") {
+        (o.numbers || []).forEach(n => map.set(Number(n), o));
+      }
+    });
+    return map;
+  }
+
+  function renderAll() {
+    renderKpis();
+    renderOrdersList();
+    renderAdminMap();
+    renderManualGrid();
+    renderDrawSection();
+  }
+
+  function renderKpis() {
+    const r = state.activeRaffle;
+    if (!r) return;
+
+    let paidNums = 0, paidVal = 0, pendNums = 0, pendVal = 0, pendOrders = 0;
+    state.orders.forEach(o => {
+      const qty = (o.numbers || []).length;
+      if (o.status === "paid") {
+        paidNums += qty;
+        paidVal += Number(o.total_amount || 0);
+      } else if (o.status === "pending") {
+        pendNums += qty;
+        pendVal += Number(o.total_amount || 0);
+        pendOrders++;
+      }
+    });
+
+    const total = Number(r.total_numbers) || 100;
+    const free = Math.max(0, total - paidNums - pendNums);
+    const pct = Math.round(((paidNums + pendNums) / total) * 100);
+
+    $("kpiRevenue").textContent = U.formatMoney(paidVal);
+    $("kpiPaidCount").textContent = `${paidNums} número(s) confirmado(s)`;
+    $("kpiPendingValue").textContent = U.formatMoney(pendVal);
+    $("kpiPendingCount").textContent = `${pendOrders} pedido(s) • ${pendNums} número(s)`;
+    $("kpiFreeCount").textContent = free;
+    $("kpiTotalNumbers").textContent = `de ${total} números`;
+    $("kpiProgressPct").textContent = `${pct}%`;
+    $("kpiRaffleMeta").textContent = `${U.formatMoney(r.price_per_number)} / número • Pix: ${r.pix_key}`;
+
+    const badge = $("pendingTabBadge");
+    if (pendOrders > 0) {
+      badge.textContent = pendOrders;
+      badge.classList.remove("rf-hidden");
+    } else {
+      badge.classList.add("rf-hidden");
+    }
+  }
+
+  /* ---------------- Aba 1: Pedidos & Comprovantes ---------------- */
+  function renderOrdersList() {
+    const list = $("adminOrdersList");
+    const q = state.orderSearch.trim().toLowerCase();
+
+    const filtered = state.orders.filter(o => {
+      if (state.orderStatusFilter !== "all" && o.status !== state.orderStatusFilter) return false;
+      if (!q) return true;
+      const hay = [
+        o.buyer_name,
+        o.buyer_whatsapp,
+        o.buyer_cpf,
+        (o.numbers || []).map(n => U.padNum(n)).join(" ")
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="rf-empty">Nenhum pedido encontrado neste filtro.</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(o => {
+      const cardCls = `ad-order-card ad-order-card--${o.status}`;
+      const pillCls = o.status === "paid" ? "rf-pill--paid" : o.status === "rejected" ? "rf-pill--rejected" : "rf-pill--pending";
+      const statusTxt = o.status === "paid" ? "Confirmado / Pago" : o.status === "rejected" ? "Recusado" : "Aguardando Aprovação";
+      const numsText = (o.numbers || []).map(n => U.padNum(n)).join(", ");
+      const waMsg = encodeURIComponent(
+        `Olá ${o.buyer_name}! Aqui é do Tremembé Big Valley. Sobre sua participação na ${state.activeRaffle.title} (números: ${numsText}): `
+      );
+      const waLink = `https://wa.me/55${U.onlyDigits(o.buyer_whatsapp)}?text=${waMsg}`;
+
+      const chips = (o.numbers || [])
+        .map(n => `<span class="rf-chip ${o.status === "rejected" ? "rf-chip--muted" : ""}">${U.padNum(n)}</span>`)
+        .join("");
+
+      const receiptBtn = o.receipt_url
+        ? `<button type="button" class="rf-btn-outline btn-ad-receipt" data-url="${U.escapeHTML(o.receipt_url)}" style="padding:0.55rem 0.95rem;font-size:0.76rem;">Ver Comprovante</button>`
+        : `<span style="font-size:0.78rem;color:var(--ad-muted);">Sem comprovante anexado</span>`;
+
+      let actionBtns = "";
+      if (o.status === "pending") {
+        actionBtns = `
+          <button type="button" class="ad-btn-approve" data-act="approve" data-id="${U.escapeHTML(o.id)}">Confirmar Pago</button>
+          <button type="button" class="ad-btn-reject" data-act="reject" data-id="${U.escapeHTML(o.id)}">Recusar e Liberar</button>
+        `;
+      } else if (o.status === "paid") {
+        actionBtns = `
+          <button type="button" class="ad-btn-reject" data-act="reject" data-id="${U.escapeHTML(o.id)}">Cancelar e Liberar</button>
+        `;
+      } else {
+        actionBtns = `
+          <button type="button" class="ad-btn-approve" data-act="approve" data-id="${U.escapeHTML(o.id)}">Reaprovar</button>
+        `;
+      }
+
+      return `
+        <article class="${cardCls}">
+          <div class="ad-order-header">
+            <div>
+              <h3 class="ad-buyer-name">${U.escapeHTML(o.buyer_name)} ${o.is_manual ? `<span style="font-size:0.7rem;color:var(--ad-gold);font-weight:700;margin-left:0.4rem;">[MANUAL]</span>` : ""}</h3>
+              <div class="ad-buyer-meta">
+                <span>WhatsApp: <a href="${waLink}" target="_blank" rel="noopener noreferrer">${U.formatPhone(o.buyer_whatsapp)} ↗</a></span>
+                <span>CPF: ${U.formatCPF(o.buyer_cpf)}</span>
+                <span>Nasc.: ${U.formatDateBR(o.buyer_birth_date)}</span>
+                <span>${U.formatDateTimeBR(o.created_at)}</span>
+              </div>
+            </div>
+            <span class="rf-pill ${pillCls}">${statusTxt}</span>
+          </div>
+
+          <div class="rf-number-chips" style="margin:0;">${chips}</div>
+
+          ${o.rejection_reason ? `<div style="font-size:0.82rem;color:#FCA5A5;">Motivo da recusa: ${U.escapeHTML(o.rejection_reason)}</div>` : ""}
+
+          <div class="ad-order-actions">
+            <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+              <strong style="color:var(--ad-gold);font-size:1.05rem;">${U.formatMoney(o.total_amount)}</strong>
+              ${receiptBtn}
+            </div>
+            <div class="ad-btn-group">${actionBtns}</div>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    list.querySelectorAll(".btn-ad-receipt").forEach(btn => {
+      btn.addEventListener("click", () => openReceiptPreview(btn.dataset.url));
+    });
+
+    list.querySelectorAll("[data-act]").forEach(btn => {
+      btn.addEventListener("click", () => handleReviewAction(btn.dataset.id, btn.dataset.act));
+    });
+  }
+
+  async function handleReviewAction(orderId, action) {
+    let reason = "";
+    if (action === "reject") {
+      const input = window.prompt("Motivo da recusa/cancelamento (os números serão liberados na cartela):", "Comprovante não confirmado pelo financeiro.");
+      if (input === null) return;
+      reason = input;
+    }
+    try {
+      await Store.adminReviewOrder(orderId, action, reason);
+      closeDetailModal();
+      await reloadOrders();
+    } catch (err) {
+      alert(err.message || "Erro ao atualizar pedido.");
+    }
+  }
+
+  document.querySelectorAll("[data-ostatus]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-ostatus]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.orderStatusFilter = btn.dataset.ostatus;
+      renderOrdersList();
+    });
+  });
+
+  $("orderSearchInput").addEventListener("input", (e) => {
+    state.orderSearch = e.target.value;
+    renderOrdersList();
+  });
+
+  /* ---------------- Aba 2: Mapa dos 100 Números ---------------- */
+  function renderAdminMap() {
+    const r = state.activeRaffle;
+    const grid = $("adminMapGrid");
+    if (!r) { grid.innerHTML = ""; return; }
+
+    const occMap = getOccupiedByNumber();
+    const total = Number(r.total_numbers) || 100;
+    const frag = document.createDocumentFragment();
+
+    for (let n = 1; n <= total; n++) {
+      const order = occMap.get(n);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rf-num-btn";
+      let sub = "";
+      if (order) {
+        btn.classList.add(order.status === "paid" ? "is-paid" : "is-pending");
+        const firstName = (order.buyer_name || "").trim().split(" ")[0].slice(0, 7);
+        sub = firstName || (order.status === "paid" ? "Pago" : "Pend.");
+      }
+      btn.innerHTML = `<span>${U.padNum(n, total)}</span>${sub ? `<span class="rf-num-sub">${U.escapeHTML(sub)}</span>` : ""}`;
+
+      btn.addEventListener("click", () => {
+        if (order) {
+          openOrderDetailModal(n, order);
+        } else {
+          state.manualSelected.add(n);
+          switchAdminTab("manual");
+          renderManualGrid();
+        }
+      });
+      frag.appendChild(btn);
+    }
+
+    grid.innerHTML = "";
+    grid.appendChild(frag);
+  }
+
+  function openOrderDetailModal(num, order) {
+    $("detailModalTitle").textContent = `NÚMERO ${U.padNum(num, state.activeRaffle.total_numbers)}`;
+    const statusTxt = order.status === "paid" ? "Confirmado / Pago" : "Aguardando Aprovação";
+    const waLink = `https://wa.me/55${U.onlyDigits(order.buyer_whatsapp)}`;
+    const receiptHtml = order.receipt_url
+      ? `<div style="margin:1rem 0;text-align:center;">
+           <img src="${U.escapeHTML(order.receipt_url)}" alt="Comprovante" class="rf-receipt-viewer-img" style="max-height:340px;">
+         </div>`
+      : `<p style="color:var(--ad-muted);font-size:0.85rem;">Sem comprovante anexado.</p>`;
+
+    $("detailModalBody").innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:0.45rem;font-size:0.92rem;color:#E5E5E5;">
+        <div><strong>Comprador:</strong> ${U.escapeHTML(order.buyer_name)}</div>
+        <div><strong>WhatsApp:</strong> <a href="${waLink}" target="_blank" rel="noopener noreferrer" style="color:#4ADE80;">${U.formatPhone(order.buyer_whatsapp)} ↗</a></div>
+        <div><strong>CPF:</strong> ${U.formatCPF(order.buyer_cpf)} • <strong>Nasc.:</strong> ${U.formatDateBR(order.buyer_birth_date)}</div>
+        <div><strong>Números do pedido:</strong> ${(order.numbers || []).map(x => U.padNum(x)).join(", ")}</div>
+        <div><strong>Total:</strong> <span style="color:var(--ad-gold);font-weight:700;">${U.formatMoney(order.total_amount)}</span> • <strong>Status:</strong> ${statusTxt}</div>
+      </div>
+      ${receiptHtml}
+      <div class="ad-btn-group" style="margin-top:1rem;">
+        ${order.status !== "paid" ? `<button type="button" class="ad-btn-approve" id="modalApproveBtn">Confirmar Pago</button>` : ""}
+        <button type="button" class="ad-btn-reject" id="modalRejectBtn">Recusar e Liberar Números</button>
+      </div>
+    `;
+
+    const appBtn = $("modalApproveBtn");
+    if (appBtn) appBtn.addEventListener("click", () => handleReviewAction(order.id, "approve"));
+    $("modalRejectBtn").addEventListener("click", () => handleReviewAction(order.id, "reject"));
+
+    $("adminDetailModal").classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function openReceiptPreview(url) {
+    $("detailModalTitle").textContent = "COMPROVANTE PIX";
+    const isPdf = String(url || "").toLowerCase().includes(".pdf") || String(url || "").startsWith("data:application/pdf");
+    $("detailModalBody").innerHTML = isPdf
+      ? `<iframe src="${U.escapeHTML(url)}" style="width:100%;height:65vh;border-radius:10px;background:#fff;"></iframe>`
+      : `<img src="${U.escapeHTML(url)}" alt="Comprovante Pix" class="rf-receipt-viewer-img">`;
+    $("adminDetailModal").classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeDetailModal() {
+    $("adminDetailModal").classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  $("closeDetailModal").addEventListener("click", closeDetailModal);
+  $("adminDetailModal").addEventListener("click", (e) => {
+    if (e.target === $("adminDetailModal")) closeDetailModal();
+  });
+
+  /* ---------------- Aba 3: Cadastro de Venda Manual ---------------- */
+  $("manualCpf").addEventListener("input", (e) => { e.target.value = U.formatCPF(e.target.value); });
+  $("manualWhatsapp").addEventListener("input", (e) => { e.target.value = U.formatPhone(e.target.value); });
+
+  function renderManualGrid() {
+    const r = state.activeRaffle;
+    const grid = $("manualNumbersGrid");
+    if (!r) { grid.innerHTML = ""; return; }
+
+    const occMap = getOccupiedByNumber();
+    const total = Number(r.total_numbers) || 100;
+    const frag = document.createDocumentFragment();
+
+    for (let n = 1; n <= total; n++) {
+      const occ = occMap.get(n);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rf-num-btn";
+      btn.textContent = U.padNum(n, total);
+
+      if (occ) {
+        btn.disabled = true;
+        btn.classList.add(occ.status === "paid" ? "is-paid" : "is-pending");
+        state.manualSelected.delete(n);
+      } else {
+        if (state.manualSelected.has(n)) btn.classList.add("is-selected");
+        btn.addEventListener("click", () => {
+          if (state.manualSelected.has(n)) {
+            state.manualSelected.delete(n);
+            btn.classList.remove("is-selected");
+          } else {
+            state.manualSelected.add(n);
+            btn.classList.add("is-selected");
+          }
+          updateManualSummary();
+        });
+      }
+      frag.appendChild(btn);
+    }
+
+    grid.innerHTML = "";
+    grid.appendChild(frag);
+    updateManualSummary();
+  }
+
+  function updateManualSummary() {
+    const r = state.activeRaffle;
+    if (!r) return;
+    const nums = [...state.manualSelected].sort((a, b) => a - b);
+    $("manualSelectedSummary").textContent = nums.length
+      ? `${nums.length} selecionado(s): ${nums.map(n => U.padNum(n, r.total_numbers)).join(", ")}`
+      : "nenhum selecionado";
+    $("manualTotalText").textContent = U.formatMoney(nums.length * Number(r.price_per_number));
+  }
+
+  $("manualOrderForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setAlert("manualError", "");
+    setAlert("manualSuccess", "");
+    const r = state.activeRaffle;
+    if (!r) return;
+
+    const nums = [...state.manualSelected].sort((a, b) => a - b);
+    if (nums.length === 0) {
+      setAlert("manualError", "Selecione pelo menos um número disponível na grade.");
+      return;
+    }
+
+    const btn = $("btnSubmitManual");
+    const orig = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Registrando...";
+
+    try {
+      const file = $("manualReceipt").files && $("manualReceipt").files[0] || null;
+      await Store.createOrder({
+        raffleId: r.id,
+        buyerName: $("manualName").value,
+        buyerWhatsapp: $("manualWhatsapp").value,
+        buyerCpf: $("manualCpf").value,
+        buyerBirthDate: $("manualBirth").value,
+        numbers: nums,
+        receiptFile: file,
+        isManual: true,
+        initialStatus: $("manualStatus").value
+      });
+
+      $("manualOrderForm").reset();
+      state.manualSelected.clear();
+      setAlert("manualSuccess", `Venda registrada com sucesso para os números: ${nums.map(n => U.padNum(n, r.total_numbers)).join(", ")}!`);
+      await reloadOrders();
+    } catch (err) {
+      setAlert("manualError", err.message || "Erro ao registrar venda.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = orig;
+    }
+  });
+
+  /* ---------------- Aba 4: Sorteio & CSV ---------------- */
+  function renderDrawSection() {
+    const r = state.activeRaffle;
+    if (!r) return;
+    state.pendingDrawnWinner = null;
+    $("btnConfirmWinner").classList.add("rf-hidden");
+
+    if (r.winner_number) {
+      $("drawNumberDisplay").textContent = U.padNum(r.winner_number, r.total_numbers);
+      $("drawWinnerDisplay").textContent = `Ganhador(a) oficial: ${r.winner_name || "Registrado"}`;
+    } else {
+      $("drawNumberDisplay").textContent = "--";
+      $("drawWinnerDisplay").textContent = "Aguardando sorteio";
+    }
+  }
+
+  $("btnRunRandomDraw").addEventListener("click", () => {
+    const r = state.activeRaffle;
+    if (!r) return;
+    const paidEntries = [];
+    state.orders
+      .filter(o => o.status === "paid")
+      .forEach(o => (o.numbers || []).forEach(n => paidEntries.push({ number: n, buyer_name: o.buyer_name })));
+
+    if (paidEntries.length === 0) {
+      alert("Ainda não há números confirmados (Pagos) nesta rifa para sortear.");
+      return;
+    }
+
+    let ticks = 0;
+    const display = $("drawNumberDisplay");
+    const timer = setInterval(() => {
+      const rnd = paidEntries[Math.floor(Math.random() * paidEntries.length)];
+      display.textContent = U.padNum(rnd.number, r.total_numbers);
+      ticks++;
+      if (ticks >= 18) {
+        clearInterval(timer);
+        const winner = paidEntries[Math.floor(Math.random() * paidEntries.length)];
+        display.textContent = U.padNum(winner.number, r.total_numbers);
+        $("drawWinnerDisplay").textContent = `Sorteado: ${winner.buyer_name} (clique em Salvar para oficializar)`;
+        state.pendingDrawnWinner = winner;
+        $("btnConfirmWinner").classList.remove("rf-hidden");
+      }
+    }, 70);
+  });
+
+  $("btnConfirmWinner").addEventListener("click", async () => {
+    if (!state.pendingDrawnWinner || !state.activeRaffle) return;
+    const w = state.pendingDrawnWinner;
+    await Store.adminSaveWinner(state.activeRaffle.id, w.number, w.buyer_name, true);
+    await loadRafflesAndData(state.activeRaffle.id);
+    alert(`Ganhador salvo oficialmente: Nº ${U.padNum(w.number)} — ${w.buyer_name}!`);
+  });
+
+  $("btnSaveManualWinner").addEventListener("click", async () => {
+    const r = state.activeRaffle;
+    if (!r) return;
+    const num = Number($("manualWinnerInput").value);
+    if (!num || num < 1 || num > r.total_numbers) {
+      alert(`Digite um número válido entre 1 e ${r.total_numbers}.`);
+      return;
+    }
+    const occ = getOccupiedByNumber().get(num);
+    const name = occ ? occ.buyer_name : window.prompt("Este número não consta como vendido no sistema. Informe o nome do ganhador(a):", "") || "Não informado";
+    await Store.adminSaveWinner(r.id, num, name, true);
+    $("manualWinnerInput").value = "";
+    await loadRafflesAndData(r.id);
+    alert(`Número sorteado ${U.padNum(num, r.total_numbers)} (${name}) salvo na rifa!`);
+  });
+
+  $("btnExportCsv").addEventListener("click", () => {
+    const r = state.activeRaffle;
+    if (!r) return;
+    const rows = [
+      ["Rifa", "Comprador", "WhatsApp", "CPF", "Data Nascimento", "Numeros", "Qtd", "Valor Total", "Status", "Data Pedido"]
+    ];
+    state.orders.forEach(o => {
+      rows.push([
+        r.title,
+        o.buyer_name,
+        U.formatPhone(o.buyer_whatsapp),
+        U.formatCPF(o.buyer_cpf),
+        U.formatDateBR(o.buyer_birth_date),
+        (o.numbers || []).map(n => U.padNum(n, r.total_numbers)).join(" - "),
+        (o.numbers || []).length,
+        Number(o.total_amount || 0).toFixed(2).replace(".", ","),
+        o.status === "paid" ? "Pago" : o.status === "rejected" ? "Recusado" : "Pendente",
+        U.formatDateTimeBR(o.created_at)
+      ]);
+    });
+    const csv = "\uFEFF" + rows.map(row => row.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${r.slug || "rifa-big-valley"}.csv`;
+    a.click();
+  });
+
+  /* ---------------- Modal Criar / Editar Rifa ---------------- */
+  function openRaffleModal(raffle) {
+    setAlert("raffleFormError", "");
+    $("raffleModalTitle").textContent = raffle ? "EDITAR RIFA" : "CRIAR NOVA RIFA";
+    $("rfEditId").value = raffle ? raffle.id : "";
+    $("rfTitle").value = raffle ? raffle.title : "";
+    $("rfPrize").value = raffle ? raffle.prize : "";
+    $("rfDesc").value = raffle ? (raffle.description || "") : "";
+    $("rfTotalNumbers").value = raffle ? raffle.total_numbers : 100;
+    $("rfPrice").value = raffle ? Number(raffle.price_per_number).toFixed(2) : "10.00";
+    $("rfPixKey").value = raffle ? raffle.pix_key : "(12) 99175-7869";
+    $("rfDrawDate").value = raffle && raffle.draw_date ? raffle.draw_date : "";
+    $("rfStatus").value = raffle ? raffle.status : "active";
+
+    $("raffleFormModal").classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeRaffleModal() {
+    $("raffleFormModal").classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  $("btnNewRaffle").addEventListener("click", () => openRaffleModal(null));
+  $("btnEditRaffle").addEventListener("click", () => {
+    if (state.activeRaffle) openRaffleModal(state.activeRaffle);
+  });
+  $("closeRaffleModal").addEventListener("click", closeRaffleModal);
+  $("raffleFormModal").addEventListener("click", (e) => {
+    if (e.target === $("raffleFormModal")) closeRaffleModal();
+  });
+
+  $("raffleForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setAlert("raffleFormError", "");
+    const btn = $("btnSaveRaffle");
+    btn.disabled = true;
+    try {
+      const saved = await Store.adminSaveRaffle({
+        id: $("rfEditId").value || null,
+        title: $("rfTitle").value,
+        prize: $("rfPrize").value,
+        description: $("rfDesc").value,
+        total_numbers: Number($("rfTotalNumbers").value),
+        price_per_number: Number($("rfPrice").value),
+        pix_key: $("rfPixKey").value,
+        draw_date: $("rfDrawDate").value || null,
+        status: $("rfStatus").value
+      });
+      closeRaffleModal();
+      await loadRafflesAndData(saved.id);
+    } catch (err) {
+      setAlert("raffleFormError", err.message || "Erro ao salvar rifa.");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  /* ---------------- Troca de Abas do Admin ---------------- */
+  function switchAdminTab(tab) {
+    document.querySelectorAll(".ad-tab").forEach(b => b.classList.toggle("active", b.dataset.adtab === tab));
+    $("adTabOrders").classList.toggle("rf-hidden", tab !== "orders");
+    $("adTabMap").classList.toggle("rf-hidden", tab !== "map");
+    $("adTabManual").classList.toggle("rf-hidden", tab !== "manual");
+    $("adTabDraw").classList.toggle("rf-hidden", tab !== "draw");
+  }
+
+  document.querySelectorAll(".ad-tab").forEach(btn => {
+    btn.addEventListener("click", () => switchAdminTab(btn.dataset.adtab));
+  });
+
+  function setAlert(id, msg) {
+    const el = $(id);
+    if (!el) return;
+    if (!msg) {
+      el.classList.remove("visible");
+      el.textContent = "";
+    } else {
+      el.textContent = msg;
+      el.classList.add("visible");
+    }
+  }
+
+  init();
+})();
