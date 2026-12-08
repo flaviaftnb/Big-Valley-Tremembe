@@ -201,18 +201,88 @@
   font-weight: 700;
 }
 
-/* Card de Informações da Rifa Ativa */
-.rf-info-card {
+/* Card da Campanha (Esquerda: Banner 1x1 | Direita: Conteúdo Alinhado à Esquerda) */
+.rf-info-card.rf-campaign-card {
   margin-top: 2.2rem;
   background: linear-gradient(155deg, #151515 0%, #0F0F0F 100%);
   border: 1px solid var(--rf-border-gold);
-  border-radius: 20px;
-  padding: 2rem 2.2rem;
+  border-radius: 22px;
+  padding: 2.2rem;
   box-shadow: var(--rf-shadow);
   display: grid;
-  grid-template-columns: 1.35fr 0.85fr;
-  gap: 2rem;
+  grid-template-columns: minmax(280px, 380px) 1fr;
+  gap: 2.4rem;
+  align-items: start;
+}
+
+.rf-campaign-media {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--rf-border-gold);
+  background: radial-gradient(circle at 50% 35%, rgba(212, 160, 23, 0.2), #0A0A0A 72%);
+  position: relative;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+.rf-campaign-media.is-zoomable {
+  cursor: pointer;
+}
+
+.rf-campaign-media img.rf-campaign-banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.rf-campaign-media.is-zoomable:hover img.rf-campaign-banner-img {
+  transform: scale(1.03);
+}
+
+.rf-banner-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.rf-banner-fallback-logo {
+  width: 56%;
+  max-width: 210px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.65));
+}
+
+.rf-banner-fallback-tag {
+  font-family: 'Cyber Brush', var(--font-title);
+  font-size: 1.85rem;
+  color: var(--rf-gold);
+  letter-spacing: 0.04em;
+}
+
+.rf-campaign-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  width: 100%;
+}
+
+.rf-campaign-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
 }
 
 .rf-status-badge {
@@ -225,7 +295,19 @@
   text-transform: uppercase;
   padding: 0.35rem 0.9rem;
   border-radius: 999px;
-  margin-bottom: 0.85rem;
+}
+
+.rf-price-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.36rem 0.95rem;
+  border-radius: 999px;
+  background: var(--rf-gold);
+  color: #0A0A0A;
 }
 
 .rf-status-badge--active {
@@ -240,24 +322,41 @@
   border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
-.rf-raffle-title {
-  font-family: var(--font-title);
-  font-size: clamp(2rem, 3.6vw, 3rem);
-  line-height: 1;
-  color: #FFFFFF;
-  margin: 0 0 0.6rem;
+.rf-campaign-subtitle {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--rf-gold);
+  margin-bottom: 0.35rem;
 }
 
-.rf-raffle-prize {
-  font-size: 0.98rem;
-  font-weight: 600;
-  color: #F5F5F5;
-  background: rgba(212, 160, 23, 0.08);
-  border: 1px solid rgba(212, 160, 23, 0.32);
-  border-radius: 12px;
-  padding: 0.95rem 1.15rem;
-  margin: 0.85rem 0 0;
+.rf-raffle-title {
+  font-family: var(--font-title);
+  font-size: clamp(2.1rem, 3.6vw, 3.1rem);
+  line-height: 0.98;
+  color: #FFFFFF;
+  margin: 0 0 0.75rem;
+  text-align: left;
+}
+
+.rf-raffle-desc {
+  font-size: 0.95rem;
+  color: #D8D8D8;
   line-height: 1.65;
+  margin: 0 0 1.25rem;
+  white-space: pre-line;
+  text-align: left;
+}
+
+/* Prêmios com Miniatura + Colocação + Nome (expande ao clicar) */
+.rf-raffle-prize {
+  width: 100%;
+  background: rgba(212, 160, 23, 0.07);
+  border: 1px solid rgba(212, 160, 23, 0.28);
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  margin: 0 0 1.25rem;
 }
 
 .rf-prize-heading {
@@ -266,63 +365,130 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--rf-gold);
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.7rem;
   display: block;
 }
 
-.rf-prize-list {
-  list-style: none;
+.rf-prize-cards {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.65rem;
 }
 
-.rf-prize-list li strong {
+.rf-prize-item {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: rgba(10, 10, 10, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  padding: 0.55rem 0.8rem 0.55rem 0.55rem;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.rf-prize-item.is-clickable {
+  cursor: pointer;
+}
+
+.rf-prize-item.is-clickable:hover {
+  border-color: var(--rf-gold);
+  transform: translateY(-1px);
+}
+
+.rf-prize-thumb {
+  width: 58px;
+  height: 58px;
+  border-radius: 9px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #181818;
+  border: 1px solid rgba(212, 160, 23, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: var(--rf-gold);
-  font-weight: 800;
+  position: relative;
 }
 
-.rf-raffle-desc {
-  font-size: 0.96rem;
-  color: #D8D8D8;
-  line-height: 1.68;
-  margin: 0;
-  white-space: pre-line;
+.rf-prize-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
-.rf-price-box {
-  background: var(--rf-gold);
-  color: #0A0A0A;
-  border-radius: 16px;
-  padding: 1.5rem 1.7rem;
+.rf-prize-info {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  align-items: flex-start;
+  text-align: left;
+  min-width: 0;
+  flex: 1;
 }
 
-.rf-price-box-label {
-  font-size: 0.75rem;
+.rf-prize-place {
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: var(--rf-gold);
+  line-height: 1.2;
 }
 
-.rf-price-box-value {
-  font-family: var(--font-title);
-  font-size: 3.1rem;
-  line-height: 0.92;
-}
-
-.rf-price-box-meta {
-  font-size: 0.85rem;
+.rf-prize-name {
+  font-size: 0.94rem;
   font-weight: 600;
-  color: #161616;
-  line-height: 1.45;
+  color: #FFFFFF;
+  line-height: 1.35;
 }
 
-.rf-progress-wrap {
-  margin-top: 1.35rem;
-  grid-column: 1 / -1;
+.rf-prize-zoom-hint {
+  font-size: 0.72rem;
+  color: var(--rf-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.rf-progress-inline {
+  width: 100%;
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+}
+
+.rf-campaign-meta {
+  font-size: 0.8rem;
+  color: var(--rf-muted);
+  margin-top: 0.5rem;
+}
+
+.rf-campaign-cta-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.rf-btn-participate {
+  padding: 1rem 2.2rem;
+  font-size: 0.92rem;
+}
+
+.rf-board-header {
+  margin-bottom: 1.2rem;
+}
+
+.rf-board-title {
+  font-family: var(--font-title);
+  font-size: clamp(1.9rem, 3vw, 2.5rem);
+  color: #FFFFFF;
+  margin: 0 0 0.25rem;
+}
+
+.rf-board-sub {
+  font-size: 0.9rem;
+  color: var(--rf-muted);
+  margin: 0;
 }
 
 .rf-progress-head {
@@ -1111,8 +1277,14 @@
    RESPONSIVIDADE
    ======================================================== */
 @media (max-width: 960px) {
-  .rf-info-card {
+  .rf-info-card,
+  .rf-info-card.rf-campaign-card {
     grid-template-columns: 1fr;
+  }
+
+  .rf-campaign-media {
+    max-width: 360px;
+    margin: 0 auto;
   }
 
   .rf-numbers-grid {

@@ -700,18 +700,161 @@
   });
 
   /* ---------------- Modal Criar / Editar Rifa ---------------- */
+  let modalBannerUrl = "";
+  let modalBannerFile = null;
+  let modalPrizesDraft = []; // [{ place, name, image_url, file }]
+
+  function renderBannerPreview() {
+    const box = $("rfBannerPreview");
+    const rmBtn = $("btnRemoveBanner");
+    if (modalBannerUrl) {
+      box.innerHTML = `<img src="${U.escapeHTML(modalBannerUrl)}" alt="Banner 1x1">`;
+      rmBtn.classList.remove("rf-hidden");
+    } else {
+      box.textContent = "1x1";
+      rmBtn.classList.add("rf-hidden");
+    }
+  }
+
+  $("btnPickBanner").addEventListener("click", () => $("rfBannerInput").click());
+  $("rfBannerInput").addEventListener("change", () => {
+    const file = $("rfBannerInput").files && $("rfBannerInput").files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setAlert("raffleFormError", "A imagem do banner deve ter no máximo 5 MB.");
+      return;
+    }
+    modalBannerFile = file;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      modalBannerUrl = ev.target.result;
+      renderBannerPreview();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  $("btnRemoveBanner").addEventListener("click", () => {
+    modalBannerUrl = "";
+    modalBannerFile = null;
+    $("rfBannerInput").value = "";
+    renderBannerPreview();
+  });
+
+  function renderPrizesBuilder() {
+    const wrap = $("rfPrizesBuilder");
+    wrap.innerHTML = "";
+
+    modalPrizesDraft.forEach((p, idx) => {
+      const row = document.createElement("div");
+      row.className = "ad-prize-row";
+
+      const thumbBtn = document.createElement("button");
+      thumbBtn.type = "button";
+      thumbBtn.className = "ad-prize-thumb-btn";
+      thumbBtn.title = "Clique para enviar/trocar foto do prêmio";
+      thumbBtn.innerHTML = p.image_url
+        ? `<img src="${U.escapeHTML(p.image_url)}" alt="${U.escapeHTML(p.place)}">`
+        : `<span>+ Foto</span>`;
+
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept = "image/jpeg,image/png,image/webp";
+      fileInput.style.display = "none";
+      thumbBtn.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", () => {
+        const f = fileInput.files && fileInput.files[0];
+        if (!f) return;
+        if (f.size > 5 * 1024 * 1024) {
+          setAlert("raffleFormError", "A foto do prêmio deve ter no máximo 5 MB.");
+          return;
+        }
+        p.file = f;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          p.image_url = ev.target.result;
+          renderPrizesBuilder();
+        };
+        reader.readAsDataURL(f);
+      });
+
+      const placeInput = document.createElement("input");
+      placeInput.type = "text";
+      placeInput.className = "rf-input";
+      placeInput.value = p.place;
+      placeInput.placeholder = `${idx + 1}º Lugar`;
+      placeInput.style.padding = "0.62rem 0.7rem";
+      placeInput.style.fontSize = "0.85rem";
+      placeInput.addEventListener("input", () => { p.place = placeInput.value; });
+
+      const nameInput = document.createElement("input");
+      nameInput.type = "text";
+      nameInput.className = "rf-input ad-prize-name-input";
+      nameInput.value = p.name;
+      nameInput.placeholder = "Descrição do prêmio (ex.: Kit Boticário)";
+      nameInput.style.padding = "0.62rem 0.75rem";
+      nameInput.style.fontSize = "0.88rem";
+      nameInput.addEventListener("input", () => { p.name = nameInput.value; });
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "ad-btn-reject";
+      removeBtn.style.padding = "0.52rem 0.72rem";
+      removeBtn.textContent = "×";
+      removeBtn.title = "Remover prêmio";
+      removeBtn.addEventListener("click", () => {
+        modalPrizesDraft.splice(idx, 1);
+        if (modalPrizesDraft.length === 0) {
+          modalPrizesDraft.push({ place: "1º Lugar", name: "", image_url: "", file: null });
+        }
+        renderPrizesBuilder();
+      });
+
+      row.appendChild(thumbBtn);
+      row.appendChild(fileInput);
+      row.appendChild(placeInput);
+      row.appendChild(nameInput);
+      row.appendChild(removeBtn);
+      wrap.appendChild(row);
+    });
+  }
+
+  $("btnAddPrizeRow").addEventListener("click", () => {
+    modalPrizesDraft.push({
+      place: `${modalPrizesDraft.length + 1}º Lugar`,
+      name: "",
+      image_url: "",
+      file: null
+    });
+    renderPrizesBuilder();
+  });
+
   function openRaffleModal(raffle) {
     setAlert("raffleFormError", "");
     $("raffleModalTitle").textContent = raffle ? "EDITAR RIFA" : "CRIAR NOVA RIFA";
     $("rfEditId").value = raffle ? raffle.id : "";
+    $("rfSubtitle").value = raffle ? (raffle.subtitle || "") : "";
     $("rfTitle").value = raffle ? raffle.title : "";
-    $("rfPrize").value = raffle ? raffle.prize : "";
     $("rfDesc").value = raffle ? (raffle.description || "") : "";
     $("rfTotalNumbers").value = raffle ? raffle.total_numbers : 100;
     $("rfPrice").value = raffle ? Number(raffle.price_per_number).toFixed(2) : "10.00";
     $("rfPixKey").value = raffle ? raffle.pix_key : "(12) 99175-7869";
     $("rfDrawDate").value = raffle && raffle.draw_date ? raffle.draw_date : "";
     $("rfStatus").value = raffle ? raffle.status : "active";
+
+    modalBannerUrl = raffle && raffle.banner_url ? raffle.banner_url : "";
+    modalBannerFile = null;
+    $("rfBannerInput").value = "";
+    renderBannerPreview();
+
+    const existingPrizes = raffle ? Store.getPrizesList(raffle) : [];
+    modalPrizesDraft = existingPrizes.length > 0
+      ? existingPrizes.map(p => ({ place: p.place, name: p.name, image_url: p.image_url || "", file: null }))
+      : [
+          { place: "1º Lugar", name: "", image_url: "", file: null },
+          { place: "2º Lugar", name: "", image_url: "", file: null },
+          { place: "3º Lugar", name: "", image_url: "", file: null }
+        ];
+    renderPrizesBuilder();
 
     $("raffleFormModal").classList.add("open");
     document.body.style.overflow = "hidden";
@@ -735,13 +878,40 @@
     e.preventDefault();
     setAlert("raffleFormError", "");
     const btn = $("btnSaveRaffle");
+    const orig = btn.textContent;
     btn.disabled = true;
+    btn.textContent = "Salvando imagens e rifa...";
     try {
+      let finalBannerUrl = modalBannerUrl;
+      if (modalBannerFile) {
+        finalBannerUrl = await Store.uploadRaffleMedia("banners", modalBannerFile);
+      }
+
+      const finalPrizes = [];
+      for (const p of modalPrizesDraft) {
+        if (!p.name.trim()) continue;
+        let imgUrl = p.image_url || "";
+        if (p.file) {
+          imgUrl = await Store.uploadRaffleMedia("prizes", p.file);
+        }
+        finalPrizes.push({
+          place: p.place.trim() || `${finalPrizes.length + 1}º Lugar`,
+          name: p.name.trim(),
+          image_url: imgUrl
+        });
+      }
+
+      if (finalPrizes.length === 0) {
+        throw new Error("Cadastre pelo menos 1 prêmio com descrição.");
+      }
+
       const saved = await Store.adminSaveRaffle({
         id: $("rfEditId").value || null,
+        subtitle: $("rfSubtitle").value,
         title: $("rfTitle").value,
-        prize: $("rfPrize").value,
         description: $("rfDesc").value,
+        banner_url: finalBannerUrl,
+        prizes: finalPrizes,
         total_numbers: Number($("rfTotalNumbers").value),
         price_per_number: Number($("rfPrice").value),
         pix_key: $("rfPixKey").value,
@@ -754,6 +924,7 @@
       setAlert("raffleFormError", err.message || "Erro ao salvar rifa.");
     } finally {
       btn.disabled = false;
+      btn.textContent = orig;
     }
   });
 

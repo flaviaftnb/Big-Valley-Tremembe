@@ -119,36 +119,98 @@
     state.selected.clear();
     updateCheckoutBar();
 
-    // Preenche card de informações
+    // Recolhe a cartela inicialmente até o clique em "PARTICIPAR DESSA RIFA"
+    const boardSection = $("raffleBoardSection");
+    if (boardSection) boardSection.classList.add("rf-hidden");
+
+    // Preenche Banner 1x1 à esquerda
+    const bannerWrap = $("raffleBannerWrap");
+    if (raffle.banner_url) {
+      bannerWrap.classList.add("is-zoomable");
+      bannerWrap.innerHTML = `<img src="${U.escapeHTML(raffle.banner_url)}" alt="${U.escapeHTML(raffle.title)}" class="rf-campaign-banner-img">`;
+      bannerWrap.onclick = () => openReceiptModal(raffle.banner_url, raffle.title, raffle.subtitle || "");
+    } else {
+      bannerWrap.classList.remove("is-zoomable");
+      bannerWrap.onclick = null;
+      bannerWrap.innerHTML = `
+        <div class="rf-banner-placeholder">
+          <img src="assets/Logotipo.png" alt="Escudo Tremembé Big Valley" class="rf-banner-fallback-logo">
+          <span class="rf-banner-fallback-tag">#CarcaráDoVale</span>
+        </div>
+      `;
+    }
+
+    // Preenche card de informações à direita
     const isClosed = raffle.status !== "active";
     const statusBadge = $("raffleStatusBadge");
     statusBadge.textContent = isClosed ? "Rifa Encerrada" : "Rifa Ativa";
     statusBadge.className = "rf-status-badge " + (isClosed ? "rf-status-badge--closed" : "rf-status-badge--active");
 
+    const subtitleEl = $("raffleSubtitle");
+    if (raffle.subtitle) {
+      subtitleEl.textContent = raffle.subtitle;
+      subtitleEl.classList.remove("rf-hidden");
+    } else {
+      subtitleEl.textContent = "";
+      subtitleEl.classList.add("rf-hidden");
+    }
+
     $("raffleTitle").textContent = raffle.title;
     $("raffleDesc").textContent = raffle.description || "";
+    $("rafflePrice").textContent = `${U.formatMoney(raffle.price_per_number)} / número`;
 
+    // Prêmios estruturados com miniatura clicável para expandir
     const prizeEl = $("rafflePrize");
-    if (raffle.prize) {
-      const lines = String(raffle.prize).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const listItems = lines.map(line => {
-        const match = line.match(/^([^:]{2,20}:)\s*(.*)$/);
-        if (match) {
-          return `<li><strong>${U.escapeHTML(match[1])}</strong> ${U.escapeHTML(match[2])}</li>`;
-        }
-        return `<li>${U.escapeHTML(line)}</li>`;
+    const prizesList = Store.getPrizesList(raffle);
+    if (prizesList.length > 0) {
+      const cardsHtml = prizesList.map((p, idx) => {
+        const hasImg = Boolean(p.image_url);
+        const thumbHtml = hasImg
+          ? `<img src="${U.escapeHTML(p.image_url)}" alt="${U.escapeHTML(p.place + " - " + p.name)}" loading="lazy">`
+          : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>`;
+        const zoomHint = hasImg ? `<span class="rf-prize-zoom-hint">Ampliar ↗</span>` : "";
+        return `
+          <div class="rf-prize-item ${hasImg ? "is-clickable" : ""}" data-prize-idx="${idx}" ${hasImg ? 'role="button" tabindex="0"' : ""}>
+            <div class="rf-prize-thumb">${thumbHtml}</div>
+            <div class="rf-prize-info">
+              <span class="rf-prize-place">${U.escapeHTML(p.place)}</span>
+              <span class="rf-prize-name">${U.escapeHTML(p.name)}</span>
+            </div>
+            ${zoomHint}
+          </div>
+        `;
       }).join("");
-      prizeEl.innerHTML = `<span class="rf-prize-heading">Prêmios</span><ul class="rf-prize-list">${listItems}</ul>`;
+
+      prizeEl.innerHTML = `<span class="rf-prize-heading">Prêmios</span><div class="rf-prize-cards">${cardsHtml}</div>`;
       prizeEl.classList.remove("rf-hidden");
+
+      prizeEl.querySelectorAll(".rf-prize-item.is-clickable").forEach(el => {
+        const idx = Number(el.dataset.prizeIdx);
+        const item = prizesList[idx];
+        const openPrize = () => openReceiptModal(item.image_url, item.place, item.name);
+        el.addEventListener("click", openPrize);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPrize();
+          }
+        });
+      });
     } else {
       prizeEl.innerHTML = "";
       prizeEl.classList.add("rf-hidden");
     }
 
-    $("rafflePrice").textContent = U.formatMoney(raffle.price_per_number);
-
     const drawInfo = raffle.draw_date ? ` • Sorteio: ${U.formatDateBR(raffle.draw_date)}` : "";
     $("raffleMeta").textContent = `Cartela de 01 a ${raffle.total_numbers}${drawInfo} • Pix: ${raffle.pix_key}`;
+
+    // Botão PARTICIPAR DESSA RIFA
+    const partBtn = $("btnParticipateRaffle");
+    if (partBtn) {
+      partBtn.innerHTML = isClosed
+        ? `<span>VER CARTELA DESTA RIFA</span><span aria-hidden="true">→</span>`
+        : `<span>PARTICIPAR DESSA RIFA</span><span aria-hidden="true">→</span>`;
+    }
 
     // Banner de ganhadores / números sorteados (somente leitura na página pública)
     const winnerBanner = $("raffleWinnerBanner");
@@ -170,6 +232,19 @@
     }
 
     await refreshBoard();
+  }
+
+  // Abre a cartela de números ao clicar em "PARTICIPAR DESSA RIFA"
+  function openRaffleBoard() {
+    const boardSection = $("raffleBoardSection");
+    if (!boardSection) return;
+    boardSection.classList.remove("rf-hidden");
+    boardSection.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  const participateBtn = $("btnParticipateRaffle");
+  if (participateBtn) {
+    participateBtn.addEventListener("click", openRaffleBoard);
   }
 
   async function refreshBoard() {
@@ -624,7 +699,10 @@
     });
   }
 
-  $("btnBuyMore").addEventListener("click", () => switchTab("buy"));
+  $("btnBuyMore").addEventListener("click", () => {
+    switchTab("buy");
+    openRaffleBoard();
+  });
   $("btnCustomerLogout").addEventListener("click", () => {
     Store.clearCustomerSession();
     $("customerLoginForm").reset();
@@ -632,15 +710,21 @@
     $("customerDashboard").classList.add("rf-hidden");
   });
 
-  /* ---------------- Modal Visualizador de Comprovante ---------------- */
-  function openReceiptModal(url) {
+  /* ---------------- Modal Visualizador de Imagem / Comprovante / Prêmio ---------------- */
+  function openReceiptModal(url, title = "COMPROVANTE PIX", caption = "") {
+    const titleEl = $("receiptModalTitle");
+    if (titleEl) titleEl.textContent = title || "VISUALIZAR IMAGEM";
+
     const body = $("receiptModalBody");
+    const captionHtml = caption
+      ? `<p style="color:#E5E5E5;font-size:0.95rem;font-weight:600;margin:0 0 0.9rem;">${U.escapeHTML(caption)}</p>`
+      : "";
     const isPdf = String(url || "").toLowerCase().includes(".pdf") || String(url || "").startsWith("data:application/pdf");
     if (isPdf) {
-      body.innerHTML = `<iframe src="${U.escapeHTML(url)}" style="width:100%;height:65vh;border:1px solid var(--rf-border);border-radius:10px;background:#fff;"></iframe>
+      body.innerHTML = `${captionHtml}<iframe src="${U.escapeHTML(url)}" style="width:100%;height:65vh;border:1px solid var(--rf-border);border-radius:10px;background:#fff;"></iframe>
         <div style="margin-top:0.85rem;"><a href="${U.escapeHTML(url)}" target="_blank" rel="noopener noreferrer" class="rf-btn-outline">Abrir PDF em nova aba</a></div>`;
     } else {
-      body.innerHTML = `<img src="${U.escapeHTML(url)}" alt="Comprovante Pix" class="rf-receipt-viewer-img">
+      body.innerHTML = `${captionHtml}<img src="${U.escapeHTML(url)}" alt="${U.escapeHTML(caption || title)}" class="rf-receipt-viewer-img">
         <div style="margin-top:0.85rem;"><a href="${U.escapeHTML(url)}" target="_blank" rel="noopener noreferrer" class="rf-btn-outline">Abrir imagem original</a></div>`;
     }
     $("receiptModal").classList.add("open");

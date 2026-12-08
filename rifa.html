@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Natal Solidário | Rifa Beneficente Big Valley</title>
-  <meta name="description" content="Natal Solidário - Rifa Beneficente Big Valley. Cada número comprado ajuda a levar alegria e esperança para crianças de Tremembé neste Natal!">
+  <title>Rifa Oficial | Tremembé Big Valley</title>
+  <meta name="description" content="Participe da Rifa Oficial do Tremembé Big Valley - Flag Football Feminino. Escolha seus números, faça o Pix e acompanhe sua cartela.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -76,10 +76,10 @@
     <section class="rf-hero">
       <div class="rf-container">
         <div class="rf-hero-inner">
-          <span class="rf-eyebrow">NATAL SOLIDÁRIO</span>
-          <h1 class="rf-page-title">RIFA BENEFICENTE <span>BIG VALLEY</span></h1>
+          <span class="rf-eyebrow">APOIE O CARCARÁ DO VALE</span>
+          <h1 class="rf-page-title">RIFA OFICIAL <span>BIG VALLEY</span></h1>
           <p class="rf-page-subtitle">
-            Cada número comprado ajuda a levar alegria e esperança para crianças de Tremembé neste Natal! 🎄❤️
+            Escolha seus números da sorte, faça o Pix e anexe o comprovante. Você pode acompanhar seus números a qualquer momento usando seu CPF e data de nascimento.
           </p>
 
           <div class="rf-tabs" role="tablist">
@@ -99,51 +99,72 @@
     <div class="rf-container">
 
       <!-- ==============================================
-           ABA 1: COMPRAR NÚMEROS
+           ABA 1: CAMPANHA + COMPRAR NÚMEROS
            ============================================== -->
       <section id="viewBuy">
 
         <!-- Seletor de Rifas (aparece quando há 2+ rifas) -->
         <div class="rf-raffle-switcher rf-hidden" id="raffleSwitcher"></div>
 
-        <!-- Card de Informações da Rifa -->
-        <div class="rf-info-card" id="raffleInfoCard">
-          <div>
-            <span class="rf-status-badge rf-status-badge--active" id="raffleStatusBadge">Rifa Ativa</span>
+        <!-- Card da Campanha (Esquerda: Banner 1x1 | Direita: Textos + Prêmios + CTA) -->
+        <div class="rf-info-card rf-campaign-card" id="raffleInfoCard">
+
+          <!-- Lado Esquerdo: Logo / Imagem / Banner 1x1 -->
+          <div class="rf-campaign-media" id="raffleBannerWrap">
+            <div class="rf-banner-placeholder">
+              <img src="assets/Logotipo.png" alt="Escudo Tremembé Big Valley" class="rf-banner-fallback-logo">
+              <span class="rf-banner-fallback-tag">#CarcaráDoVale</span>
+            </div>
+          </div>
+
+          <!-- Lado Direito: Título, Subtítulo, Descrição, Prêmios com miniaturas e Botão -->
+          <div class="rf-campaign-content">
+            <div class="rf-campaign-badges">
+              <span class="rf-status-badge rf-status-badge--active" id="raffleStatusBadge">Rifa Ativa</span>
+              <span class="rf-price-pill" id="rafflePrice">R$ 10,00 / número</span>
+            </div>
+
+            <div class="rf-campaign-subtitle rf-hidden" id="raffleSubtitle"></div>
             <h2 class="rf-raffle-title" id="raffleTitle">Carregando rifa...</h2>
             <p class="rf-raffle-desc" id="raffleDesc"></p>
+
+            <!-- Miniaturas + Nome + Colocação dos Prêmios (clicável para expandir) -->
             <div class="rf-raffle-prize" id="rafflePrize"></div>
+
+            <!-- Barra de Progresso + Info Pix -->
+            <div class="rf-progress-wrap rf-progress-inline">
+              <div class="rf-progress-head">
+                <span id="progressText">0 de 100 números reservados</span>
+                <strong id="progressPct">0%</strong>
+              </div>
+              <div class="rf-progress-bar">
+                <div class="rf-progress-fill" id="progressFill" style="width: 0%;"></div>
+              </div>
+              <div class="rf-campaign-meta" id="raffleMeta">
+                Cartela de 01 a 100 • Pix: (12) 99175-7869
+              </div>
+            </div>
+
+            <!-- Banner de Ganhadores (quando houver sorteio oficial) -->
+            <div class="rf-winner-banner rf-hidden" id="raffleWinnerBanner"></div>
+
+            <!-- Botão Principal que abre a Cartela de Números -->
+            <div class="rf-campaign-cta-wrap">
+              <button type="button" class="rf-btn-gold rf-btn-participate" id="btnParticipateRaffle">
+                <span>PARTICIPAR DESSA RIFA</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
           </div>
 
-          <div class="rf-price-box">
-            <span class="rf-price-box-label">VALOR POR NÚMERO</span>
-            <div class="rf-price-box-value" id="rafflePrice">R$ 10,00</div>
-            <div class="rf-price-box-meta" id="raffleMeta">
-              Cartela de 01 a 100 • Pix: (12) 99175-7869
-            </div>
-          </div>
-
-          <div class="rf-winner-banner rf-hidden" id="raffleWinnerBanner">
-            <span class="rf-winner-num" id="winnerNumberBadge">00</span>
-            <div>
-              <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.14em;color:var(--rf-gold);font-weight:800;">Número Sorteado</div>
-              <div style="font-size:1.15rem;font-weight:700;color:#fff;" id="winnerNameText"></div>
-            </div>
-          </div>
-
-          <div class="rf-progress-wrap">
-            <div class="rf-progress-head">
-              <span id="progressText">0 de 100 números reservados</span>
-              <strong id="progressPct">0%</strong>
-            </div>
-            <div class="rf-progress-bar">
-              <div class="rf-progress-fill" id="progressFill" style="width: 0%;"></div>
-            </div>
-          </div>
         </div>
 
-        <!-- Controles + Grade dos 100 Números -->
-        <div class="rf-board-section">
+        <!-- Controles + Grade dos 100 Números (abre ao clicar em PARTICIPAR DESSA RIFA) -->
+        <div class="rf-board-section rf-hidden" id="raffleBoardSection">
+          <div class="rf-board-header">
+            <h3 class="rf-board-title">ESCOLHA SEUS NÚMEROS DA SORTE</h3>
+            <p class="rf-board-sub">Toque nos números disponíveis abaixo para selecionar e finalizar seu Pix.</p>
+          </div>
           <div class="rf-board-toolbar">
             <div class="rf-legend">
               <span class="rf-legend-item"><span class="rf-dot rf-dot--free"></span> Disponível (<span id="countFree">100</span>)</span>
@@ -341,11 +362,11 @@
     </div>
   </div>
 
-  <!-- MODAL DE VISUALIZAÇÃO DE COMPROVANTE -->
-  <div class="rf-modal-backdrop" id="receiptModal" role="dialog" aria-modal="true" aria-label="Visualizar Comprovante">
-    <div class="rf-modal" style="max-width:560px;">
+  <!-- MODAL DE VISUALIZAÇÃO DE COMPROVANTE / PRÊMIO / BANNER -->
+  <div class="rf-modal-backdrop" id="receiptModal" role="dialog" aria-modal="true" aria-label="Visualizar Imagem">
+    <div class="rf-modal" style="max-width:600px;">
       <button type="button" class="rf-modal-close" id="closeReceiptModal" aria-label="Fechar">&times;</button>
-      <h3 class="rf-modal-title" style="font-size:1.8rem;">COMPROVANTE PIX</h3>
+      <h3 class="rf-modal-title" id="receiptModalTitle" style="font-size:1.8rem;">VISUALIZAR IMAGEM</h3>
       <div id="receiptModalBody" style="margin-top:1rem;text-align:center;"></div>
     </div>
   </div>

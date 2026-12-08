@@ -291,25 +291,53 @@
 
   <!-- MODAL CRIAR / EDITAR RIFA -->
   <div class="rf-modal-backdrop" id="raffleFormModal" role="dialog" aria-modal="true">
-    <div class="rf-modal">
+    <div class="rf-modal" style="max-width:720px;">
       <button type="button" class="rf-modal-close" id="closeRaffleModal" aria-label="Fechar">&times;</button>
       <h3 class="rf-modal-title" id="raffleModalTitle">NOVA RIFA</h3>
       <div class="rf-alert rf-alert--error" id="raffleFormError"></div>
 
       <form id="raffleForm">
         <input type="hidden" id="rfEditId">
-        <div class="rf-field">
-          <label for="rfTitle">Nome da Rifa *</label>
-          <input type="text" id="rfTitle" class="rf-input" placeholder="Ex.: Rifa Oficial Tremembé Big Valley - Edição 01" required>
+
+        <div class="rf-field-grid">
+          <div class="rf-field">
+            <label for="rfSubtitle">Subtítulo / Selo da Campanha</label>
+            <input type="text" id="rfSubtitle" class="rf-input" placeholder="Ex.: NATAL SOLIDÁRIO">
+          </div>
+          <div class="rf-field">
+            <label for="rfTitle">Título da Rifa *</label>
+            <input type="text" id="rfTitle" class="rf-input" placeholder="Ex.: RIFA BENEFICENTE BIG VALLEY" required>
+          </div>
         </div>
+
         <div class="rf-field">
-          <label for="rfPrize">Prêmios * <span style="font-weight:400;text-transform:none;color:var(--ad-muted);">(um prêmio por linha, ex.: 1º Lugar: ...)</span></label>
-          <textarea id="rfPrize" class="rf-input" rows="3" placeholder="1º Lugar: 150 reais em produtos Cacau Show&#10;2º Lugar: Kit Deleite Natal Boticário&#10;3º Lugar: 1 Sessão de Massagem" required></textarea>
+          <label>Imagem / Banner 1x1 da Campanha (lado esquerdo)</label>
+          <div class="ad-banner-upload-row">
+            <div class="ad-banner-thumb" id="rfBannerPreview">1x1</div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:0.45rem;">
+              <input type="file" id="rfBannerInput" accept="image/jpeg,image/png,image/webp" style="display:none;">
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button type="button" class="rf-btn-outline" id="btnPickBanner" style="padding:0.5rem 0.9rem;font-size:0.75rem;">Escolher Imagem 1x1</button>
+                <button type="button" class="ad-btn-reject rf-hidden" id="btnRemoveBanner" style="padding:0.5rem 0.8rem;font-size:0.72rem;">Remover</button>
+              </div>
+              <span style="font-size:0.76rem;color:var(--ad-muted);">Formato quadrado (1:1) recomendado — JPG, PNG ou WEBP (máx. 5MB).</span>
+            </div>
+          </div>
         </div>
+
         <div class="rf-field">
-          <label for="rfDesc">Descrição</label>
-          <textarea id="rfDesc" class="rf-input" rows="2" placeholder="Objetivo da arrecadação, regras ou detalhes..."></textarea>
+          <label for="rfDesc">Descrição da Campanha</label>
+          <textarea id="rfDesc" class="rf-input" rows="3" placeholder="Texto explicando o objetivo da campanha..."></textarea>
         </div>
+
+        <div class="rf-field">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.35rem;">
+            <label style="margin:0;">Prêmios (1º, 2º, 3º Lugar... com imagem opcional) *</label>
+            <button type="button" class="rf-btn-outline" id="btnAddPrizeRow" style="padding:0.38rem 0.8rem;font-size:0.72rem;">+ Adicionar Prêmio</button>
+          </div>
+          <div class="ad-prizes-builder" id="rfPrizesBuilder"></div>
+        </div>
+
         <div class="rf-field-grid">
           <div class="rf-field">
             <label for="rfTotalNumbers">Total de Números *</label>

@@ -57,9 +57,12 @@ $$;
 CREATE TABLE IF NOT EXISTS public.raffles (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   slug text UNIQUE NOT NULL,
+  subtitle text DEFAULT '',
   title text NOT NULL,
   description text DEFAULT '',
-  prize text NOT NULL,
+  banner_url text,
+  prize text NOT NULL DEFAULT '',
+  prizes jsonb NOT NULL DEFAULT '[]'::jsonb,
   total_numbers integer NOT NULL DEFAULT 100 CHECK (total_numbers >= 10 AND total_numbers <= 1000),
   price_per_number numeric(10, 2) NOT NULL DEFAULT 10.00 CHECK (price_per_number > 0),
   pix_key text NOT NULL DEFAULT '(12) 99175-7869',
@@ -74,6 +77,9 @@ CREATE TABLE IF NOT EXISTS public.raffles (
 );
 
 ALTER TABLE public.raffles
+  ADD COLUMN IF NOT EXISTS subtitle text DEFAULT '',
+  ADD COLUMN IF NOT EXISTS banner_url text,
+  ADD COLUMN IF NOT EXISTS prizes jsonb NOT NULL DEFAULT '[]'::jsonb,
   ADD COLUMN IF NOT EXISTS drawn_numbers jsonb NOT NULL DEFAULT '[]'::jsonb;
 
 -- 3. Tabela de Pedidos / Compradores
@@ -455,15 +461,46 @@ CREATE POLICY "Admins manage receipts"
   USING (bucket_id = 'receipts' AND public.is_rifa_admin())
   WITH CHECK (bucket_id = 'receipts' AND public.is_rifa_admin());
 
+-- 9.1 Storage Bucket para Imagens das Rifas (Banner 1x1 e Fotos dos Prêmios)
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'raffle-media',
+  'raffle-media',
+  true,
+  5242880, -- 5MB
+  ARRAY['image/jpeg', 'image/png', 'image/webp']
+)
+ON CONFLICT (id) DO NOTHING;
+
+DROP POLICY IF EXISTS "Public can view raffle media" ON storage.objects;
+CREATE POLICY "Public can view raffle media"
+  ON storage.objects FOR SELECT
+  TO anon, authenticated
+  USING (bucket_id = 'raffle-media');
+
+DROP POLICY IF EXISTS "Admins manage raffle media" ON storage.objects;
+CREATE POLICY "Admins manage raffle media"
+  ON storage.objects FOR ALL
+  TO authenticated
+  USING (bucket_id = 'raffle-media' AND public.is_rifa_admin())
+  WITH CHECK (bucket_id = 'raffle-media' AND public.is_rifa_admin());
+
 -- 10. Primeira Rifa Inicial: Natal Solidário - Rifa Beneficente Big Valley
 INSERT INTO public.raffles (
-  slug, title, description, prize, total_numbers, price_per_number, pix_key, pix_holder, status
+  slug, subtitle, title, description, banner_url, prize, prizes, total_numbers, price_per_number, pix_key, pix_holder, status
 )
 VALUES (
   'natal-solidario-big-valley',
-  'NATAL SOLIDÁRIO — RIFA BENEFICENTE BIG VALLEY',
+  'NATAL SOLIDÁRIO',
+  'RIFA BENEFICENTE BIG VALLEY',
   E'Cada número comprado ajuda a levar alegria e esperança para crianças de Tremembé neste Natal! 🎄❤️\n\nSua participação contribui para tornar nossa primeira ação social possível. Juntos, podemos transformar o Natal de muitas crianças!',
+  NULL,
   E'1º Lugar: 150 reais em produtos Cacau Show\n2º Lugar: Kit Deleite Natal Boticário\n3º Lugar: 1 Sessão de Massagem',
+  '[
+    {"place": "1º Lugar", "name": "150 reais em produtos Cacau Show", "image_url": ""},
+    {"place": "2º Lugar", "name": "Kit Deleite Natal Boticário", "image_url": ""},
+    {"place": "3º Lugar", "name": "1 Sessão de Massagem", "image_url": ""}
+  ]'::jsonb,
   100,
   10.00,
   '(12) 99175-7869',

@@ -284,14 +284,21 @@
   /* ---------------- Armazenamento Local (Modo Demonstração) ---------------- */
   const DEFAULT_RAFFLE_DATA = {
     slug: "natal-solidario-big-valley",
-    title: "NATAL SOLIDÁRIO — RIFA BENEFICENTE BIG VALLEY",
+    subtitle: "NATAL SOLIDÁRIO",
+    title: "RIFA BENEFICENTE BIG VALLEY",
     description:
       "Cada número comprado ajuda a levar alegria e esperança para crianças de Tremembé neste Natal! 🎄❤️\n\n" +
       "Sua participação contribui para tornar nossa primeira ação social possível. Juntos, podemos transformar o Natal de muitas crianças!",
+    banner_url: "",
     prize:
       "1º Lugar: 150 reais em produtos Cacau Show\n" +
       "2º Lugar: Kit Deleite Natal Boticário\n" +
       "3º Lugar: 1 Sessão de Massagem",
+    prizes: [
+      { place: "1º Lugar", name: "150 reais em produtos Cacau Show", image_url: "" },
+      { place: "2º Lugar", name: "Kit Deleite Natal Boticário", image_url: "" },
+      { place: "3º Lugar", name: "1 Sessão de Massagem", image_url: "" }
+    ],
     total_numbers: 100,
     price_per_number: 10.0,
     pix_key: "(12) 99175-7869",
@@ -303,9 +310,12 @@
       const raw = localStorage.getItem(DEMO_DB_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        // Atualiza automaticamente a rifa padrão antiga caso ainda esteja com o texto genérico
         const def = (parsed.raffles || []).find(
-          r => r.id === "demo-rifa-01" && r.title === "Rifa Oficial Tremembé Big Valley"
+          r => r.id === "demo-rifa-01" && (
+            r.title === "Rifa Oficial Tremembé Big Valley" ||
+            r.title === "NATAL SOLIDÁRIO — RIFA BENEFICENTE BIG VALLEY" ||
+            !Array.isArray(r.prizes)
+          )
         );
         if (def) {
           Object.assign(def, DEFAULT_RAFFLE_DATA);
@@ -710,11 +720,72 @@
       return { ok: true };
     },
 
+    getPrizesList(raffle) {
+      if (!raffle) return [];
+      if (Array.isArray(raffle.prizes) && raffle.prizes.length > 0) {
+        return raffle.prizes.map((p, idx) => ({
+          place: String(p.place || `${idx + 1}º Lugar`).trim(),
+          name: String(p.name || "").trim(),
+          image_url: String(p.image_url || "").trim()
+        })).filter(p => p.name);
+      }
+      if (raffle.prize) {
+        return String(raffle.prize)
+          .split(/\r?\n/)
+          .map(s => s.trim())
+          .filter(Boolean)
+          .map((line, idx) => {
+            const m = line.match(/^([^:]{2,20}):\s*(.*)$/);
+            if (m) return { place: m[1].trim(), name: m[2].trim(), image_url: "" };
+            return { place: `${idx + 1}º Lugar`, name: line, image_url: "" };
+          });
+      }
+      return [];
+    },
+
+    async uploadRaffleMedia(folder, file) {
+      if (!file) return "";
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error("A imagem deve ter no máximo 5 MB.");
+      }
+      if (!file.type.startsWith("image/")) {
+        throw new Error("Envie uma imagem válida (JPG, PNG ou WEBP).");
+      }
+
+      if (IS_SUPABASE) {
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+        const path = `${folder}/${uuid()}.${ext}`;
+        const { error } = await sb.storage
+          .from("raffle-media")
+          .upload(path, file, { cacheControl: "3600", upsert: false });
+        if (error) throw new Error("Falha ao enviar imagem: " + error.message);
+        const { data: pub } = sb.storage.from("raffle-media").getPublicUrl(path);
+        return pub ? pub.publicUrl : "";
+      }
+
+      return fileToDataURL(file);
+    },
+
     async adminSaveRaffle(payload) {
+      const prizesClean = (Array.isArray(payload.prizes) ? payload.prizes : [])
+        .map((p, idx) => ({
+          place: String(p.place || `${idx + 1}º Lugar`).trim(),
+          name: String(p.name || "").trim(),
+          image_url: String(p.image_url || "").trim()
+        }))
+        .filter(p => p.name);
+
+      const prizeSummary = prizesClean.length > 0
+        ? prizesClean.map(p => `${p.place}: ${p.name}`).join("\n")
+        : String(payload.prize || "").trim();
+
       const record = {
+        subtitle: String(payload.subtitle || "").trim(),
         title: String(payload.title || "").trim(),
         description: String(payload.description || "").trim(),
-        prize: String(payload.prize || "").trim(),
+        banner_url: String(payload.banner_url || "").trim() || null,
+        prize: prizeSummary,
+        prizes: prizesClean,
         total_numbers: Number(payload.total_numbers) || CFG.DEFAULTS.TOTAL_NUMBERS,
         price_per_number: Number(payload.price_per_number) || CFG.DEFAULTS.PRICE_PER_NUMBER,
         pix_key: String(payload.pix_key || CFG.DEFAULTS.PIX_KEY).trim(),
@@ -722,8 +793,8 @@
         draw_date: payload.draw_date || null,
         status: payload.status || "active"
       };
-      if (!record.title) throw new Error("Informe o nome da rifa.");
-      if (!record.prize) throw new Error("Informe o prêmio da rifa.");
+      if (!record.title) throw new Error("Informe o título da rifa.");
+      if (prizesClean.length === 0 && !record.prize) throw new Error("Cadastre pelo menos um prêmio para a rifa.");
 
       if (IS_SUPABASE) {
         if (payload.id) {
