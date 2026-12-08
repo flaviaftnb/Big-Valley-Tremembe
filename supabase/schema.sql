@@ -414,15 +414,15 @@ CREATE POLICY "Admins manage receipts"
   USING (bucket_id = 'receipts' AND public.is_rifa_admin())
   WITH CHECK (bucket_id = 'receipts' AND public.is_rifa_admin());
 
--- 10. Primeira Rifa Inicial (você pode editar ou criar novas pelo painel admin)
+-- 10. Primeira Rifa Inicial: Natal Solidário - Rifa Beneficente Big Valley
 INSERT INTO public.raffles (
   slug, title, description, prize, total_numbers, price_per_number, pix_key, pix_holder, status
 )
 VALUES (
-  'rifa-big-valley-01',
-  'Rifa Oficial Tremembé Big Valley',
-  'Todo valor arrecadado fortalece a estrutura e a temporada do Flag Football Feminino de Tremembé!',
-  'Prêmio Especial Tremembé Big Valley',
+  'natal-solidario-big-valley',
+  'NATAL SOLIDÁRIO — RIFA BENEFICENTE BIG VALLEY',
+  E'Cada número comprado ajuda a levar alegria e esperança para crianças de Tremembé neste Natal! 🎄❤️\n\nSua participação contribui para tornar nossa primeira ação social possível. Juntos, podemos transformar o Natal de muitas crianças!',
+  E'1º Lugar: 150 reais em produtos Cacau Show\n2º Lugar: Kit Deleite Natal Boticário\n3º Lugar: 1 Sessão de Massagem',
   100,
   10.00,
   '(12) 99175-7869',

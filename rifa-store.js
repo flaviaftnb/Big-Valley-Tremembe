@@ -226,24 +226,44 @@
   }
 
   /* ---------------- Armazenamento Local (Modo Demonstração) ---------------- */
+  const DEFAULT_RAFFLE_DATA = {
+    slug: "natal-solidario-big-valley",
+    title: "NATAL SOLIDÁRIO — RIFA BENEFICENTE BIG VALLEY",
+    description:
+      "Cada número comprado ajuda a levar alegria e esperança para crianças de Tremembé neste Natal! 🎄❤️\n\n" +
+      "Sua participação contribui para tornar nossa primeira ação social possível. Juntos, podemos transformar o Natal de muitas crianças!",
+    prize:
+      "1º Lugar: 150 reais em produtos Cacau Show\n" +
+      "2º Lugar: Kit Deleite Natal Boticário\n" +
+      "3º Lugar: 1 Sessão de Massagem",
+    total_numbers: 100,
+    price_per_number: 10.0,
+    pix_key: "(12) 99175-7869",
+    pix_holder: "Tremembé Big Valley"
+  };
+
   function loadDemoDB() {
     try {
       const raw = localStorage.getItem(DEMO_DB_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        // Atualiza automaticamente a rifa padrão antiga caso ainda esteja com o texto genérico
+        const def = (parsed.raffles || []).find(
+          r => r.id === "demo-rifa-01" && r.title === "Rifa Oficial Tremembé Big Valley"
+        );
+        if (def) {
+          Object.assign(def, DEFAULT_RAFFLE_DATA);
+          saveDemoDB(parsed);
+        }
+        return parsed;
+      }
     } catch (_) {}
 
     const initial = {
       raffles: [
         {
           id: "demo-rifa-01",
-          slug: "rifa-big-valley-01",
-          title: "Rifa Oficial Tremembé Big Valley",
-          description: "Cada número ajuda a fortalecer os treinos, equipamentos e a temporada do Flag Football Feminino no Vale do Paraíba!",
-          prize: "Kit Oficial Carcará do Vale + Prêmio Especial",
-          total_numbers: 100,
-          price_per_number: 10.0,
-          pix_key: "(12) 99175-7869",
-          pix_holder: "Tremembé Big Valley",
+          ...DEFAULT_RAFFLE_DATA,
           draw_date: null,
           status: "active",
           winner_number: null,

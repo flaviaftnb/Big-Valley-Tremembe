@@ -249,17 +249,45 @@
 }
 
 .rf-raffle-prize {
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #F5F5F5;
+  background: rgba(212, 160, 23, 0.08);
+  border: 1px solid rgba(212, 160, 23, 0.32);
+  border-radius: 12px;
+  padding: 0.95rem 1.15rem;
+  margin: 0.85rem 0 0;
+  line-height: 1.65;
+}
+
+.rf-prize-heading {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--rf-gold);
-  margin: 0 0 0.65rem;
+  margin-bottom: 0.4rem;
+  display: block;
+}
+
+.rf-prize-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.rf-prize-list li strong {
+  color: var(--rf-gold);
+  font-weight: 800;
 }
 
 .rf-raffle-desc {
-  font-size: 0.94rem;
-  color: var(--rf-muted);
-  line-height: 1.6;
+  font-size: 0.96rem;
+  color: #D8D8D8;
+  line-height: 1.68;
   margin: 0;
+  white-space: pre-line;
 }
 
 .rf-price-box {

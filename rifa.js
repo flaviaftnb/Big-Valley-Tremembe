@@ -126,8 +126,25 @@
     statusBadge.className = "rf-status-badge " + (isClosed ? "rf-status-badge--closed" : "rf-status-badge--active");
 
     $("raffleTitle").textContent = raffle.title;
-    $("rafflePrize").textContent = raffle.prize ? `Prêmio: ${raffle.prize}` : "";
     $("raffleDesc").textContent = raffle.description || "";
+
+    const prizeEl = $("rafflePrize");
+    if (raffle.prize) {
+      const lines = String(raffle.prize).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const listItems = lines.map(line => {
+        const match = line.match(/^([^:]{2,20}:)\s*(.*)$/);
+        if (match) {
+          return `<li><strong>${U.escapeHTML(match[1])}</strong> ${U.escapeHTML(match[2])}</li>`;
+        }
+        return `<li>${U.escapeHTML(line)}</li>`;
+      }).join("");
+      prizeEl.innerHTML = `<span class="rf-prize-heading">Prêmios</span><ul class="rf-prize-list">${listItems}</ul>`;
+      prizeEl.classList.remove("rf-hidden");
+    } else {
+      prizeEl.innerHTML = "";
+      prizeEl.classList.add("rf-hidden");
+    }
+
     $("rafflePrice").textContent = U.formatMoney(raffle.price_per_number);
 
     const drawInfo = raffle.draw_date ? ` • Sorteio: ${U.formatDateBR(raffle.draw_date)}` : "";
@@ -565,12 +582,16 @@
         ? `<button type="button" class="rf-btn-outline btn-view-receipt" data-url="${U.escapeHTML(o.receipt_url)}" style="padding:0.55rem 1rem;font-size:0.76rem;">Ver Comprovante</button>`
         : `<span style="font-size:0.8rem;color:var(--rf-muted);">Cadastro presencial / sem anexo</span>`;
 
+      const compactPrize = o.raffle_prize
+        ? String(o.raffle_prize).split(/\r?\n/).map(s => s.trim()).filter(Boolean).join(" • ")
+        : "";
+
       return `
         <article class="rf-order-card">
           <div class="rf-order-top">
             <div>
               <h3 class="rf-order-raffle">${U.escapeHTML(o.raffle_title)}</h3>
-              <div class="rf-order-date">${o.raffle_prize ? U.escapeHTML(o.raffle_prize) + " • " : ""}Pedido em ${U.formatDateTimeBR(o.created_at)}</div>
+              <div class="rf-order-date">${compactPrize ? U.escapeHTML(compactPrize) + " • " : ""}Pedido em ${U.formatDateTimeBR(o.created_at)}</div>
             </div>
             <span class="rf-pill ${pillClass}">${statusText}</span>
           </div>
