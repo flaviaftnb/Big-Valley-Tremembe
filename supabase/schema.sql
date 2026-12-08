@@ -429,11 +429,20 @@ EXCEPTION
 END;
 $$;
 
+-- Permissões de tabela (RLS continua restringindo todas as linhas com segurança!)
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT ON public.raffles TO anon;
+GRANT SELECT ON public.raffle_numbers TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.raffles TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.raffle_orders TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.raffle_numbers TO authenticated;
+
 -- Permissões de execução das RPCs
 GRANT EXECUTE ON FUNCTION public.create_raffle_order TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_customer_orders TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_review_order TO authenticated;
 GRANT EXECUTE ON FUNCTION public.is_rifa_admin TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.is_valid_cpf TO anon, authenticated;
 
 -- 9. Storage Bucket para Comprovantes Pix
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
