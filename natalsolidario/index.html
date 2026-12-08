@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Natal Solidário | Rifa Beneficente Big Valley</title>
+  <meta property="og:title" content="Natal Solidário — Rifa Beneficente Big Valley">
+  <meta property="og:description" content="Cada número comprado ajuda a levar alegria e esperança para crianças de Tremembé neste Natal!">
+  <meta name="description" content="Participe da Rifa Oficial do Tremembé Big Valley - Flag Football Feminino. Escolha seus números, faça o Pix e acompanhe sua cartela.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../rifa.css">
+</head>
+<body>
+
+  <!-- Aviso automático caso o Supabase ainda não tenha sido configurado em rifa-config.js -->
+  <div class="rf-demo-banner rf-hidden" id="demoBanner">
+    <strong>Modo Demonstração Local:</strong> os dados estão salvos apenas neste navegador para testes. Para funcionar em tempo real entre celulares, configure o Supabase em <code>rifa-config.js</code>.
+  </div>
+
+  <!-- HEADER OFICIAL -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="../index.html" class="header-brand" aria-label="Início Tremembé Big Valley">
+        <img src="../assets/carcara-dourado.png" alt="Símbolo Carcará Tremembé Big Valley" class="brand-logo">
+      </a>
+
+      <button class="mobile-toggle" aria-label="Abrir Menu" id="mobileToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="header-nav" id="headerNav">
+        <ul class="nav-list">
+          <li class="nav-item"><a href="../index.html#historia" class="nav-link">NOSSA HISTÓRIA</a></li>
+          <li class="nav-separator" aria-hidden="true">|</li>
+          <li class="nav-item nav-item-tooltip">
+            <a href="../index.html#equipe" class="nav-link">EQUIPE</a>
+            <span class="nav-tooltip" role="tooltip">Em breve</span>
+          </li>
+          <li class="nav-separator" aria-hidden="true">|</li>
+          <li class="nav-item"><a href="../index.html#patrocinio" class="nav-link">PARCERIA</a></li>
+          <li class="nav-separator" aria-hidden="true">|</li>
+          <li class="nav-item"><a href="../index.html#noticias" class="nav-link">NOTÍCIAS</a></li>
+          <li class="nav-separator" aria-hidden="true">|</li>
+          <li class="nav-item"><a href="#contato" class="nav-link">CONTATO</a></li>
+          <li class="nav-separator" aria-hidden="true">|</li>
+          <li class="nav-item nav-item-tooltip">
+            <a href="#loja" class="nav-link nav-link-highlight">LOJA</a>
+            <span class="nav-tooltip" role="tooltip">Em breve</span>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="header-social-block">
+        <span class="hashtag-tagline">#CARCARÁDOVALE</span>
+        <div class="social-links">
+          <a href="https://www.instagram.com/bigvalleytremembe/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Instagram Big Valley">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="rf-main">
+
+    <!-- HERO + ABAS -->
+    <section class="rf-hero">
+      <div class="rf-container">
+        <div class="rf-hero-inner">
+          <span class="rf-eyebrow">APOIE O CARCARÁ DO VALE</span>
+          <h1 class="rf-page-title">RIFA OFICIAL <span>BIG VALLEY</span></h1>
+          <p class="rf-page-subtitle">
+            Escolha seus números da sorte, faça o Pix e anexe o comprovante. Você pode acompanhar seus números a qualquer momento usando seu CPF e data de nascimento.
+          </p>
+
+          <div class="rf-tabs" role="tablist">
+            <button type="button" class="rf-tab-btn active" id="tabBuyBtn" role="tab" aria-selected="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              <span>Escolher Números</span>
+            </button>
+            <button type="button" class="rf-tab-btn" id="tabProfileBtn" role="tab" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <span>Meus Números</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="rf-container">
+
+      <!-- ==============================================
+           ABA 1: CAMPANHA + COMPRAR NÚMEROS
+           ============================================== -->
+      <section id="viewBuy">
+
+        <!-- Seletor de Rifas (aparece quando há 2+ rifas) -->
+        <div class="rf-raffle-switcher rf-hidden" id="raffleSwitcher"></div>
+
+        <!-- Card da Campanha (Esquerda: Banner 1x1 | Direita: Textos + Prêmios + CTA) -->
+        <div class="rf-info-card rf-campaign-card" id="raffleInfoCard">
+
+          <!-- Lado Esquerdo: Logo / Imagem / Banner 1x1 -->
+          <div class="rf-campaign-media" id="raffleBannerWrap">
+            <div class="rf-banner-placeholder">
+              <img src="../assets/Logotipo.png" alt="Escudo Tremembé Big Valley" class="rf-banner-fallback-logo">
+              <span class="rf-banner-fallback-tag">#CarcaráDoVale</span>
+            </div>
+          </div>
+
+          <!-- Lado Direito: Título, Subtítulo, Descrição, Prêmios com miniaturas e Botão -->
+          <div class="rf-campaign-content">
+            <div class="rf-campaign-badges">
+              <span class="rf-status-badge rf-status-badge--active" id="raffleStatusBadge">Rifa Ativa</span>
+              <span class="rf-price-pill" id="rafflePrice">R$ 10,00 / número</span>
+            </div>
+
+            <div class="rf-campaign-subtitle rf-hidden" id="raffleSubtitle"></div>
+            <h2 class="rf-raffle-title" id="raffleTitle">Carregando rifa...</h2>
+            <p class="rf-raffle-desc" id="raffleDesc"></p>
+
+            <!-- Miniaturas + Nome + Colocação dos Prêmios (clicável para expandir) -->
+            <div class="rf-raffle-prize" id="rafflePrize"></div>
+
+            <!-- Barra de Progresso + Info Pix -->
+            <div class="rf-progress-wrap rf-progress-inline">
+              <div class="rf-progress-head">
+                <span id="progressText">0 de 100 números reservados</span>
+                <strong id="progressPct">0%</strong>
+              </div>
+              <div class="rf-progress-bar">
+                <div class="rf-progress-fill" id="progressFill" style="width: 0%;"></div>
+              </div>
+              <div class="rf-campaign-meta" id="raffleMeta">
+                Cartela de 01 a 100
+              </div>
+            </div>
+
+            <!-- Banner de Ganhadores (quando houver sorteio oficial) -->
+            <div class="rf-winner-banner rf-hidden" id="raffleWinnerBanner"></div>
+
+            <!-- Botão Principal que abre a Cartela de Números -->
+            <div class="rf-campaign-cta-wrap">
+              <button type="button" class="rf-btn-gold rf-btn-participate" id="btnParticipateRaffle">
+                <span>PARTICIPAR DESSA RIFA</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Controles + Grade dos 100 Números (abre ao clicar em PARTICIPAR DESSA RIFA) -->
+        <div class="rf-board-section rf-hidden" id="raffleBoardSection">
+          <div class="rf-board-header">
+            <h3 class="rf-board-title">ESCOLHA SEUS NÚMEROS DA SORTE</h3>
+            <p class="rf-board-sub">Toque nos números disponíveis abaixo para selecionar e finalizar seu Pix.</p>
+          </div>
+          <div class="rf-board-toolbar">
+            <div class="rf-legend">
+              <span class="rf-legend-item"><span class="rf-dot rf-dot--free"></span> Disponível (<span id="countFree">100</span>)</span>
+              <span class="rf-legend-item"><span class="rf-dot rf-dot--selected"></span> Selecionado</span>
+              <span class="rf-legend-item"><span class="rf-dot rf-dot--pending"></span> Aguardando (<span id="countPending">0</span>)</span>
+              <span class="rf-legend-item"><span class="rf-dot rf-dot--paid"></span> Confirmado (<span id="countPaid">0</span>)</span>
+            </div>
+
+            <div class="rf-toolbar-actions">
+              <button type="button" class="rf-filter-btn active" data-filter="all">Todos</button>
+              <button type="button" class="rf-filter-btn" data-filter="free">Disponíveis</button>
+              <button type="button" class="rf-filter-btn" id="btnRandomNum" title="Escolher um número disponível aleatoriamente">+ Aleatório</button>
+              <button type="button" class="rf-filter-btn" id="btnRefreshBoard" title="Atualizar cartela">Atualizar</button>
+            </div>
+          </div>
+
+          <div class="rf-numbers-grid" id="numbersGrid" aria-label="Grade de números da rifa"></div>
+        </div>
+
+      </section>
+
+      <!-- ==============================================
+           ABA 2: MEUS NÚMEROS (PERFIL DO CLIENTE)
+           ============================================== -->
+      <section id="viewProfile" class="rf-customer-panel rf-hidden">
+
+        <!-- Login do Cliente (CPF + Data de Nascimento) -->
+        <div class="rf-login-card" id="customerLoginCard">
+          <span class="rf-eyebrow" style="display:block;margin-bottom:0.4rem;">ÁREA DO COMPRADOR</span>
+          <h2 class="rf-login-title">ACESSE SEUS NÚMEROS</h2>
+          <p class="rf-login-sub">
+            Informe o <strong>CPF</strong> e a <strong>data de nascimento</strong> usados na compra para visualizar seu perfil, números escolhidos e status do pagamento.
+          </p>
+
+          <div class="rf-alert rf-alert--error" id="customerLoginError"></div>
+
+          <form id="customerLoginForm">
+            <div class="rf-field">
+              <label for="loginCpf">CPF</label>
+              <input type="text" id="loginCpf" class="rf-input" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" required>
+              <span class="rf-field-feedback" id="loginCpfFeedback" aria-live="polite"></span>
+            </div>
+            <div class="rf-field">
+              <label for="loginBirth">Data de Nascimento</label>
+              <input type="date" id="loginBirth" class="rf-input" required>
+            </div>
+            <button type="submit" class="rf-btn-gold" style="width:100%;" id="btnCustomerLogin">
+              <span>Entrar no Meu Perfil</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Perfil do Cliente Logado -->
+        <div id="customerDashboard" class="rf-hidden">
+          <div class="rf-profile-header">
+            <div class="rf-profile-id">
+              <div class="rf-avatar" id="profileAvatar">BV</div>
+              <div>
+                <h2 class="rf-profile-name" id="profileName">Comprador</h2>
+                <div class="rf-profile-meta">
+                  <span id="profileCpf">CPF: —</span>
+                  <span id="profileWhatsapp">WhatsApp: —</span>
+                  <span id="profileStats">0 números</span>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+              <button type="button" class="rf-btn-gold" id="btnBuyMore">Comprar Mais Números →</button>
+              <button type="button" class="rf-btn-outline" id="btnCustomerLogout">Sair</button>
+            </div>
+          </div>
+
+          <div class="rf-orders-list" id="customerOrdersList"></div>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- BARRA FIXA DE RESUMO / CHECKOUT -->
+  <div class="rf-checkout-bar" id="checkoutBar">
+    <div class="rf-checkout-bar-inner">
+      <div class="rf-checkout-summary">
+        <div class="rf-checkout-count" id="checkoutCountText">0 números selecionados</div>
+        <div class="rf-checkout-total" id="checkoutTotalText">R$ 0,00</div>
+      </div>
+      <div class="rf-checkout-actions">
+        <button type="button" class="rf-btn-outline" id="btnClearSelection">Limpar</button>
+        <button type="button" class="rf-btn-gold" id="btnOpenCheckout">
+          <span>Finalizar e Pagar Pix</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CHECKOUT + PIX + COMPROVANTE -->
+  <div class="rf-modal-backdrop" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle">
+    <div class="rf-modal">
+      <button type="button" class="rf-modal-close" id="closeCheckoutModal" aria-label="Fechar">&times;</button>
+
+      <!-- Etapa Formulário -->
+      <div id="checkoutFormStep">
+        <span class="rf-eyebrow" style="display:block;margin-bottom:0.3rem;">RESERVA DE NÚMEROS</span>
+        <h3 class="rf-modal-title" id="checkoutModalTitle">FINALIZAR COMPRA</h3>
+
+        <div class="rf-number-chips" id="modalSelectedChips"></div>
+
+        <div class="rf-alert rf-alert--error" id="checkoutError"></div>
+
+        <form id="checkoutForm">
+          <div class="rf-field">
+            <label for="buyerName">Nome Completo *</label>
+            <input type="text" id="buyerName" class="rf-input" placeholder="Seu nome completo" required>
+          </div>
+
+          <div class="rf-field-grid">
+            <div class="rf-field">
+              <label for="buyerWhatsapp">WhatsApp *</label>
+              <input type="text" id="buyerWhatsapp" class="rf-input" placeholder="(12) 99999-9999" inputmode="tel" maxlength="15" required>
+            </div>
+            <div class="rf-field">
+              <label for="buyerCpf">CPF *</label>
+              <input type="text" id="buyerCpf" class="rf-input" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" required>
+              <span class="rf-field-feedback" id="buyerCpfFeedback" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="rf-field">
+            <label for="buyerBirth">Data de Nascimento * <span style="font-weight:400;text-transform:none;color:var(--rf-muted);">(usada com o CPF para ver seus números)</span></label>
+            <input type="date" id="buyerBirth" class="rf-input" required>
+          </div>
+
+          <!-- Bloco Pix -->
+          <div class="rf-pix-box">
+            <div class="rf-pix-head">
+              <span class="rf-pix-label">PAGAMENTO VIA PIX (TELEFONE)</span>
+              <span class="rf-pix-amount" id="modalPixAmount">R$ 10,00</span>
+            </div>
+
+            <div class="rf-pix-key-row">
+              <div>
+                <div style="font-size:0.72rem;color:var(--rf-muted);text-transform:uppercase;letter-spacing:0.08em;">Chave Pix Telefone</div>
+                <div class="rf-pix-key-text" id="modalPixKey">(12) 99175-7869</div>
+              </div>
+              <button type="button" class="rf-copy-btn" id="btnCopyPixPhone">Copiar Chave</button>
+            </div>
+
+            <button type="button" class="rf-btn-outline" id="btnCopyPixEmv" style="width:100%;font-size:0.76rem;padding:0.65rem 1rem;">
+              Copiar Pix Copia e Cola com valor exato
+            </button>
+          </div>
+
+          <!-- Upload do Comprovante -->
+          <div class="rf-field">
+            <label for="receiptInput">Anexar Comprovante Pix * (JPG, PNG, WEBP ou PDF — máx. 5MB)</label>
+            <div class="rf-upload-zone" id="uploadZone">
+              <input type="file" id="receiptInput" accept="image/jpeg,image/png,image/webp,application/pdf" style="display:none;">
+              <div style="font-weight:700;color:#fff;margin-bottom:0.25rem;" id="uploadLabel">Clique aqui para anexar o comprovante do Pix</div>
+              <div style="font-size:0.8rem;color:var(--rf-muted);">Print ou PDF do comprovante bancário</div>
+              <div class="rf-upload-preview" id="uploadPreview">
+                <img id="uploadPreviewImg" alt="Prévia do comprovante" style="display:none;">
+                <span id="uploadFileName" style="font-size:0.82rem;color:var(--rf-gold);font-weight:600;"></span>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="rf-btn-gold" style="width:100%;margin-top:0.5rem;" id="btnSubmitOrder">
+            <span>Enviar Comprovante e Reservar</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Etapa Sucesso -->
+      <div id="checkoutSuccessStep" class="rf-hidden" style="text-align:center;padding:1rem 0;">
+        <div style="width:68px;height:68px;border-radius:50%;background:var(--rf-green-bg);border:2px solid var(--rf-green);color:var(--rf-green);display:inline-flex;align-items:center;justify-content:center;margin-bottom:1.1rem;">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <h3 class="rf-modal-title" style="padding:0;">RESERVA ENVIADA!</h3>
+        <p style="color:var(--rf-muted);font-size:0.95rem;line-height:1.6;margin:0.6rem auto 1.2rem;max-width:460px;">
+          Seus números foram reservados e o comprovante foi enviado para conferência do financeiro do Tremembé Big Valley.
+        </p>
+        <div class="rf-number-chips" id="successNumbersChips" style="justify-content:center;"></div>
+        <p style="font-size:0.85rem;color:var(--rf-gold);margin:1rem 0 1.6rem;">
+          Acompanhe o status a qualquer momento em <strong>Meus Números</strong> com seu CPF e data de nascimento.
+        </p>
+        <button type="button" class="rf-btn-gold" id="btnGoToMyProfile">
+          <span>Ver Meu Perfil e Meus Números</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE VISUALIZAÇÃO DE COMPROVANTE / PRÊMIO / BANNER -->
+  <div class="rf-modal-backdrop" id="receiptModal" role="dialog" aria-modal="true" aria-label="Visualizar Imagem">
+    <div class="rf-modal" style="max-width:600px;">
+      <button type="button" class="rf-modal-close" id="closeReceiptModal" aria-label="Fechar">&times;</button>
+      <h3 class="rf-modal-title" id="receiptModalTitle" style="font-size:1.8rem;">VISUALIZAR IMAGEM</h3>
+      <div id="receiptModalBody" style="margin-top:1rem;text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- RODAPÉ OFICIAL -->
+  <footer class="site-footer-section" id="rodape">
+    <div class="footer-container">
+      <div class="footer-col footer-col-shield">
+        <a href="../index.html" class="footer-shield-link" aria-label="Início Tremembé Big Valley">
+          <img src="../assets/Logotipo.png" alt="Escudo Tremembé Big Valley" class="footer-shield-img">
+        </a>
+      </div>
+
+      <div class="footer-col footer-col-nav">
+        <ul class="footer-nav-list">
+          <li><a href="../index.html" class="footer-nav-link">Início</a></li>
+          <li><a href="../index.html#historia" class="footer-nav-link">Nossa História</a></li>
+          <li><a href="../faca-parte.html" class="footer-nav-link">Faça Parte</a></li>
+          <li><a href="../index.html#patrocinio" class="footer-nav-link">Parceria</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col footer-col-nav">
+        <ul class="footer-nav-list">
+          <li><a href="../index.html#calendario" class="footer-nav-link">Calendário 2027</a></li>
+          <li><a href="#contato" class="footer-nav-link">Contato</a></li>
+          <li><a href="../admin.html" class="footer-nav-link" style="opacity:0.75;">Painel Interno</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col footer-col-brand" id="contato">
+        <div class="footer-brand-top-stack">
+          <span class="footer-hashtag">#CarcaráDoVale</span>
+          <div class="footer-contact-links">
+            <a href="https://www.instagram.com/bigvalleytremembe/" target="_blank" rel="noopener noreferrer" class="footer-insta-handle">
+              <svg class="footer-insta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+              <span>@bigvalleytremembe</span>
+            </a>
+            <a href="mailto:bigvalleytremembe@gmail.com" class="footer-email-handle">
+              <svg class="footer-email-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+              <span>bigvalleytremembe@gmail.com</span>
+            </a>
+          </div>
+        </div>
+        <div class="footer-brand-row-bottom">
+          <span class="footer-support-label">Apoio:</span>
+          <img src="../assets/Logo-tremembe.svg" alt="Prefeitura Municipal de Tremembé" class="footer-logo-tremembe">
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom-bar">
+      <p>© 2026 Tremembé Big Valley. <br class="mobile-br">Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <!-- Supabase JS Client (CDN oficial) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../rifa-config.js"></script>
+  <script src="../rifa-store.js"></script>
+  <script>window.RIFA_INITIAL_SLUG = 'natalsolidario'; window.RIFA_ASSET_BASE = '../';</script>
+  <script src="../rifa.js"></script>
+</body>
+</html>

@@ -283,7 +283,7 @@
 
   /* ---------------- Armazenamento Local (Modo Demonstração) ---------------- */
   const DEFAULT_RAFFLE_DATA = {
-    slug: "natal-solidario-big-valley",
+    slug: "natalsolidario",
     subtitle: "NATAL SOLIDÁRIO",
     title: "RIFA BENEFICENTE BIG VALLEY",
     description:
@@ -779,6 +779,14 @@
         ? prizesClean.map(p => `${p.place}: ${p.name}`).join("\n")
         : String(payload.prize || "").trim();
 
+      const customSlug = String(payload.slug || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, "")
+        .replace(/(^-|-$)/g, "")
+        .slice(0, 48);
+
       const record = {
         subtitle: String(payload.subtitle || "").trim(),
         title: String(payload.title || "").trim(),
@@ -793,6 +801,7 @@
         draw_date: payload.draw_date || null,
         status: payload.status || "active"
       };
+      if (customSlug) record.slug = customSlug;
       if (!record.title) throw new Error("Informe o título da rifa.");
       if (prizesClean.length === 0 && !record.prize) throw new Error("Cadastre pelo menos um prêmio para a rifa.");
 
@@ -808,7 +817,7 @@
           if (error) throw new Error(error.message);
           return data;
         } else {
-          record.slug = slugify(record.title);
+          if (!record.slug) record.slug = slugify(record.title);
           const { data, error } = await sb
             .from("raffles")
             .insert(record)

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redirecionando | Tremembé Big Valley</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0A0A0A;
+      color: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, 'Montserrat', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+    a { color: #D4A017; font-weight: 700; text-decoration: none; }
+  </style>
+  <script>
+    (function () {
+      var path = window.location.pathname || "/";
+      var clean = path.replace(/\/+$/, "");
+      var parts = clean.split("/").filter(Boolean);
+
+      // Suporta tanto domínio próprio (/slug) quanto GitHub Pages (/Big-Valley-Tremembe/slug)
+      var basePrefix = "";
+      if (parts.length >= 1 && parts[0].toLowerCase() === "big-valley-tremembe") {
+        basePrefix = "/" + parts[0];
+        parts = parts.slice(1);
+      }
+
+      var slug = parts.length === 1 ? parts[0] : "";
+      if (slug && !slug.includes(".") && /^[a-z0-9-]+$/i.test(slug)) {
+        window.location.replace(basePrefix + "/rifa.html?r=" + encodeURIComponent(slug.toLowerCase()));
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div>
+    <p style="font-size:1.1rem;margin-bottom:0.8rem;">Página não encontrada.</p>
+    <p><a href="./">Voltar para o site do Tremembé Big Valley →</a></p>
+  </div>
+</body>
+</html>

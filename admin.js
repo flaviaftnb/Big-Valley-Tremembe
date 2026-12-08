@@ -136,11 +136,12 @@
 
   $("btnRefreshAdmin").addEventListener("click", () => reloadOrders());
 
-  // Copiar link público da rifa
+  // Copiar link curto da rifa (ex.: /natalsolidario)
   $("btnCopyRaffleLink").addEventListener("click", async () => {
     if (!state.activeRaffle) return;
-    const base = window.location.href.replace(/admin\.html.*$/, "rifa.html");
-    const url = `${base}?r=${encodeURIComponent(state.activeRaffle.slug || state.activeRaffle.id)}`;
+    const baseDir = window.location.href.replace(/admin\.html.*$/, "");
+    const slug = state.activeRaffle.slug || "";
+    const url = slug ? `${baseDir}${encodeURIComponent(slug)}` : `${baseDir}rifa.html?r=${encodeURIComponent(state.activeRaffle.id)}`;
     const btn = $("btnCopyRaffleLink");
     const orig = btn.textContent;
     try { await navigator.clipboard.writeText(url); } catch (_) {}
@@ -834,6 +835,7 @@
     $("rfEditId").value = raffle ? raffle.id : "";
     $("rfSubtitle").value = raffle ? (raffle.subtitle || "") : "";
     $("rfTitle").value = raffle ? raffle.title : "";
+    $("rfSlug").value = raffle ? (raffle.slug || "") : "";
     $("rfDesc").value = raffle ? (raffle.description || "") : "";
     $("rfTotalNumbers").value = raffle ? raffle.total_numbers : 100;
     $("rfPrice").value = raffle ? Number(raffle.price_per_number).toFixed(2) : "10.00";
@@ -907,6 +909,7 @@
 
       const saved = await Store.adminSaveRaffle({
         id: $("rfEditId").value || null,
+        slug: $("rfSlug").value,
         subtitle: $("rfSubtitle").value,
         title: $("rfTitle").value,
         description: $("rfDesc").value,

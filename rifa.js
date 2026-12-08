@@ -68,13 +68,13 @@
         return;
       }
 
-      // Verifica parâmetro ?r=<slug-ou-id>
+      // Verifica parâmetro ?r=<slug-ou-id> ou window.RIFA_INITIAL_SLUG (rotas curtas como /natalsolidario)
       const params = new URLSearchParams(window.location.search);
-      const paramR = params.get("r");
+      const paramR = (params.get("r") || window.RIFA_INITIAL_SLUG || "").trim().toLowerCase();
       let chosen = paramR
-        ? state.raffles.find(r => r.slug === paramR || r.id === paramR)
+        ? state.raffles.find(r => (r.slug || "").toLowerCase() === paramR || r.id === paramR)
         : state.raffles.find(r => r.status === "active") || state.raffles[0];
-      if (!chosen) chosen = state.raffles[0];
+      if (!chosen) chosen = state.raffles.find(r => r.status === "active") || state.raffles[0];
 
       renderRaffleSwitcher(chosen.id);
       await selectRaffle(chosen);
@@ -130,11 +130,12 @@
       bannerWrap.innerHTML = `<img src="${U.escapeHTML(raffle.banner_url)}" alt="${U.escapeHTML(raffle.title)}" class="rf-campaign-banner-img">`;
       bannerWrap.onclick = () => openReceiptModal(raffle.banner_url, raffle.title, raffle.subtitle || "");
     } else {
+      const assetBase = window.RIFA_ASSET_BASE || "";
       bannerWrap.classList.remove("is-zoomable");
       bannerWrap.onclick = null;
       bannerWrap.innerHTML = `
         <div class="rf-banner-placeholder">
-          <img src="assets/Logotipo.png" alt="Escudo Tremembé Big Valley" class="rf-banner-fallback-logo">
+          <img src="${assetBase}assets/Logotipo.png" alt="Escudo Tremembé Big Valley" class="rf-banner-fallback-logo">
           <span class="rf-banner-fallback-tag">#CarcaráDoVale</span>
         </div>
       `;

@@ -499,7 +499,7 @@ INSERT INTO public.raffles (
   slug, subtitle, title, description, banner_url, prize, prizes, total_numbers, price_per_number, pix_key, pix_holder, status
 )
 VALUES (
-  'natal-solidario-big-valley',
+  'natalsolidario',
   'NATAL SOLIDÁRIO',
   'RIFA BENEFICENTE BIG VALLEY',
   E'Cada número comprado ajuda a levar alegria e esperança para crianças de Tremembé neste Natal! 🎄❤️\n\nSua participação contribui para tornar nossa primeira ação social possível. Juntos, podemos transformar o Natal de muitas crianças!',
