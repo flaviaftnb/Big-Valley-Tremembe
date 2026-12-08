@@ -288,11 +288,11 @@ body.ad-body {
 /* Abas Internas */
 .ad-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.55rem;
   border-bottom: 1px solid var(--ad-border);
   margin-bottom: 1.6rem;
-  overflow-x: auto;
-  padding-bottom: 0.5rem;
+  padding-bottom: 0.75rem;
 }
 
 .ad-tab {
@@ -300,11 +300,11 @@ body.ad-body {
   border: 1px solid transparent;
   color: var(--ad-muted);
   font-family: var(--font-body);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 0.7rem 1.2rem;
+  letter-spacing: 0.06em;
+  padding: 0.68rem 1.05rem;
   border-radius: 10px;
   cursor: pointer;
   white-space: nowrap;

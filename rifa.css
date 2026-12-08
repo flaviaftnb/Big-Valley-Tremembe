@@ -449,13 +449,15 @@
   transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.rf-num-btn:hover:not(:disabled) {
+.rf-num-btn:hover:not(:disabled):not(.is-selected) {
   border-color: var(--rf-gold);
   background: #242117;
   transform: translateY(-2px);
 }
 
-.rf-num-btn.is-selected {
+.rf-num-btn.is-selected,
+.rf-num-btn.is-selected:hover:not(:disabled),
+.rf-num-btn.is-selected:focus-visible {
   background: var(--rf-gold);
   border-color: var(--rf-gold-hover);
   color: #0A0A0A;
