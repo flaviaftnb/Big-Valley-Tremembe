@@ -7,11 +7,11 @@
    ============================================================================ */
 
 window.BIG_VALLEY_RIFA_CONFIG = {
-  // Cole aqui a URL do seu projeto Supabase (ex.: "https://abcdefghijk.supabase.co")
-  SUPABASE_URL: "",
+  // Projeto Supabase oficial: big-valley-rifas
+  SUPABASE_URL: "https://cpfdhhuoiftlzdwfhlyb.supabase.co",
 
-  // Cole aqui a chave pública "anon / publishable" do seu projeto Supabase
-  SUPABASE_ANON_KEY: "",
+  // Chave pública anon (protegida por Row-Level Security no Postgres)
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNwZmRoaHVvaWZ0bHpkd2ZobHliIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NDY2MTksImV4cCI6MjExMjMyMjYxOX0.EETlSKljV_Dm1TK6sx5nvSSKwE4X6HThaQTasVovMGE",
 
   // Administradores autorizados (a validação definitiva também ocorre no banco via RLS)
   ADMIN_EMAILS: [

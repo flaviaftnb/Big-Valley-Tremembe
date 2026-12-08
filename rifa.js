@@ -202,7 +202,7 @@
     }
 
     const drawInfo = raffle.draw_date ? ` • Sorteio: ${U.formatDateBR(raffle.draw_date)}` : "";
-    $("raffleMeta").textContent = `Cartela de 01 a ${raffle.total_numbers}${drawInfo} • Pix: ${raffle.pix_key}`;
+    $("raffleMeta").textContent = `Cartela de 01 a ${raffle.total_numbers}${drawInfo}`;
 
     // Botão PARTICIPAR DESSA RIFA
     const partBtn = $("btnParticipateRaffle");
