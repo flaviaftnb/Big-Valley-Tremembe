@@ -224,6 +224,10 @@ BEGIN
     RAISE EXCEPTION 'Informe a data de nascimento.';
   END IF;
 
+  IF NOT p_is_manual AND length(trim(coalesce(p_receipt_url, ''))) = 0 THEN
+    RAISE EXCEPTION 'É obrigatório anexar o print do comprovante Pix para finalizar a reserva.';
+  END IF;
+
   -- Remove duplicados e ordena números
   SELECT array_agg(DISTINCT n ORDER BY n) INTO v_sorted_nums
   FROM unnest(p_numbers) AS n;

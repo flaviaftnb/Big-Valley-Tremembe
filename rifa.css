@@ -1233,6 +1233,30 @@
   border-color: var(--rf-gold);
 }
 
+.rf-upload-zone.is-attached {
+  border-style: solid;
+  border-color: var(--rf-green);
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.rf-upload-zone.is-invalid {
+  border-style: solid;
+  border-color: var(--rf-red);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.rf-submit-hint {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--rf-amber);
+  margin-top: 0.55rem;
+  font-weight: 600;
+}
+
+.rf-submit-hint.is-ready {
+  color: var(--rf-green);
+}
+
 .rf-upload-preview {
   margin-top: 0.85rem;
   display: none;

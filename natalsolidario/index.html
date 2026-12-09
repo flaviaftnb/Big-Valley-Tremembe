@@ -322,24 +322,26 @@
             </button>
           </div>
 
-          <!-- Upload do Comprovante -->
+          <!-- Upload do Comprovante (Obrigatório) -->
           <div class="rf-field">
-            <label for="receiptInput">Anexar Comprovante Pix * (JPG, PNG, WEBP ou PDF — máx. 5MB)</label>
+            <label for="receiptInput">Anexar Print do Comprovante Pix * <span style="color:var(--rf-gold);">(Obrigatório)</span></label>
             <div class="rf-upload-zone" id="uploadZone">
               <input type="file" id="receiptInput" accept="image/jpeg,image/png,image/webp,application/pdf" style="display:none;">
-              <div style="font-weight:700;color:#fff;margin-bottom:0.25rem;" id="uploadLabel">Clique aqui para anexar o comprovante do Pix</div>
-              <div style="font-size:0.8rem;color:var(--rf-muted);">Print ou PDF do comprovante bancário</div>
+              <div style="font-weight:700;color:#fff;margin-bottom:0.25rem;" id="uploadLabel">Clique aqui para anexar o print do comprovante Pix</div>
+              <div style="font-size:0.8rem;color:var(--rf-muted);">Print (JPG, PNG, WEBP) ou PDF do comprovante bancário — máx. 5MB</div>
               <div class="rf-upload-preview" id="uploadPreview">
                 <img id="uploadPreviewImg" alt="Prévia do comprovante" style="display:none;">
                 <span id="uploadFileName" style="font-size:0.82rem;color:var(--rf-gold);font-weight:600;"></span>
               </div>
             </div>
+            <span class="rf-field-feedback" id="receiptFeedback" aria-live="polite"></span>
           </div>
 
-          <button type="submit" class="rf-btn-gold" style="width:100%;margin-top:0.5rem;" id="btnSubmitOrder">
+          <button type="submit" class="rf-btn-gold" style="width:100%;margin-top:0.5rem;" id="btnSubmitOrder" disabled>
             <span>Enviar Comprovante e Reservar</span>
             <span aria-hidden="true">→</span>
           </button>
+          <div class="rf-submit-hint" id="submitReceiptHint">Anexe o print do comprovante Pix acima para liberar a finalização.</div>
         </form>
       </div>
 

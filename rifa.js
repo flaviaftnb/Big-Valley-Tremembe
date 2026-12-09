@@ -408,6 +408,9 @@
       if (!$("buyerBirth").value) $("buyerBirth").value = sess.birthDate;
     }
 
+    // Reseta o comprovante e trava o botão até anexar o print obrigatório
+    resetReceiptUI();
+
     $("checkoutModal").classList.add("open");
     document.body.style.overflow = "hidden";
   }
@@ -464,23 +467,70 @@
     setTimeout(() => { btn.textContent = orig; }, 2200);
   }
 
-  // Upload do Comprovante
+  // Upload do Comprovante (Obrigatório para liberar o botão finalizar)
   const uploadZone = $("uploadZone");
   const receiptInput = $("receiptInput");
+  const receiptFeedback = $("receiptFeedback");
+  const submitReceiptHint = $("submitReceiptHint");
+
+  function syncReceiptRequirementUI() {
+    const submitBtn = $("btnSubmitOrder");
+    const hasFile = Boolean(state.receiptFile);
+    if (submitBtn) submitBtn.disabled = !hasFile;
+    if (uploadZone) {
+      uploadZone.classList.toggle("is-attached", hasFile);
+      if (hasFile) uploadZone.classList.remove("is-invalid");
+    }
+    if (submitReceiptHint) {
+      submitReceiptHint.classList.toggle("is-ready", hasFile);
+      submitReceiptHint.textContent = hasFile
+        ? "✓ Print do comprovante anexado! Clique acima para finalizar sua reserva."
+        : "Anexe o print do comprovante Pix acima para liberar a finalização.";
+    }
+  }
+
+  function resetReceiptUI() {
+    state.receiptFile = null;
+    if (receiptInput) receiptInput.value = "";
+    if ($("uploadPreview")) $("uploadPreview").classList.remove("visible");
+    if ($("uploadPreviewImg")) $("uploadPreviewImg").style.display = "none";
+    if ($("uploadFileName")) $("uploadFileName").textContent = "";
+    if ($("uploadLabel")) $("uploadLabel").textContent = "Clique aqui para anexar o print do comprovante Pix";
+    if (uploadZone) uploadZone.classList.remove("is-attached", "is-invalid");
+    if (receiptFeedback) {
+      receiptFeedback.classList.remove("is-valid", "is-invalid");
+      receiptFeedback.textContent = "";
+    }
+    syncReceiptRequirementUI();
+  }
+
   uploadZone.addEventListener("click", () => receiptInput.click());
   receiptInput.addEventListener("change", () => {
     const file = receiptInput.files && receiptInput.files[0];
-    if (!file) return;
+    if (!file) {
+      resetReceiptUI();
+      return;
+    }
     if (file.size > 5 * 1024 * 1024) {
+      resetReceiptUI();
+      if (uploadZone) uploadZone.classList.add("is-invalid");
+      if (receiptFeedback) {
+        receiptFeedback.classList.add("is-invalid");
+        receiptFeedback.textContent = "O arquivo do comprovante deve ter no máximo 5 MB.";
+      }
       showAlert("checkoutError", "O arquivo do comprovante deve ter no máximo 5 MB.");
-      receiptInput.value = "";
       return;
     }
     showAlert("checkoutError", "");
     state.receiptFile = file;
-    $("uploadLabel").textContent = "Comprovante selecionado (clique para trocar)";
+    $("uploadLabel").textContent = "✓ Comprovante anexado (clique para trocar)";
     $("uploadFileName").textContent = file.name;
     $("uploadPreview").classList.add("visible");
+    if (receiptFeedback) {
+      receiptFeedback.classList.remove("is-invalid");
+      receiptFeedback.classList.add("is-valid");
+      receiptFeedback.textContent = "✓ Print do comprovante pronto para envio";
+    }
 
     const img = $("uploadPreviewImg");
     if (file.type.startsWith("image/")) {
@@ -493,6 +543,7 @@
     } else {
       img.style.display = "none";
     }
+    syncReceiptRequirementUI();
   });
 
   // Submeter Compra
@@ -515,7 +566,16 @@
       return;
     }
     if (!state.receiptFile) {
-      showAlert("checkoutError", "Por favor, anexe o comprovante do Pix para concluir a reserva.");
+      if (uploadZone) {
+        uploadZone.classList.add("is-invalid");
+        uploadZone.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      if (receiptFeedback) {
+        receiptFeedback.classList.remove("is-valid");
+        receiptFeedback.classList.add("is-invalid");
+        receiptFeedback.textContent = "É obrigatório anexar o print do comprovante Pix para finalizar.";
+      }
+      showAlert("checkoutError", "É obrigatório anexar o print do comprovante Pix para finalizar a reserva.");
       return;
     }
 
@@ -539,10 +599,8 @@
 
       // Limpa seleção e arquivo
       state.selected.clear();
-      state.receiptFile = null;
       $("checkoutForm").reset();
-      $("uploadPreview").classList.remove("visible");
-      $("uploadLabel").textContent = "Clique aqui para anexar o comprovante do Pix";
+      resetReceiptUI();
 
       // Exibe tela de sucesso
       $("checkoutFormStep").classList.add("rf-hidden");
@@ -556,8 +614,8 @@
       showAlert("checkoutError", err.message || "Não foi possível finalizar a reserva.");
       await refreshBoard();
     } finally {
-      btn.disabled = false;
       btn.innerHTML = origHTML;
+      syncReceiptRequirementUI();
     }
   });
 
