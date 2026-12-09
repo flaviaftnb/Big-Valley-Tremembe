@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Painel Interno | Rifas Tremembé Big Valley</title>
+  <title>Painel Interno | Tremembé Big Valley</title>
   <meta name="robots" content="noindex, nofollow">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,8 +29,8 @@
       <img src="assets/Logotipo.png" alt="Escudo Tremembé Big Valley" class="ad-login-logo">
       <h1 class="ad-login-title">PAINEL <span>INTERNO</span></h1>
       <p class="ad-login-sub">
-        Gestão de Rifas • Tremembé Big Valley<br>
-        Acesso exclusivo para administradoras autorizadas.
+        Rifas &amp; Financeiro • Tremembé Big Valley<br>
+        Acesso único exclusivo para administradoras autorizadas.
       </p>
 
       <div class="rf-alert rf-alert--error" id="adminLoginError"></div>
@@ -76,12 +76,13 @@
           <img src="assets/carcara-dourado.png" alt="Big Valley">
           <div class="ad-brand-text">
             <span class="ad-brand-title">TREMEMBÉ BIG VALLEY</span>
-            <span class="ad-brand-sub">Gestão Interna de Rifas</span>
+            <span class="ad-brand-sub">Painel Interno • Rifas &amp; Financeiro</span>
           </div>
         </a>
 
         <div class="ad-user-bar">
-          <a href="rifa.html" target="_blank" rel="noopener noreferrer" class="rf-btn-outline" style="padding:0.5rem 0.95rem;font-size:0.75rem;">Ver Página Pública ↗</a>
+          <a href="rifa.html" target="_blank" rel="noopener noreferrer" class="rf-btn-outline" style="padding:0.5rem 0.9rem;font-size:0.74rem;">Rifa ↗</a>
+          <a href="transparencia.html" target="_blank" rel="noopener noreferrer" class="rf-btn-outline" style="padding:0.5rem 0.9rem;font-size:0.74rem;">Transparência ↗</a>
           <span class="ad-user-email" id="loggedAdminEmail">admin</span>
           <button type="button" class="rf-btn-outline" id="btnAdminLogout" style="padding:0.5rem 0.95rem;font-size:0.75rem;">Sair</button>
         </div>
@@ -89,6 +90,22 @@
     </header>
 
     <main class="ad-wrap">
+
+      <!-- Seletor de Módulo Único: Rifas vs Financeiro -->
+      <div class="ad-module-switcher" role="tablist" aria-label="Módulos do Painel Interno">
+        <button type="button" class="ad-module-btn active" id="modBtnRifas" data-module="rifas">
+          <span>Rifas</span>
+        </button>
+        <button type="button" class="ad-module-btn" id="modBtnFinance" data-module="finance">
+          <span>Financeiro &amp; Prestação de Contas</span>
+          <span class="ad-badge-count rf-hidden" id="modFinanceBadge">0</span>
+        </button>
+      </div>
+
+      <!-- ==============================================
+           MÓDULO 1: GESTÃO DE RIFAS
+           ============================================== -->
+      <div id="moduleRifas">
 
       <!-- Barra de Rifa Selecionada + Ações -->
       <div class="ad-raffle-bar">
@@ -299,6 +316,133 @@
         </div>
       </section>
 
+      </div><!-- /#moduleRifas -->
+
+      <!-- ==============================================
+           MÓDULO 2: FINANCEIRO & PRESTAÇÃO DE CONTAS
+           ============================================== -->
+      <div id="moduleFinance" class="rf-hidden">
+
+        <!-- Barra de Período e Ações Rápidas -->
+        <div class="ad-raffle-bar">
+          <div class="ad-raffle-select-group">
+            <label for="finMonthFilter" style="font-size:0.76rem;font-weight:800;text-transform:uppercase;letter-spacing:0.12em;color:var(--ad-gold);">Período:</label>
+            <select id="finMonthFilter" class="ad-select" style="max-width:260px;">
+              <option value="">Todos os períodos (Geral)</option>
+            </select>
+            <button type="button" class="rf-filter-btn" id="btnRefreshFinance">Atualizar</button>
+          </div>
+
+          <div class="ad-raffle-actions">
+            <button type="button" class="rf-btn-outline" id="btnFinPdfTransparency" style="padding:0.62rem 1rem;font-size:0.75rem;">PDF Transparência</button>
+            <button type="button" class="rf-btn-outline" id="btnFinPdfFull" style="padding:0.62rem 1rem;font-size:0.75rem;">PDF Diretoria</button>
+            <button type="button" class="rf-btn-gold" id="btnOpenNewTx" style="padding:0.65rem 1.2rem;font-size:0.78rem;">+ Novo Lançamento</button>
+          </div>
+        </div>
+
+        <!-- KPIs Financeiros Automáticos -->
+        <div class="ad-kpi-grid">
+          <div class="ad-kpi-card ad-kpi-card--gold">
+            <div class="ad-kpi-label">Saldo Atual em Caixa</div>
+            <div class="ad-kpi-value" id="finKpiCash">R$ 0,00</div>
+            <div class="ad-kpi-sub" id="finKpiCashSub">Entradas pagas − Saídas pagas</div>
+          </div>
+          <div class="ad-kpi-card">
+            <div class="ad-kpi-label">Entradas (Período)</div>
+            <div class="ad-kpi-value" id="finKpiIncome" style="color:var(--ad-green);">R$ 0,00</div>
+            <div class="ad-kpi-sub" id="finKpiIncomeSub">0 lançamentos confirmados</div>
+          </div>
+          <div class="ad-kpi-card">
+            <div class="ad-kpi-label">Saídas / Despesas</div>
+            <div class="ad-kpi-value" id="finKpiExpense" style="color:#F87171;">R$ 0,00</div>
+            <div class="ad-kpi-sub" id="finKpiExpenseSub">0 despesas pagas</div>
+          </div>
+          <div class="ad-kpi-card">
+            <div class="ad-kpi-label">A Pagar / Parcelas</div>
+            <div class="ad-kpi-value" id="finKpiPending" style="color:var(--ad-amber);">R$ 0,00</div>
+            <div class="ad-kpi-sub" id="finKpiPendingSub">0 contas futuras pendentes</div>
+          </div>
+        </div>
+
+        <!-- Sub-abas do Financeiro -->
+        <div class="ad-tabs" role="tablist">
+          <button type="button" class="ad-tab active" data-fintab="tx">Lançamentos &amp; Parcelas</button>
+          <button type="button" class="ad-tab" data-fintab="athletes">Mensalidades (Dia 10)</button>
+          <button type="button" class="ad-tab" data-fintab="portal">
+            <span>Contas Portal Transparência</span>
+            <span class="ad-badge-count rf-hidden" id="finPortalPendingBadge">0</span>
+          </button>
+          <button type="button" class="ad-tab" data-fintab="reports">Prestação de Contas (PDF)</button>
+        </div>
+
+        <!-- SUB-ABA 1: LANÇAMENTOS (ENTRADAS, SAÍDAS E PARCELAS) -->
+        <section id="finTabTx">
+          <div class="ad-orders-toolbar">
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button type="button" class="rf-filter-btn active" data-txfilter="all">Todos</button>
+              <button type="button" class="rf-filter-btn" data-txfilter="income">Entradas</button>
+              <button type="button" class="rf-filter-btn" data-txfilter="expense">Saídas</button>
+              <button type="button" class="rf-filter-btn" data-txfilter="pending">A Pagar / Pendentes</button>
+            </div>
+            <input type="search" id="finTxSearch" class="rf-input ad-search" placeholder="Buscar descrição, categoria ou atleta...">
+          </div>
+          <div id="finTxList"></div>
+        </section>
+
+        <!-- SUB-ABA 2: MENSALIDADES DAS ATLETAS (ATÉ DIA 10) -->
+        <section id="finTabAthletes" class="rf-hidden">
+          <div class="ad-orders-toolbar">
+            <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+              <label for="finFeeMonthInput" style="font-size:0.78rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--ad-gold);">Mês de referência:</label>
+              <input type="month" id="finFeeMonthInput" class="rf-input" style="width:auto;padding:0.55rem 0.9rem;">
+              <span id="finFeeMonthSummary" style="font-size:0.86rem;color:var(--ad-muted);"></span>
+            </div>
+            <button type="button" class="rf-btn-gold" id="btnOpenNewAthlete" style="padding:0.65rem 1.2rem;font-size:0.78rem;">+ Cadastrar Atleta</button>
+          </div>
+          <div id="finAthletesList"></div>
+        </section>
+
+        <!-- SUB-ABA 3: APROVAÇÃO DE CONTAS DAS ATLETAS (PORTAL DA TRANSPARÊNCIA) -->
+        <section id="finTabPortal" class="rf-hidden">
+          <div class="ad-orders-toolbar">
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button type="button" class="rf-filter-btn active" data-pfilter="all">Todas</button>
+              <button type="button" class="rf-filter-btn" data-pfilter="pending">Pendentes</button>
+              <button type="button" class="rf-filter-btn" data-pfilter="approved">Aprovadas</button>
+              <button type="button" class="rf-filter-btn" data-pfilter="rejected">Bloqueadas</button>
+            </div>
+            <button type="button" class="rf-btn-outline" id="btnCopyPortalLink" style="padding:0.55rem 1rem;font-size:0.76rem;">Copiar Link do Portal da Transparência</button>
+          </div>
+          <div id="finPortalUsersList"></div>
+        </section>
+
+        <!-- SUB-ABA 4: EMISSÃO DE PRESTAÇÃO DE CONTAS EM PDF -->
+        <section id="finTabReports" class="rf-hidden">
+          <div class="ad-draw-grid">
+            <div class="ad-panel-card">
+              <h2 class="ad-panel-title">PDF — VERSÃO TRANSPARÊNCIA</h2>
+              <p style="font-size:0.88rem;color:var(--ad-muted);line-height:1.65;margin:0 0 1.25rem;">
+                Ideal para compartilhar com o elenco. Exibe o <strong>saldo em caixa</strong>, todas as <strong>saídas detalhadas</strong> (para o que está sendo direcionado), entradas extras e mensalidades <strong>sem exibir nomes de atletas</strong> (apenas <em>"Mensalidade Atleta"</em>).
+              </p>
+              <button type="button" class="rf-btn-gold" id="btnReportPdfTransp" style="width:100%;">
+                Emitir Prestação de Contas (PDF Transparência) →
+              </button>
+            </div>
+
+            <div class="ad-panel-card">
+              <h2 class="ad-panel-title">PDF — VERSÃO DIRETORIA</h2>
+              <p style="font-size:0.88rem;color:var(--ad-muted);line-height:1.65;margin:0 0 1.25rem;">
+                Relatório interno completo para arquivamento do Financeiro e Diretoria, incluindo o nome das atletas nos lançamentos de mensalidade, despesas, parcelas e saldo consolidado em caixa.
+              </p>
+              <button type="button" class="rf-btn-outline" id="btnReportPdfAdmin" style="width:100%;">
+                Emitir Relatório Completo Diretoria (PDF) →
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div><!-- /#moduleFinance -->
+
     </main>
   </div>
 
@@ -398,9 +542,136 @@
     </div>
   </div>
 
+  <!-- MODAL NOVO LANÇAMENTO FINANCEIRO (ENTRADAS / SAÍDAS / PARCELAS) -->
+  <div class="rf-modal-backdrop" id="finTxModal" role="dialog" aria-modal="true">
+    <div class="rf-modal" style="max-width:640px;">
+      <button type="button" class="rf-modal-close" id="closeFinTxModal" aria-label="Fechar">&times;</button>
+      <h3 class="rf-modal-title">NOVO LANÇAMENTO FINANCEIRO</h3>
+      <div class="rf-alert rf-alert--error" id="finTxError"></div>
+
+      <form id="finTxForm">
+        <div class="rf-field-grid">
+          <div class="rf-field">
+            <label for="ftType">Tipo *</label>
+            <select id="ftType" class="rf-input" required>
+              <option value="expense">Saída / Despesa</option>
+              <option value="income">Entrada Extra</option>
+            </select>
+          </div>
+          <div class="rf-field">
+            <label for="ftCategory">Categoria *</label>
+            <select id="ftCategory" class="rf-input" required></select>
+          </div>
+        </div>
+
+        <div class="rf-field">
+          <label for="ftDesc">Descrição / Para o que está sendo direcionado *</label>
+          <input type="text" id="ftDesc" class="rf-input" placeholder="Ex.: Compra de 4 bolas oficiais, Tenda 3x3m, Rifa Natal Solidário..." required>
+        </div>
+
+        <div class="rf-field-grid">
+          <div class="rf-field">
+            <label for="ftAmount">Valor (R$) *</label>
+            <input type="number" id="ftAmount" class="rf-input" step="0.01" min="0.01" placeholder="0,00" required>
+          </div>
+          <div class="rf-field">
+            <label for="ftDate">Data (ou 1º vencimento) *</label>
+            <input type="date" id="ftDate" class="rf-input" required>
+          </div>
+        </div>
+
+        <div class="rf-field-grid">
+          <div class="rf-field">
+            <label for="ftInstallments">Parcelas</label>
+            <select id="ftInstallments" class="rf-input">
+              <option value="1">À vista (1x)</option>
+              <option value="2">2x (mensais)</option>
+              <option value="3">3x (mensais)</option>
+              <option value="4">4x (mensais)</option>
+              <option value="5">5x (mensais)</option>
+              <option value="6">6x (mensais)</option>
+              <option value="8">8x (mensais)</option>
+              <option value="10">10x (mensais)</option>
+              <option value="12">12x (mensais)</option>
+            </select>
+          </div>
+          <div class="rf-field">
+            <label for="ftStatus">Status (1ª parcela / lançamento)</label>
+            <select id="ftStatus" class="rf-input">
+              <option value="paid">Pago / Realizado (entra no caixa agora)</option>
+              <option value="pending">Pendente / A Pagar (conta futura)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fin-installment-box rf-hidden" id="ftInstallmentOptions">
+          <div class="rf-field" style="margin-bottom:0.4rem;">
+            <label for="ftAmountMode">Como calcular as parcelas?</label>
+            <select id="ftAmountMode" class="rf-input">
+              <option value="total">Dividir o valor digitado pelo número de parcelas</option>
+              <option value="per_installment">O valor digitado é o valor de CADA parcela</option>
+            </select>
+          </div>
+          <div id="ftInstallmentPreview" style="font-size:0.82rem;color:var(--ad-gold);font-weight:600;"></div>
+        </div>
+
+        <div class="rf-field">
+          <label for="ftNotes">Observações internas (opcional)</label>
+          <input type="text" id="ftNotes" class="rf-input" placeholder="Ex.: Pago via Pix, fornecedor, NF...">
+        </div>
+
+        <button type="submit" class="rf-btn-gold" style="width:100%;" id="btnSaveFinTx">Salvar Lançamento →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CADASTRAR / EDITAR ATLETA (MENSALIDADES) -->
+  <div class="rf-modal-backdrop" id="finAthleteModal" role="dialog" aria-modal="true">
+    <div class="rf-modal" style="max-width:520px;">
+      <button type="button" class="rf-modal-close" id="closeFinAthleteModal" aria-label="Fechar">&times;</button>
+      <h3 class="rf-modal-title" id="finAthleteModalTitle">CADASTRAR ATLETA</h3>
+      <div class="rf-alert rf-alert--error" id="finAthleteError"></div>
+
+      <form id="finAthleteForm">
+        <input type="hidden" id="faEditId">
+        <div class="rf-field">
+          <label for="faName">Nome da Atleta *</label>
+          <input type="text" id="faName" class="rf-input" placeholder="Nome completo" required>
+        </div>
+        <div class="rf-field">
+          <label for="faWhatsapp">WhatsApp (opcional)</label>
+          <input type="text" id="faWhatsapp" class="rf-input" placeholder="(12) 99999-9999" maxlength="15">
+        </div>
+        <div class="rf-field-grid">
+          <div class="rf-field">
+            <label for="faFee">Mensalidade Padrão (R$) *</label>
+            <input type="number" id="faFee" class="rf-input" value="50.00" step="0.50" min="1" required>
+          </div>
+          <div class="rf-field">
+            <label for="faDueDay">Dia de Vencimento *</label>
+            <input type="number" id="faDueDay" class="rf-input" value="10" min="1" max="28" required>
+          </div>
+        </div>
+        <div class="rf-field">
+          <label for="faActive">Situação no Elenco</label>
+          <select id="faActive" class="rf-input">
+            <option value="true">Ativa (cobrar mensalidade)</option>
+            <option value="false">Inativa / Afastada</option>
+          </select>
+        </div>
+        <button type="submit" class="rf-btn-gold" style="width:100%;" id="btnSaveAthlete">Salvar Atleta →</button>
+      </form>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
   <script src="rifa-config.js"></script>
   <script src="rifa-store.js"></script>
+  <script src="finance-store.js"></script>
+  <script src="finance-pdf.js"></script>
   <script src="admin.js"></script>
+  <script src="admin-finance.js"></script>
 </body>
 </html>

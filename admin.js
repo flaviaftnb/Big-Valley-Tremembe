@@ -43,6 +43,7 @@
     $("loggedAdminEmail").textContent = sess.email;
     $("adminLoginScreen").classList.add("rf-hidden");
     $("adminDashboardScreen").classList.remove("rf-hidden");
+    window.dispatchEvent(new CustomEvent("bv-admin-logged-in", { detail: sess }));
     await loadRafflesAndData();
   }
 

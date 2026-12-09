@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal da Transparência | Tremembé Big Valley</title>
+  <meta name="description" content="Portal da Transparência e Prestação de Contas exclusivo para atletas aprovadas do Tremembé Big Valley - Flag Football Feminino.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="transparencia.css">
+</head>
+<body>
+
+  <!-- HEADER OFICIAL -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="header-brand" aria-label="Início Tremembé Big Valley">
+        <img src="assets/carcara-dourado.png" alt="Símbolo Carcará Tremembé Big Valley" class="brand-logo">
+      </a>
+
+      <button class="mobile-toggle" aria-label="Abrir Menu" id="mobileToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="header-nav" id="headerNav">
+        <ul class="nav-list">
+          <li class="nav-item"><a href="index.html#historia" class="nav-link">NOSSA HISTÓRIA</a></li>
+          <li class="nav-separator" aria-hidden="true">|</li>
+          <li class="nav-item nav-item-tooltip">
+            <a href="faca-parte.html" class="nav-link">EQUIPE</a>
+          </li>
+          <li class="nav-separator" aria-hidden="true">|</li>
+          <li class="nav-item"><a href="index.html#patrocinio" class="nav-link">PARCERIA</a></li>
+          <li class="nav-separator" aria-hidden="true">|</li>
+          <li class="nav-item"><a href="index.html#noticias" class="nav-link">NOTÍCIAS</a></li>
+          <li class="nav-separator" aria-hidden="true">|</li>
+          <li class="nav-item"><a href="#contato" class="nav-link">CONTATO</a></li>
+          <li class="nav-separator" aria-hidden="true">|</li>
+          <li class="nav-item nav-item-tooltip">
+            <a href="#loja" class="nav-link nav-link-highlight">LOJA</a>
+            <span class="nav-tooltip" role="tooltip">Em breve</span>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="header-social-block">
+        <span class="hashtag-tagline">#CARCARÁDOVALE</span>
+        <div class="social-links">
+          <a href="https://www.instagram.com/bigvalleytremembe/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Instagram Big Valley">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="tp-main">
+
+    <!-- HERO -->
+    <section class="tp-hero">
+      <div class="tp-container">
+        <span class="tp-eyebrow">PRESTAÇÃO DE CONTAS • ELENCO BIG VALLEY</span>
+        <h1 class="tp-title">PORTAL DA <span>TRANSPARÊNCIA</span></h1>
+        <p class="tp-subtitle">
+          Acompanhe o saldo em caixa, as entradas e a destinação detalhada de cada saída financeira do Tremembé Big Valley. Acesso exclusivo para atletas aprovadas pela Diretoria.
+        </p>
+      </div>
+    </section>
+
+    <section class="tp-section">
+      <div class="tp-container">
+
+        <!-- VIEW 1: LOGIN / CADASTRO DA ATLETA -->
+        <div id="tpAuthView">
+          <div class="tp-auth-card">
+            <div class="tp-auth-tabs" role="tablist">
+              <button type="button" class="tp-auth-tab active" id="tpTabLogin" role="tab" aria-selected="true">Entrar</button>
+              <button type="button" class="tp-auth-tab" id="tpTabSignup" role="tab" aria-selected="false">Criar Conta (Atleta)</button>
+            </div>
+
+            <div class="tp-alert tp-alert--error" id="tpAuthError" role="alert"></div>
+            <div class="tp-alert tp-alert--success" id="tpAuthSuccess" role="status"></div>
+
+            <!-- Formulário de Login -->
+            <form id="tpLoginForm">
+              <h2 class="tp-form-title">ACESSE SUA CONTA</h2>
+              <p class="tp-form-desc">Use o e-mail e a senha cadastrados no Portal da Transparência.</p>
+
+              <div class="tp-field">
+                <label for="tpLoginEmail">E-mail *</label>
+                <input type="email" id="tpLoginEmail" class="tp-input" placeholder="seuemail@exemplo.com" autocomplete="email" required>
+              </div>
+
+              <div class="tp-field">
+                <label for="tpLoginPassword">Senha *</label>
+                <input type="password" id="tpLoginPassword" class="tp-input" placeholder="••••••••" autocomplete="current-password" required>
+              </div>
+
+              <button type="submit" class="tp-btn-gold" id="btnTpLogin" style="width:100%;">
+                <span>Entrar no Portal</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </form>
+
+            <!-- Formulário de Cadastro -->
+            <form id="tpSignupForm" class="tp-hidden">
+              <h2 class="tp-form-title">CRIAR CONTA DE ATLETA</h2>
+              <p class="tp-form-desc">Preencha seus dados abaixo. Após o envio, a Diretoria aprovará seu acesso ao Portal da Transparência.</p>
+
+              <div class="tp-field">
+                <label for="tpSignName">Nome Completo *</label>
+                <input type="text" id="tpSignName" class="tp-input" placeholder="Seu nome completo" required>
+              </div>
+
+              <div class="tp-field-grid">
+                <div class="tp-field">
+                  <label for="tpSignEmail">E-mail *</label>
+                  <input type="email" id="tpSignEmail" class="tp-input" placeholder="seuemail@exemplo.com" autocomplete="email" required>
+                </div>
+                <div class="tp-field">
+                  <label for="tpSignWhatsapp">WhatsApp *</label>
+                  <input type="text" id="tpSignWhatsapp" class="tp-input" placeholder="(12) 99999-9999" inputmode="tel" maxlength="15" required>
+                </div>
+              </div>
+
+              <div class="tp-field-grid">
+                <div class="tp-field">
+                  <label for="tpSignPassword">Senha (mín. 6 caracteres) *</label>
+                  <input type="password" id="tpSignPassword" class="tp-input" placeholder="Crie uma senha" minlength="6" autocomplete="new-password" required>
+                </div>
+                <div class="tp-field">
+                  <label for="tpSignPasswordConfirm">Confirmar Senha *</label>
+                  <input type="password" id="tpSignPasswordConfirm" class="tp-input" placeholder="Repita a senha" minlength="6" autocomplete="new-password" required>
+                </div>
+              </div>
+
+              <button type="submit" class="tp-btn-gold" id="btnTpSignup" style="width:100%;">
+                <span>Solicitar Acesso</span>
+                <span aria-hidden="true">→</span>
+              </button>
+
+              <div class="tp-note-box">
+                <strong>Aprovação obrigatória:</strong> para proteger as informações financeiras da equipe, toda conta criada passa pela validação da Diretoria antes de visualizar a prestação de contas.
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- VIEW 2: AGUARDANDO APROVAÇÃO / ACESSO RECUSADO -->
+        <div id="tpStatusView" class="tp-hidden">
+          <div class="tp-status-card">
+            <div class="tp-status-icon" id="tpStatusIcon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <h2 class="tp-status-title" id="tpStatusTitle">CADASTRO EM ANÁLISE</h2>
+            <p class="tp-status-text" id="tpStatusText">
+              Seu cadastro foi enviado para a Diretoria do Tremembé Big Valley. Assim que seu acesso for aprovado, você poderá acompanhar toda a prestação de contas por aqui.
+            </p>
+            <div class="tp-status-actions">
+              <button type="button" class="tp-btn-gold" id="btnTpRefreshStatus">Verificar Aprovação</button>
+              <button type="button" class="tp-btn-outline" id="btnTpStatusLogout">Sair</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: DASHBOARD DA TRANSPARÊNCIA (ATLETA APROVADA OU ADMIN) -->
+        <div id="tpDashboardView" class="tp-hidden">
+
+          <!-- Barra do Usuário -->
+          <div class="tp-user-bar">
+            <div class="tp-user-info">
+              <div class="tp-avatar" id="tpUserAvatar">BV</div>
+              <div>
+                <div class="tp-user-name" id="tpUserName">Atleta Big Valley</div>
+                <div class="tp-user-meta">
+                  <span id="tpUserEmail">—</span>
+                  <span class="tp-role-pill" id="tpUserRolePill">Atleta Aprovada</span>
+                </div>
+              </div>
+            </div>
+            <div class="tp-user-actions">
+              <a href="admin.html" class="tp-btn-outline tp-hidden" id="tpAdminShortcut">Ir para Painel Admin →</a>
+              <button type="button" class="tp-btn-outline" id="btnTpLogout">Sair</button>
+            </div>
+          </div>
+
+          <!-- 4 KPIs Automáticos -->
+          <div class="tp-kpi-grid">
+            <article class="tp-kpi-card tp-kpi-card--gold">
+              <div class="tp-kpi-label">Saldo Atual em Caixa</div>
+              <div class="tp-kpi-value tp-kpi-value--gold" id="tpKpiCash">R$ 0,00</div>
+              <div class="tp-kpi-sub" id="tpKpiCashSub">Entradas pagas − Saídas pagas</div>
+            </article>
+
+            <article class="tp-kpi-card">
+              <div class="tp-kpi-label">Entradas no Período</div>
+              <div class="tp-kpi-value tp-kpi-value--green" id="tpKpiIncome">R$ 0,00</div>
+              <div class="tp-kpi-sub">Mensalidades e receitas extras</div>
+            </article>
+
+            <article class="tp-kpi-card">
+              <div class="tp-kpi-label">Saídas no Período</div>
+              <div class="tp-kpi-value tp-kpi-value--red" id="tpKpiExpense">R$ 0,00</div>
+              <div class="tp-kpi-sub">Despesas pagas no período</div>
+            </article>
+
+            <article class="tp-kpi-card">
+              <div class="tp-kpi-label">A Pagar / Parcelas</div>
+              <div class="tp-kpi-value tp-kpi-value--amber" id="tpKpiPending">R$ 0,00</div>
+              <div class="tp-kpi-sub">Compromissos futuros em aberto</div>
+            </article>
+          </div>
+
+          <!-- Controles de Período, Filtro e PDF -->
+          <div class="tp-toolbar">
+            <div class="tp-toolbar-left">
+              <div class="tp-period-wrap">
+                <label for="tpMonthSelect">Período:</label>
+                <select id="tpMonthSelect" class="tp-select">
+                  <option value="">Todos os períodos</option>
+                </select>
+              </div>
+
+              <div class="tp-filter-pills" role="group" aria-label="Filtrar lançamentos">
+                <button type="button" class="tp-pill active" data-filter="all">Todos</button>
+                <button type="button" class="tp-pill" data-filter="income">Entradas</button>
+                <button type="button" class="tp-pill" data-filter="expense">Saídas</button>
+                <button type="button" class="tp-pill" data-filter="pending">A Pagar</button>
+              </div>
+            </div>
+
+            <button type="button" class="tp-btn-gold" id="btnTpDownloadPdf">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Baixar Prestação (PDF)</span>
+            </button>
+          </div>
+
+          <!-- Banner de Privacidade + Saldo do Período -->
+          <div class="tp-privacy-banner">
+            <span>
+              <strong>Privacidade das atletas:</strong> as mensalidades aparecem apenas como <strong>Mensalidade Atleta</strong>, sem exposição de nomes individuais. Todas as saídas exibem sua destinação completa.
+            </span>
+            <span class="tp-period-result" id="tpPeriodResult">Resultado do período: R$ 0,00</span>
+          </div>
+
+          <!-- Lista de Movimentações -->
+          <div class="tp-tx-list" id="tpTxList">
+            <div class="tp-empty">Carregando movimentações financeiras...</div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- RODAPÉ OFICIAL -->
+  <footer class="site-footer-section" id="rodape">
+    <div class="footer-container">
+      <div class="footer-col footer-col-shield">
+        <a href="index.html" class="footer-shield-link" aria-label="Início Tremembé Big Valley">
+          <img src="assets/Logotipo.png" alt="Escudo Tremembé Big Valley" class="footer-shield-img">
+        </a>
+      </div>
+
+      <div class="footer-col footer-col-nav">
+        <ul class="footer-nav-list">
+          <li><a href="index.html" class="footer-nav-link">Início</a></li>
+          <li><a href="index.html#historia" class="footer-nav-link">Nossa História</a></li>
+          <li><a href="faca-parte.html" class="footer-nav-link">Faça Parte</a></li>
+          <li><a href="index.html#patrocinio" class="footer-nav-link">Parceria</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col footer-col-nav">
+        <ul class="footer-nav-list">
+          <li><a href="index.html#calendario" class="footer-nav-link">Calendário 2027</a></li>
+          <li><a href="#contato" class="footer-nav-link">Contato</a></li>
+          <li><a href="transparencia.html" class="footer-nav-link">Portal da Transparência</a></li>
+          <li><a href="admin.html" class="footer-nav-link">Painel Admin</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col footer-col-brand" id="contato">
+        <div class="footer-brand-top-stack">
+          <span class="footer-hashtag">#CarcaráDoVale</span>
+          <div class="footer-contact-links">
+            <a href="https://www.instagram.com/bigvalleytremembe/" target="_blank" rel="noopener noreferrer" class="footer-insta-handle">
+              <svg class="footer-insta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+              <span>@bigvalleytremembe</span>
+            </a>
+            <a href="mailto:bigvalleytremembe@gmail.com" class="footer-email-handle">
+              <svg class="footer-email-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+              <span>bigvalleytremembe@gmail.com</span>
+            </a>
+          </div>
+        </div>
+        <div class="footer-brand-row-bottom">
+          <span class="footer-support-label">Apoio:</span>
+          <img src="assets/Logo-tremembe.svg" alt="Prefeitura Municipal de Tremembé" class="footer-logo-tremembe">
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom-bar">
+      <p>© 2026 Tremembé Big Valley. <br class="mobile-br">Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <!-- Bibliotecas e Módulos Financeiros -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="rifa-config.js"></script>
+  <script src="finance-store.js"></script>
+  <script src="finance-pdf.js"></script>
+  <script src="transparencia.js"></script>
+</body>
+</html>
