@@ -245,7 +245,7 @@
 
       const receiptBtn = o.receipt_url
         ? `<button type="button" class="rf-btn-outline btn-ad-receipt" data-url="${U.escapeHTML(o.receipt_url)}" style="padding:0.55rem 0.95rem;font-size:0.76rem;">Ver Comprovante</button>`
-        : `<span style="font-size:0.78rem;color:var(--ad-muted);">Sem comprovante anexado</span>`;
+        : "";
 
       let actionBtns = "";
       if (o.status === "pending") {
@@ -379,7 +379,7 @@
       ? `<div style="margin:1rem 0;text-align:center;">
            <img src="${U.escapeHTML(order.receipt_url)}" alt="Comprovante" class="rf-receipt-viewer-img" style="max-height:340px;">
          </div>`
-      : `<p style="color:var(--ad-muted);font-size:0.85rem;">Sem comprovante anexado.</p>`;
+      : "";
 
     $("detailModalBody").innerHTML = `
       <div style="display:flex;flex-direction:column;gap:0.45rem;font-size:0.92rem;color:#E5E5E5;">

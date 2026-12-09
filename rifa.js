@@ -13,8 +13,9 @@
     occupiedMap: new Map(), // number -> { status, order_id }
     selected: new Set(),
     filter: "all",
-    receiptFile: null,
-    lastCustomerCreds: null
+    lastCustomerCreds: null,
+    currentPixPayload: "",
+    lastCreatedOrder: null
   };
 
   // Elementos
@@ -384,7 +385,7 @@
     updateCheckoutBar();
   });
 
-  /* ---------------- Modal de Checkout & Pix ---------------- */
+  /* ---------------- Modal de Checkout em 3 Etapas (Dados -> Pix -> Em Análise) ---------------- */
   function openCheckoutModal() {
     const r = state.activeRaffle;
     if (!r || state.selected.size === 0) return;
@@ -392,14 +393,14 @@
     const totalVal = nums.length * Number(r.price_per_number);
 
     $("checkoutFormStep").classList.remove("rf-hidden");
+    $("checkoutPixStep").classList.add("rf-hidden");
     $("checkoutSuccessStep").classList.add("rf-hidden");
     showAlert("checkoutError", "");
 
     $("modalSelectedChips").innerHTML = nums
       .map(n => `<span class="rf-chip">${U.padNum(n, r.total_numbers)}</span>`)
       .join("");
-    $("modalPixAmount").textContent = U.formatMoney(totalVal);
-    $("modalPixKey").textContent = r.pix_key || "(12) 99175-7869";
+    if ($("modalStep1Total")) $("modalStep1Total").textContent = U.formatMoney(totalVal);
 
     // Pré-preenche se já houver sessão do cliente
     const sess = Store.getCustomerSession();
@@ -407,9 +408,6 @@
       if (!$("buyerCpf").value) $("buyerCpf").value = U.formatCPF(sess.cpf);
       if (!$("buyerBirth").value) $("buyerBirth").value = sess.birthDate;
     }
-
-    // Reseta o comprovante e trava o botão até anexar o print obrigatório
-    resetReceiptUI();
 
     $("checkoutModal").classList.add("open");
     document.body.style.overflow = "hidden";
@@ -431,28 +429,7 @@
   const validateLoginCpf = U.attachLiveCPFValidation($("loginCpf"), $("loginCpfFeedback"));
   $("buyerWhatsapp").addEventListener("input", (e) => { e.target.value = U.formatPhone(e.target.value); });
 
-  // Copiar Chave Pix Telefone
-  $("btnCopyPixPhone").addEventListener("click", async () => {
-    const key = (state.activeRaffle && state.activeRaffle.pix_key) || "(12) 99175-7869";
-    await copyText(key, $("btnCopyPixPhone"), "Chave Copiada!");
-  });
-
-  // Copiar Pix Copia e Cola EMV com valor exato
-  $("btnCopyPixEmv").addEventListener("click", async () => {
-    const r = state.activeRaffle;
-    if (!r) return;
-    const totalVal = state.selected.size * Number(r.price_per_number);
-    const payload = U.generatePixPayload({
-      pixKey: r.pix_key,
-      amount: totalVal,
-      merchantName: r.pix_holder || "TREMEMBE BIG VALLEY",
-      txid: "RIFABV"
-    });
-    await copyText(payload, $("btnCopyPixEmv"), "Pix Copia e Cola Copiado!");
-  });
-
-  async function copyText(text, btn, feedback) {
-    const orig = btn.textContent;
+  async function copyRawText(text) {
     try {
       await navigator.clipboard.writeText(text);
     } catch (_) {
@@ -463,90 +440,9 @@
       document.execCommand("copy");
       ta.remove();
     }
-    btn.textContent = feedback;
-    setTimeout(() => { btn.textContent = orig; }, 2200);
   }
 
-  // Upload do Comprovante (Obrigatório para liberar o botão finalizar)
-  const uploadZone = $("uploadZone");
-  const receiptInput = $("receiptInput");
-  const receiptFeedback = $("receiptFeedback");
-  const submitReceiptHint = $("submitReceiptHint");
-
-  function syncReceiptRequirementUI() {
-    const submitBtn = $("btnSubmitOrder");
-    const hasFile = Boolean(state.receiptFile);
-    if (submitBtn) submitBtn.disabled = !hasFile;
-    if (uploadZone) {
-      uploadZone.classList.toggle("is-attached", hasFile);
-      if (hasFile) uploadZone.classList.remove("is-invalid");
-    }
-    if (submitReceiptHint) {
-      submitReceiptHint.classList.toggle("is-ready", hasFile);
-      submitReceiptHint.textContent = hasFile
-        ? "✓ Print do comprovante anexado! Clique acima para finalizar sua reserva."
-        : "Anexe o print do comprovante Pix acima para liberar a finalização.";
-    }
-  }
-
-  function resetReceiptUI() {
-    state.receiptFile = null;
-    if (receiptInput) receiptInput.value = "";
-    if ($("uploadPreview")) $("uploadPreview").classList.remove("visible");
-    if ($("uploadPreviewImg")) $("uploadPreviewImg").style.display = "none";
-    if ($("uploadFileName")) $("uploadFileName").textContent = "";
-    if ($("uploadLabel")) $("uploadLabel").textContent = "Clique aqui para anexar o print do comprovante Pix";
-    if (uploadZone) uploadZone.classList.remove("is-attached", "is-invalid");
-    if (receiptFeedback) {
-      receiptFeedback.classList.remove("is-valid", "is-invalid");
-      receiptFeedback.textContent = "";
-    }
-    syncReceiptRequirementUI();
-  }
-
-  uploadZone.addEventListener("click", () => receiptInput.click());
-  receiptInput.addEventListener("change", () => {
-    const file = receiptInput.files && receiptInput.files[0];
-    if (!file) {
-      resetReceiptUI();
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      resetReceiptUI();
-      if (uploadZone) uploadZone.classList.add("is-invalid");
-      if (receiptFeedback) {
-        receiptFeedback.classList.add("is-invalid");
-        receiptFeedback.textContent = "O arquivo do comprovante deve ter no máximo 5 MB.";
-      }
-      showAlert("checkoutError", "O arquivo do comprovante deve ter no máximo 5 MB.");
-      return;
-    }
-    showAlert("checkoutError", "");
-    state.receiptFile = file;
-    $("uploadLabel").textContent = "✓ Comprovante anexado (clique para trocar)";
-    $("uploadFileName").textContent = file.name;
-    $("uploadPreview").classList.add("visible");
-    if (receiptFeedback) {
-      receiptFeedback.classList.remove("is-invalid");
-      receiptFeedback.classList.add("is-valid");
-      receiptFeedback.textContent = "✓ Print do comprovante pronto para envio";
-    }
-
-    const img = $("uploadPreviewImg");
-    if (file.type.startsWith("image/")) {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        img.src = ev.target.result;
-        img.style.display = "block";
-      };
-      reader.readAsDataURL(file);
-    } else {
-      img.style.display = "none";
-    }
-    syncReceiptRequirementUI();
-  });
-
-  // Submeter Compra
+  // Etapa 1 -> Cria pedido pendente no banco e avança para Etapa 2 (Pix com valor exato)
   $("checkoutForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     showAlert("checkoutError", "");
@@ -555,6 +451,7 @@
 
     const r = state.activeRaffle;
     const nums = [...state.selected].sort((a, b) => a - b);
+    const totalVal = nums.length * Number(r.price_per_number);
     const buyerName = $("buyerName").value.trim();
     const buyerWhatsapp = $("buyerWhatsapp").value.trim();
     const buyerCpf = $("buyerCpf").value.trim();
@@ -565,22 +462,9 @@
       $("buyerCpf").focus();
       return;
     }
-    if (!state.receiptFile) {
-      if (uploadZone) {
-        uploadZone.classList.add("is-invalid");
-        uploadZone.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-      if (receiptFeedback) {
-        receiptFeedback.classList.remove("is-valid");
-        receiptFeedback.classList.add("is-invalid");
-        receiptFeedback.textContent = "É obrigatório anexar o print do comprovante Pix para finalizar.";
-      }
-      showAlert("checkoutError", "É obrigatório anexar o print do comprovante Pix para finalizar a reserva.");
-      return;
-    }
 
     btn.disabled = true;
-    btn.innerHTML = "<span>Enviando reserva e comprovante...</span>";
+    btn.innerHTML = "<span>Criando seu pedido...</span>";
 
     try {
       await Store.createOrder({
@@ -590,33 +474,79 @@
         buyerCpf,
         buyerBirthDate,
         numbers: nums,
-        receiptFile: state.receiptFile
+        receiptFile: null
       });
 
       // Salva sessão do cliente para ir direto ao perfil
       Store.saveCustomerSession(buyerCpf, buyerBirthDate);
       state.lastCustomerCreds = { cpf: U.onlyDigits(buyerCpf), birthDate: buyerBirthDate };
 
-      // Limpa seleção e arquivo
+      // Gera Pix Copia e Cola exclusivamente com o valor exato definido
+      const pixPayload = U.generatePixPayload({
+        pixKey: r.pix_key,
+        amount: totalVal,
+        merchantName: r.pix_holder || "TREMEMBE BIG VALLEY",
+        txid: "RIFABV"
+      });
+      state.currentPixPayload = pixPayload;
+      state.lastCreatedOrder = { numbers: nums, total: totalVal, totalNumbers: r.total_numbers };
+
+      // Limpa seleção e formulário em segundo plano
       state.selected.clear();
       $("checkoutForm").reset();
-      resetReceiptUI();
+      $("buyerCpf").classList.remove("is-valid", "is-invalid");
+      if ($("buyerCpfFeedback")) {
+        $("buyerCpfFeedback").classList.remove("is-valid", "is-invalid");
+        $("buyerCpfFeedback").textContent = "";
+      }
 
-      // Exibe tela de sucesso
-      $("checkoutFormStep").classList.add("rf-hidden");
-      $("checkoutSuccessStep").classList.remove("rf-hidden");
-      $("successNumbersChips").innerHTML = nums
+      // Popula Etapa 2 (Tela do Pix com valor definido)
+      const chipsHtml = nums
         .map(n => `<span class="rf-chip">${U.padNum(n, r.total_numbers)}</span>`)
         .join("");
+      $("pixStepNumbersChips").innerHTML = chipsHtml;
+      $("modalPixAmount").textContent = U.formatMoney(totalVal);
+      $("modalPixEmvPreview").textContent = pixPayload;
+      $("btnCopyPixAndFinish").innerHTML = `<span>Copiar Chave Pix (${U.formatMoney(totalVal)})</span><span aria-hidden="true">→</span>`;
+
+      // Transiciona para Etapa 2
+      $("checkoutFormStep").classList.add("rf-hidden");
+      $("checkoutPixStep").classList.remove("rf-hidden");
+      $("checkoutSuccessStep").classList.add("rf-hidden");
 
       await refreshBoard();
     } catch (err) {
-      showAlert("checkoutError", err.message || "Não foi possível finalizar a reserva.");
+      showAlert("checkoutError", err.message || "Não foi possível criar o pedido.");
       await refreshBoard();
     } finally {
+      btn.disabled = false;
       btn.innerHTML = origHTML;
-      syncReceiptRequirementUI();
     }
+  });
+
+  // Etapa 2 -> Copiar Chave Pix (valor definido) e ir para Etapa 3 (Pedido em Análise)
+  $("btnCopyPixAndFinish").addEventListener("click", async () => {
+    if (!state.currentPixPayload) return;
+    await copyRawText(state.currentPixPayload);
+
+    const info = state.lastCreatedOrder || { numbers: [], total: 0, totalNumbers: 100 };
+    $("successTotalText").textContent = U.formatMoney(info.total);
+    $("successNumbersChips").innerHTML = (info.numbers || [])
+      .map(n => `<span class="rf-chip">${U.padNum(n, info.totalNumbers)}</span>`)
+      .join("");
+
+    $("checkoutPixStep").classList.add("rf-hidden");
+    $("checkoutSuccessStep").classList.remove("rf-hidden");
+  });
+
+  // Etapa 3 -> Botão auxiliar caso queira copiar novamente
+  $("btnCopyPixAgain").addEventListener("click", async () => {
+    if (!state.currentPixPayload) return;
+    await copyRawText(state.currentPixPayload);
+    const btn = $("btnCopyPixAgain");
+    const orig = btn.textContent;
+    btn.textContent = "✓ Chave Pix copiada novamente!";
+    setTimeout(() => { btn.textContent = orig; }, 2200);
   });
 
   $("btnGoToMyProfile").addEventListener("click", () => {
@@ -725,9 +655,11 @@
         ? `<div style="margin-top:0.5rem;font-size:0.85rem;color:var(--rf-gold);font-weight:700;">Número sorteado nesta rifa: ${U.padNum(o.raffle_winner_number)}</div>`
         : "";
 
-      const receiptBtn = o.receipt_url
-        ? `<button type="button" class="rf-btn-outline btn-view-receipt" data-url="${U.escapeHTML(o.receipt_url)}" style="padding:0.55rem 1rem;font-size:0.76rem;">Ver Comprovante</button>`
-        : `<span style="font-size:0.8rem;color:var(--rf-muted);">Cadastro presencial / sem anexo</span>`;
+      const actionBtn = o.status === "pending"
+        ? `<button type="button" class="rf-btn-outline btn-copy-order-pix" data-amount="${Number(o.total_amount || 0)}" style="padding:0.55rem 1rem;font-size:0.76rem;">Copiar Chave Pix (${U.formatMoney(o.total_amount)})</button>`
+        : o.receipt_url
+          ? `<button type="button" class="rf-btn-outline btn-view-receipt" data-url="${U.escapeHTML(o.receipt_url)}" style="padding:0.55rem 1rem;font-size:0.76rem;">Ver Comprovante</button>`
+          : "";
 
       const compactPrize = o.raffle_prize
         ? String(o.raffle_prize).split(/\r?\n/).map(s => s.trim()).filter(Boolean).join(" • ")
@@ -747,7 +679,7 @@
           ${winnerNote}
           <div class="rf-order-footer">
             <div class="rf-order-value">Total: <strong>${U.formatMoney(o.total_amount)}</strong> (${(o.numbers || []).length} ${(o.numbers || []).length === 1 ? "número" : "números"})</div>
-            ${receiptBtn}
+            ${actionBtn}
           </div>
         </article>
       `;
@@ -755,6 +687,23 @@
 
     list.querySelectorAll(".btn-view-receipt").forEach(btn => {
       btn.addEventListener("click", () => openReceiptModal(btn.dataset.url));
+    });
+
+    list.querySelectorAll(".btn-copy-order-pix").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const amt = Number(btn.dataset.amount || 0);
+        const r = state.activeRaffle || {};
+        const payload = U.generatePixPayload({
+          pixKey: r.pix_key || Store.config.DEFAULTS.PIX_KEY,
+          amount: amt,
+          merchantName: r.pix_holder || Store.config.DEFAULTS.PIX_HOLDER,
+          txid: "RIFABV"
+        });
+        await copyRawText(payload);
+        const orig = btn.textContent;
+        btn.textContent = "✓ Chave Pix copiada!";
+        setTimeout(() => { btn.textContent = orig; }, 2200);
+      });
     });
   }
 

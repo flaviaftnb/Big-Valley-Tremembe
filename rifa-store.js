@@ -451,7 +451,6 @@
       if (!isValidCPF(cleanCpf)) throw new Error("Informe um CPF válido.");
       if (!buyerBirthDate) throw new Error("Informe a data de nascimento.");
       if (uniqueNums.length === 0) throw new Error("Selecione pelo menos um número.");
-      if (!isManual && !receiptFile) throw new Error("Anexe o comprovante do Pix para finalizar.");
 
       const uploaded = receiptFile ? await this.uploadReceipt(raffleId, receiptFile) : { path: null, url: null };
 

@@ -79,7 +79,7 @@
           <span class="rf-eyebrow">APOIE O CARCARÁ DO VALE</span>
           <h1 class="rf-page-title">RIFA OFICIAL <span>BIG VALLEY</span></h1>
           <p class="rf-page-subtitle">
-            Escolha seus números da sorte, faça o Pix e anexe o comprovante. Você pode acompanhar seus números a qualquer momento usando seu CPF e data de nascimento.
+            Escolha seus números da sorte e realize o pagamento via Pix. Você pode acompanhar seus números a qualquer momento usando seu CPF e data de nascimento.
           </p>
 
           <div class="rf-tabs" role="tablist">
@@ -256,24 +256,27 @@
       <div class="rf-checkout-actions">
         <button type="button" class="rf-btn-outline" id="btnClearSelection">Limpar</button>
         <button type="button" class="rf-btn-gold" id="btnOpenCheckout">
-          <span>Finalizar e Pagar Pix</span>
+          <span>Fazer Pagamento</span>
           <span aria-hidden="true">→</span>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL DE CHECKOUT + PIX + COMPROVANTE -->
+  <!-- MODAL DE CHECKOUT EM 3 ETAPAS (DADOS -> PIX VALOR DEFINIDO -> EM ANÁLISE) -->
   <div class="rf-modal-backdrop" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle">
     <div class="rf-modal">
       <button type="button" class="rf-modal-close" id="closeCheckoutModal" aria-label="Fechar">&times;</button>
 
-      <!-- Etapa Formulário -->
+      <!-- Etapa 1: Cadastro para criar pedido pendente -->
       <div id="checkoutFormStep">
-        <span class="rf-eyebrow" style="display:block;margin-bottom:0.3rem;">RESERVA DE NÚMEROS</span>
-        <h3 class="rf-modal-title" id="checkoutModalTitle">FINALIZAR COMPRA</h3>
+        <span class="rf-step-indicator">ETAPA 1 DE 2 • RESERVA DE NÚMEROS</span>
+        <h3 class="rf-modal-title" id="checkoutModalTitle">SEUS DADOS PARA RESERVAR</h3>
 
         <div class="rf-number-chips" id="modalSelectedChips"></div>
+        <div style="font-size:0.95rem;color:var(--rf-muted);margin-bottom:1.1rem;">
+          Valor total: <strong id="modalStep1Total" style="color:var(--rf-gold);font-size:1.12rem;">R$ 10,00</strong>
+        </div>
 
         <div class="rf-alert rf-alert--error" id="checkoutError"></div>
 
@@ -300,66 +303,63 @@
             <input type="date" id="buyerBirth" class="rf-input" required>
           </div>
 
-          <!-- Bloco Pix -->
-          <div class="rf-pix-box">
-            <div class="rf-pix-head">
-              <span class="rf-pix-label">PAGAMENTO VIA PIX (TELEFONE)</span>
-              <span class="rf-pix-amount" id="modalPixAmount">R$ 10,00</span>
-            </div>
-
-            <div class="rf-pix-key-row">
-              <div>
-                <div style="font-size:0.72rem;color:var(--rf-muted);text-transform:uppercase;letter-spacing:0.08em;">Chave Pix Telefone</div>
-                <div class="rf-pix-key-text" id="modalPixKey">(12) 99175-7869</div>
-              </div>
-              <button type="button" class="rf-copy-btn" id="btnCopyPixPhone">Copiar Chave</button>
-            </div>
-
-            <button type="button" class="rf-btn-outline" id="btnCopyPixEmv" style="width:100%;font-size:0.76rem;padding:0.65rem 1rem;">
-              Copiar Pix Copia e Cola com valor exato
-            </button>
-          </div>
-
-          <!-- Upload do Comprovante (Obrigatório) -->
-          <div class="rf-field">
-            <label for="receiptInput">Anexar Print do Comprovante Pix * <span style="color:var(--rf-gold);">(Obrigatório)</span></label>
-            <div class="rf-upload-zone" id="uploadZone">
-              <input type="file" id="receiptInput" accept="image/jpeg,image/png,image/webp,application/pdf" style="display:none;">
-              <div style="font-weight:700;color:#fff;margin-bottom:0.25rem;" id="uploadLabel">Clique aqui para anexar o print do comprovante Pix</div>
-              <div style="font-size:0.8rem;color:var(--rf-muted);">Print (JPG, PNG, WEBP) ou PDF do comprovante bancário — máx. 5MB</div>
-              <div class="rf-upload-preview" id="uploadPreview">
-                <img id="uploadPreviewImg" alt="Prévia do comprovante" style="display:none;">
-                <span id="uploadFileName" style="font-size:0.82rem;color:var(--rf-gold);font-weight:600;"></span>
-              </div>
-            </div>
-            <span class="rf-field-feedback" id="receiptFeedback" aria-live="polite"></span>
-          </div>
-
-          <button type="submit" class="rf-btn-gold" style="width:100%;margin-top:0.5rem;" id="btnSubmitOrder" disabled>
-            <span>Enviar Comprovante e Reservar</span>
+          <button type="submit" class="rf-btn-gold" style="width:100%;margin-top:0.5rem;" id="btnSubmitOrder">
+            <span>Criar Pedido e Ir para o Pix</span>
             <span aria-hidden="true">→</span>
           </button>
-          <div class="rf-submit-hint" id="submitReceiptHint">Anexe o print do comprovante Pix acima para liberar a finalização.</div>
         </form>
       </div>
 
-      <!-- Etapa Sucesso -->
-      <div id="checkoutSuccessStep" class="rf-hidden" style="text-align:center;padding:1rem 0;">
-        <div style="width:68px;height:68px;border-radius:50%;background:var(--rf-green-bg);border:2px solid var(--rf-green);color:var(--rf-green);display:inline-flex;align-items:center;justify-content:center;margin-bottom:1.1rem;">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      <!-- Etapa 2: Chave Pix com valor definido -->
+      <div id="checkoutPixStep" class="rf-hidden">
+        <span class="rf-step-indicator">ETAPA 2 DE 2 • PAGAMENTO VIA PIX</span>
+        <h3 class="rf-modal-title">PAGUE COM PIX COPIA E COLA</h3>
+        <p style="color:var(--rf-muted);font-size:0.92rem;line-height:1.55;margin:0 0 1rem;">
+          Seu pedido já foi reservado como <strong>pendente</strong>! Copie a chave Pix abaixo (já com o valor exato configurado) e realize o pagamento no app do seu banco.
+        </p>
+
+        <div class="rf-number-chips" id="pixStepNumbersChips"></div>
+
+        <div class="rf-pix-box">
+          <div class="rf-pix-head">
+            <span class="rf-pix-label">PIX COPIA E COLA (VALOR EXATO)</span>
+            <span class="rf-pix-amount" id="modalPixAmount">R$ 10,00</span>
+          </div>
+
+          <div class="rf-pix-code-preview" id="modalPixEmvPreview">Carregando código Pix...</div>
+
+          <button type="button" class="rf-btn-gold rf-pix-pay-btn" id="btnCopyPixAndFinish">
+            <span>Copiar Chave Pix e Concluir</span>
+            <span aria-hidden="true">→</span>
+          </button>
         </div>
-        <h3 class="rf-modal-title" style="padding:0;">RESERVA ENVIADA!</h3>
-        <p style="color:var(--rf-muted);font-size:0.95rem;line-height:1.6;margin:0.6rem auto 1.2rem;max-width:460px;">
-          Seus números foram reservados e o comprovante foi enviado para conferência do financeiro do Tremembé Big Valley.
+      </div>
+
+      <!-- Etapa 3: Pedido em Análise -->
+      <div id="checkoutSuccessStep" class="rf-hidden" style="text-align:center;padding:1rem 0;">
+        <div class="rf-analysis-badge" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        </div>
+        <div style="font-size:0.78rem;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--rf-green);margin-bottom:0.4rem;">
+          ✓ Chave Pix copiada com sucesso!
+        </div>
+        <h3 class="rf-modal-title" style="padding:0;">PEDIDO EM ANÁLISE</h3>
+        <p style="color:var(--rf-muted);font-size:0.95rem;line-height:1.65;margin:0.7rem auto 1.2rem;max-width:470px;">
+          Cole o código Pix no aplicativo do seu banco para finalizar o pagamento de <strong id="successTotalText" style="color:var(--rf-gold);">R$ 10,00</strong>. Assim que confirmarmos o recebimento, seu pedido será <strong>aprovado em breve</strong>!
         </p>
         <div class="rf-number-chips" id="successNumbersChips" style="justify-content:center;"></div>
-        <p style="font-size:0.85rem;color:var(--rf-gold);margin:1rem 0 1.6rem;">
-          Acompanhe o status a qualquer momento em <strong>Meus Números</strong> com seu CPF e data de nascimento.
+        <p style="font-size:0.85rem;color:var(--rf-gold);margin:1rem 0 1.4rem;">
+          Acompanhe a aprovação a qualquer momento em <strong>Meus Números</strong> com seu CPF e data de nascimento.
         </p>
-        <button type="button" class="rf-btn-gold" id="btnGoToMyProfile">
-          <span>Ver Meu Perfil e Meus Números</span>
-          <span aria-hidden="true">→</span>
-        </button>
+        <div style="display:flex;flex-direction:column;gap:0.75rem;align-items:center;">
+          <button type="button" class="rf-btn-gold" id="btnGoToMyProfile" style="width:100%;">
+            <span>Ver Meu Perfil e Meus Números</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="rf-btn-outline" id="btnCopyPixAgain" style="width:100%;font-size:0.78rem;padding:0.7rem 1rem;">
+            Copiar Chave Pix novamente
+          </button>
+        </div>
       </div>
     </div>
   </div>
