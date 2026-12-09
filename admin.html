@@ -148,7 +148,7 @@
             <button type="button" class="rf-filter-btn" data-ostatus="paid">Pagos</button>
             <button type="button" class="rf-filter-btn" data-ostatus="rejected">Recusados</button>
           </div>
-          <input type="search" id="orderSearchInput" class="rf-input ad-search" placeholder="Buscar nome, WhatsApp, CPF ou número...">
+          <input type="search" id="orderSearchInput" class="rf-input ad-search" placeholder="Buscar nome, WhatsApp, CPF, vendedor ou número...">
         </div>
         <div id="adminOrdersList"></div>
       </section>
@@ -203,16 +203,21 @@
 
             <div class="rf-field-grid">
               <div class="rf-field">
+                <label for="manualSeller">Vendedor / Atleta que indicou</label>
+                <input type="text" id="manualSeller" class="rf-input" placeholder="Ex.: Flávia, Ana... (opcional)">
+              </div>
+              <div class="rf-field">
                 <label for="manualStatus">Status do Pagamento</label>
                 <select id="manualStatus" class="rf-input">
                   <option value="paid">Pago / Confirmado</option>
                   <option value="pending">Pendente (aguardando Pix)</option>
                 </select>
               </div>
-              <div class="rf-field">
-                <label for="manualReceipt">Comprovante (opcional)</label>
-                <input type="file" id="manualReceipt" class="rf-input" accept="image/jpeg,image/png,image/webp,application/pdf">
-              </div>
+            </div>
+
+            <div class="rf-field">
+              <label for="manualReceipt">Comprovante (opcional)</label>
+              <input type="file" id="manualReceipt" class="rf-input" accept="image/jpeg,image/png,image/webp,application/pdf">
             </div>
 
             <div class="rf-field">
@@ -271,6 +276,14 @@
                 Apenas administradoras podem excluir números já sorteados (caso seja teste ou erro de sorteio).
               </p>
               <div class="ad-drawn-list" id="adminDrawnList"></div>
+            </div>
+
+            <div class="ad-panel-card">
+              <h2 class="ad-panel-title">VENDAS POR VENDEDOR / ATLETA</h2>
+              <p style="font-size:0.84rem;color:var(--ad-muted);margin:0.25rem 0 0.9rem;">
+                Resumo automático de números vendidos (pagos + pendentes) agrupados por vendedor.
+              </p>
+              <div class="ad-drawn-list" id="adminSellerSummary"></div>
             </div>
 
             <div class="ad-panel-card">

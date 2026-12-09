@@ -90,6 +90,7 @@ CREATE TABLE IF NOT EXISTS public.raffle_orders (
   buyer_whatsapp text NOT NULL,
   buyer_cpf text NOT NULL,          -- apenas 11 dígitos numéricos
   buyer_birth_date date NOT NULL,
+  seller_name text DEFAULT '',      -- atleta / vendedor que indicou
   numbers integer[] NOT NULL,       -- histórico dos números escolhidos neste pedido
   total_amount numeric(10, 2) NOT NULL,
   receipt_path text,                -- caminho no Storage (bucket: receipts)
@@ -101,6 +102,9 @@ CREATE TABLE IF NOT EXISTS public.raffle_orders (
   reviewed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+ALTER TABLE public.raffle_orders
+  ADD COLUMN IF NOT EXISTS seller_name text DEFAULT '';
 
 CREATE INDEX IF NOT EXISTS idx_raffle_orders_raffle ON public.raffle_orders(raffle_id);
 CREATE INDEX IF NOT EXISTS idx_raffle_orders_customer ON public.raffle_orders(buyer_cpf, buyer_birth_date);
@@ -157,6 +161,7 @@ CREATE POLICY "Admins manage numbers"
   WITH CHECK (public.is_rifa_admin());
 
 -- 6. RPC Atômica: Cliente reserva/compra números (evita venda duplicada simultânea!)
+DROP FUNCTION IF EXISTS public.create_raffle_order(uuid, text, text, text, date, integer[], text, text, boolean, text);
 CREATE OR REPLACE FUNCTION public.create_raffle_order(
   p_raffle_id uuid,
   p_buyer_name text,
@@ -167,7 +172,8 @@ CREATE OR REPLACE FUNCTION public.create_raffle_order(
   p_receipt_path text DEFAULT NULL,
   p_receipt_url text DEFAULT NULL,
   p_is_manual boolean DEFAULT false,
-  p_initial_status text DEFAULT 'pending'
+  p_initial_status text DEFAULT 'pending',
+  p_seller_name text DEFAULT ''
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -255,11 +261,11 @@ BEGIN
   -- Cria o pedido
   INSERT INTO public.raffle_orders (
     raffle_id, buyer_name, buyer_whatsapp, buyer_cpf, buyer_birth_date,
-    numbers, total_amount, receipt_path, receipt_url, status, is_manual,
+    seller_name, numbers, total_amount, receipt_path, receipt_url, status, is_manual,
     reviewed_by, reviewed_at
   ) VALUES (
     p_raffle_id, trim(p_buyer_name), v_clean_wa, v_clean_cpf, p_buyer_birth_date,
-    v_sorted_nums, v_total, p_receipt_path, p_receipt_url, v_status, p_is_manual,
+    trim(coalesce(p_seller_name, '')), v_sorted_nums, v_total, p_receipt_path, p_receipt_url, v_status, p_is_manual,
     CASE WHEN v_status = 'paid' THEN lower(auth.jwt() ->> 'email') ELSE NULL END,
     CASE WHEN v_status = 'paid' THEN now() ELSE NULL END
   )
@@ -330,6 +336,7 @@ BEGIN
         'raffle_status', r.status,
         'raffle_winner_number', r.winner_number,
         'raffle_drawn_numbers', coalesce(r.drawn_numbers, '[]'::jsonb),
+        'seller_name', coalesce(o.seller_name, ''),
         'numbers', o.numbers,
         'total_amount', o.total_amount,
         'status', o.status,

@@ -456,6 +456,7 @@
     const buyerWhatsapp = $("buyerWhatsapp").value.trim();
     const buyerCpf = $("buyerCpf").value.trim();
     const buyerBirthDate = $("buyerBirth").value;
+    const sellerName = ($("buyerSeller") && $("buyerSeller").value.trim()) || "";
 
     if (!validateBuyerCpf()) {
       showAlert("checkoutError", "CPF inválido. Verifique os dígitos informados.");
@@ -473,6 +474,7 @@
         buyerWhatsapp,
         buyerCpf,
         buyerBirthDate,
+        sellerName,
         numbers: nums,
         receiptFile: null
       });

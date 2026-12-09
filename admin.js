@@ -166,6 +166,46 @@
     renderAdminMap();
     renderManualGrid();
     renderDrawSection();
+    renderSellerSummary();
+  }
+
+  function renderSellerSummary() {
+    const wrap = $("adminSellerSummary");
+    if (!wrap) return;
+    const stats = new Map();
+    state.orders
+      .filter(o => o.status === "paid" || o.status === "pending")
+      .forEach(o => {
+        const key = (o.seller_name || "").trim() || "Sem vendedor informado";
+        const cur = stats.get(key) || { seller: key, paid: 0, pending: 0, revenue: 0 };
+        const qty = (o.numbers || []).length;
+        if (o.status === "paid") {
+          cur.paid += qty;
+          cur.revenue += Number(o.total_amount || 0);
+        } else {
+          cur.pending += qty;
+        }
+        stats.set(key, cur);
+      });
+
+    const rows = [...stats.values()].sort((a, b) => (b.paid + b.pending) - (a.paid + a.pending));
+    if (rows.length === 0) {
+      wrap.innerHTML = `<div style="font-size:0.86rem;color:var(--ad-muted);padding:0.5rem 0;">Nenhuma venda registrada nesta rifa ainda.</div>`;
+      return;
+    }
+
+    wrap.innerHTML = rows.map(row => `
+      <div class="ad-drawn-item">
+        <div class="ad-drawn-left">
+          <span class="ad-drawn-num">${row.paid + row.pending}</span>
+          <div class="ad-drawn-meta">
+            <span class="ad-drawn-name">${U.escapeHTML(row.seller)}</span>
+            <span class="ad-drawn-label">${row.paid} pago(s) • ${row.pending} pendente(s)</span>
+          </div>
+        </div>
+        <strong style="color:var(--ad-gold);font-size:0.95rem;white-space:nowrap;">${U.formatMoney(row.revenue)}</strong>
+      </div>
+    `).join("");
   }
 
   function renderKpis() {
@@ -219,6 +259,7 @@
         o.buyer_name,
         o.buyer_whatsapp,
         o.buyer_cpf,
+        o.seller_name || "",
         (o.numbers || []).map(n => U.padNum(n)).join(" ")
       ].join(" ").toLowerCase();
       return hay.includes(q);
@@ -263,6 +304,12 @@
         `;
       }
 
+      const sellerDisplay = (o.seller_name || "").trim();
+      const sellerHtml = sellerDisplay
+        ? `<span style="color:var(--ad-gold);font-weight:700;">Vendedor: ${U.escapeHTML(sellerDisplay)}</span>`
+        : `<span style="color:var(--ad-muted);">Vendedor: Não informado</span>`;
+      const sellerBtnLabel = sellerDisplay ? "Editar Vendedor" : "+ Adicionar Vendedor";
+
       return `
         <article class="${cardCls}">
           <div class="ad-order-header">
@@ -272,6 +319,7 @@
                 <span>WhatsApp: <a href="${waLink}" target="_blank" rel="noopener noreferrer">${U.formatPhone(o.buyer_whatsapp)} ↗</a></span>
                 <span>CPF: ${U.formatCPF(o.buyer_cpf)}</span>
                 <span>Nasc.: ${U.formatDateBR(o.buyer_birth_date)}</span>
+                ${sellerHtml}
                 <span>${U.formatDateTimeBR(o.created_at)}</span>
               </div>
             </div>
@@ -283,8 +331,9 @@
           ${o.rejection_reason ? `<div style="font-size:0.82rem;color:#FCA5A5;">Motivo da recusa: ${U.escapeHTML(o.rejection_reason)}</div>` : ""}
 
           <div class="ad-order-actions">
-            <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
               <strong style="color:var(--ad-gold);font-size:1.05rem;">${U.formatMoney(o.total_amount)}</strong>
+              <button type="button" class="rf-btn-outline btn-edit-seller" data-id="${U.escapeHTML(o.id)}" data-seller="${U.escapeHTML(sellerDisplay)}" style="padding:0.48rem 0.85rem;font-size:0.74rem;">${sellerBtnLabel}</button>
               ${receiptBtn}
             </div>
             <div class="ad-btn-group">${actionBtns}</div>
@@ -297,9 +346,25 @@
       btn.addEventListener("click", () => openReceiptPreview(btn.dataset.url));
     });
 
+    list.querySelectorAll(".btn-edit-seller").forEach(btn => {
+      btn.addEventListener("click", () => handleEditSeller(btn.dataset.id, btn.dataset.seller || ""));
+    });
+
     list.querySelectorAll("[data-act]").forEach(btn => {
       btn.addEventListener("click", () => handleReviewAction(btn.dataset.id, btn.dataset.act));
     });
+  }
+
+  async function handleEditSeller(orderId, currentSeller) {
+    const input = window.prompt("Informe o nome do vendedor / atleta que indicou esta venda (deixe vazio para limpar):", currentSeller || "");
+    if (input === null) return;
+    try {
+      await Store.adminUpdateOrderSeller(orderId, input.trim());
+      closeDetailModal();
+      await reloadOrders();
+    } catch (err) {
+      alert(err.message || "Erro ao atualizar vendedor.");
+    }
   }
 
   async function handleReviewAction(orderId, action) {
@@ -386,16 +451,19 @@
         <div><strong>Comprador:</strong> ${U.escapeHTML(order.buyer_name)}</div>
         <div><strong>WhatsApp:</strong> <a href="${waLink}" target="_blank" rel="noopener noreferrer" style="color:#4ADE80;">${U.formatPhone(order.buyer_whatsapp)} ↗</a></div>
         <div><strong>CPF:</strong> ${U.formatCPF(order.buyer_cpf)} • <strong>Nasc.:</strong> ${U.formatDateBR(order.buyer_birth_date)}</div>
+        <div><strong>Vendedor / Atleta:</strong> <span style="color:var(--ad-gold);font-weight:700;">${U.escapeHTML((order.seller_name || "").trim() || "Não informado")}</span></div>
         <div><strong>Números do pedido:</strong> ${(order.numbers || []).map(x => U.padNum(x)).join(", ")}</div>
         <div><strong>Total:</strong> <span style="color:var(--ad-gold);font-weight:700;">${U.formatMoney(order.total_amount)}</span> • <strong>Status:</strong> ${statusTxt}</div>
       </div>
       ${receiptHtml}
       <div class="ad-btn-group" style="margin-top:1rem;">
+        <button type="button" class="rf-btn-outline" id="modalEditSellerBtn" style="padding:0.55rem 0.95rem;font-size:0.76rem;">Editar Vendedor</button>
         ${order.status !== "paid" ? `<button type="button" class="ad-btn-approve" id="modalApproveBtn">Confirmar Pago</button>` : ""}
         <button type="button" class="ad-btn-reject" id="modalRejectBtn">Recusar e Liberar Números</button>
       </div>
     `;
 
+    $("modalEditSellerBtn").addEventListener("click", () => handleEditSeller(order.id, order.seller_name || ""));
     const appBtn = $("modalApproveBtn");
     if (appBtn) appBtn.addEventListener("click", () => handleReviewAction(order.id, "approve"));
     $("modalRejectBtn").addEventListener("click", () => handleReviewAction(order.id, "reject"));
@@ -511,6 +579,7 @@
         buyerWhatsapp: $("manualWhatsapp").value,
         buyerCpf: $("manualCpf").value,
         buyerBirthDate: $("manualBirth").value,
+        sellerName: ($("manualSeller") && $("manualSeller").value) || "",
         numbers: nums,
         receiptFile: file,
         isManual: true,
@@ -676,7 +745,7 @@
     const r = state.activeRaffle;
     if (!r) return;
     const rows = [
-      ["Rifa", "Comprador", "WhatsApp", "CPF", "Data Nascimento", "Numeros", "Qtd", "Valor Total", "Status", "Data Pedido"]
+      ["Rifa", "Comprador", "WhatsApp", "CPF", "Data Nascimento", "Vendedor / Atleta", "Numeros", "Qtd", "Valor Total", "Status", "Data Pedido"]
     ];
     state.orders.forEach(o => {
       rows.push([
@@ -685,6 +754,7 @@
         U.formatPhone(o.buyer_whatsapp),
         U.formatCPF(o.buyer_cpf),
         U.formatDateBR(o.buyer_birth_date),
+        (o.seller_name || "").trim(),
         (o.numbers || []).map(n => U.padNum(n, r.total_numbers)).join(" - "),
         (o.numbers || []).length,
         Number(o.total_amount || 0).toFixed(2).replace(".", ","),

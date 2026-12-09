@@ -437,6 +437,7 @@
       buyerWhatsapp,
       buyerCpf,
       buyerBirthDate,
+      sellerName = "",
       numbers,
       receiptFile,
       isManual = false,
@@ -444,6 +445,7 @@
     }) {
       const cleanCpf = onlyDigits(buyerCpf);
       const cleanWa = onlyDigits(buyerWhatsapp);
+      const cleanSeller = String(sellerName || "").trim();
       const uniqueNums = [...new Set(numbers.map(Number))].sort((a, b) => a - b);
 
       if (!buyerName || buyerName.trim().length < 3) throw new Error("Informe o nome completo.");
@@ -465,7 +467,8 @@
           p_receipt_path: uploaded.path,
           p_receipt_url: uploaded.url,
           p_is_manual: isManual,
-          p_initial_status: initialStatus
+          p_initial_status: initialStatus,
+          p_seller_name: cleanSeller
         });
         if (error) throw new Error(error.message);
         return data;
@@ -495,6 +498,7 @@
         buyer_whatsapp: cleanWa,
         buyer_cpf: cleanCpf,
         buyer_birth_date: buyerBirthDate,
+        seller_name: cleanSeller,
         numbers: uniqueNums,
         total_amount: total,
         receipt_path: uploaded.path,
@@ -717,6 +721,27 @@
       order.reviewed_at = new Date().toISOString();
       saveDemoDB(db);
       return { ok: true };
+    },
+
+    async adminUpdateOrderSeller(orderId, sellerName) {
+      const clean = String(sellerName || "").trim();
+      if (IS_SUPABASE) {
+        const { data, error } = await sb
+          .from("raffle_orders")
+          .update({ seller_name: clean })
+          .eq("id", orderId)
+          .select()
+          .single();
+        if (error) throw new Error(error.message);
+        return data;
+      }
+
+      const db = loadDemoDB();
+      const order = db.orders.find(o => o.id === orderId);
+      if (!order) throw new Error("Pedido não encontrado.");
+      order.seller_name = clean;
+      saveDemoDB(db);
+      return order;
     },
 
     getPrizesList(raffle) {
