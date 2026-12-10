@@ -205,8 +205,12 @@
           ? Number((baseAmount - perInstallment * numInstallments).toFixed(2))
           : 0;
 
+        const isAthleteFeeCategory = type === "income" && cleanCat.toLowerCase().includes("mensalidade");
         for (let i = 1; i <= numInstallments; i++) {
-          const dt = addMonthsISO(baseDate, i - 1);
+          let dt = addMonthsISO(baseDate, i - 1);
+          if (isAthleteFeeCategory && i >= 2) {
+            dt = `${dt.slice(0, 7)}-10`;
+          }
           const val = i === numInstallments ? Number((perInstallment + remainder).toFixed(2)) : perInstallment;
           const itemStatus = i === 1 ? (firstPaid ? "paid" : "pending") : "pending";
           rows.push({
@@ -217,7 +221,7 @@
             transaction_date: dt,
             reference_month: dt.slice(0, 7),
             status: itemStatus,
-            is_athlete_fee: false,
+            is_athlete_fee: isAthleteFeeCategory,
             installment_group_id: groupId,
             installment_number: i,
             installment_total: numInstallments,
