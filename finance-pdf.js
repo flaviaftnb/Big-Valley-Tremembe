@@ -83,16 +83,23 @@
       doc.text(c.val, x + 3, yCards + 15);
     });
 
-    const normalized = (transactions || []).map((t) => {
-      const isFee = t.type === "income" && (t.is_athlete_fee || t.athlete_id || String(t.category || "").toLowerCase().includes("mensalidade"));
-      const cat = isFee && anonymizeAthletes ? "Mensalidade Atleta" : (t.category || "-");
-      const desc = isFee && anonymizeAthletes ? "Mensalidade Atleta" : (t.description || "-");
-      return {
-        ...t,
-        _cat: cat,
-        _desc: desc
-      };
-    });
+    const normalized = (transactions || [])
+      .map((t) => {
+        const isFee = t.type === "income" && (t.is_athlete_fee || t.athlete_id || String(t.category || "").toLowerCase().includes("mensalidade"));
+        const cat = isFee && anonymizeAthletes ? "Mensalidade Atleta" : (t.category || "-");
+        const desc = isFee && anonymizeAthletes ? "Mensalidade Atleta" : (t.description || "-");
+        return {
+          ...t,
+          _cat: cat,
+          _desc: desc
+        };
+      })
+      .sort((a, b) => {
+        const da = String(a.transaction_date || "");
+        const db = String(b.transaction_date || "");
+        if (da !== db) return da.localeCompare(db);
+        return String(a.created_at || "").localeCompare(String(b.created_at || ""));
+      });
 
     const incomes = normalized.filter((t) => t.type === "income");
     const expenses = normalized.filter((t) => t.type === "expense");

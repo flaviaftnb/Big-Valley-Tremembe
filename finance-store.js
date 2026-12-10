@@ -120,8 +120,8 @@
       const { data, error } = await sb
         .from("finance_transactions")
         .select("*, athlete:finance_athletes(id, full_name)")
-        .order("transaction_date", { ascending: false })
-        .order("created_at", { ascending: false });
+        .order("transaction_date", { ascending: true })
+        .order("created_at", { ascending: true });
       if (error) throw new Error(error.message);
       return data || [];
     },

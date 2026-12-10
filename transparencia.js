@@ -192,12 +192,19 @@
     const listEl = document.getElementById("tpTxList");
     const allTx = (state.report && Array.isArray(state.report.transactions)) ? state.report.transactions : [];
 
-    const filtered = allTx.filter((t) => {
-      if (state.activeFilter === "income") return t.type === "income";
-      if (state.activeFilter === "expense") return t.type === "expense" && t.status === "paid";
-      if (state.activeFilter === "pending") return t.status === "pending";
-      return true;
-    });
+    const filtered = allTx
+      .filter((t) => {
+        if (state.activeFilter === "income") return t.type === "income";
+        if (state.activeFilter === "expense") return t.type === "expense" && t.status === "paid";
+        if (state.activeFilter === "pending") return t.status === "pending";
+        return true;
+      })
+      .sort((a, b) => {
+        const da = String(a.transaction_date || "");
+        const db = String(b.transaction_date || "");
+        if (da !== db) return da.localeCompare(db);
+        return String(a.created_at || "").localeCompare(String(b.created_at || ""));
+      });
 
     if (filtered.length === 0) {
       listEl.innerHTML = `<div class="tp-empty">Nenhum lançamento encontrado para este filtro/período.</div>`;
