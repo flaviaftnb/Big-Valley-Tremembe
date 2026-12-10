@@ -36,7 +36,7 @@
     loaded: false,
     activeModule: "rifas",
     activeFinTab: "tx",
-    periodMonth: "", // "" = Todos os períodos
+    periodMonth: FU.currentYearMonth(), // Padrão: mês vigente (pode alterar no filtro)
     txFilter: "all",
     txSearch: "",
     feeMonth: FU.currentYearMonth(),
@@ -106,45 +106,44 @@
   function populateMonthFilter() {
     const sel = $("finMonthFilter");
     if (!sel) return;
-    const monthsSet = new Set([FU.currentYearMonth()]);
+    const nowYm = FU.currentYearMonth();
+    const monthsSet = new Set([nowYm]);
     fState.transactions.forEach(t => {
       const ym = t.reference_month || String(t.transaction_date || "").slice(0, 7);
       if (/^\d{4}-\d{2}$/.test(ym)) monthsSet.add(ym);
     });
     const sorted = [...monthsSet].sort().reverse();
     const current = fState.periodMonth;
-    sel.innerHTML = `<option value="">Todos os períodos (Geral)</option>` +
-      sorted.map(m => `<option value="${m}" ${m === current ? "selected" : ""}>${FU.formatMonthLabel(m)}</option>`).join("");
+    sel.innerHTML =
+      sorted.map(m => {
+        const label = m === nowYm ? `${FU.formatMonthLabel(m)} (Mês atual)` : FU.formatMonthLabel(m);
+        return `<option value="${m}" ${m === current ? "selected" : ""}>${label}</option>`;
+      }).join("") +
+      `<option value="" ${current === "" ? "selected" : ""}>Todos os períodos (Geral)</option>`;
   }
 
   function getTransactionsInPeriod() {
     if (!fState.periodMonth) return fState.transactions;
     return fState.transactions.filter(t => {
-      const m1 = String(t.transaction_date || "").slice(0, 7);
-      const m2 = t.reference_month || "";
-      return m1 === fState.periodMonth || m2 === fState.periodMonth;
+      const m = t.reference_month || String(t.transaction_date || "").slice(0, 7);
+      return m === fState.periodMonth;
     });
   }
 
   function computeSummary() {
     let totalIncomeAll = 0;
     let totalExpenseAll = 0;
-    let pendingExpensesAll = 0;
-    let pendingExpensesCount = 0;
 
     fState.transactions.forEach(t => {
       const v = Number(t.amount || 0);
       if (t.type === "income" && t.status === "paid") totalIncomeAll += v;
       if (t.type === "expense" && t.status === "paid") totalExpenseAll += v;
-      if (t.type === "expense" && t.status === "pending") {
-        pendingExpensesAll += v;
-        pendingExpensesCount++;
-      }
     });
 
     const periodTxs = getTransactionsInPeriod();
     let periodIncome = 0, periodIncomeCount = 0;
     let periodExpense = 0, periodExpenseCount = 0;
+    let periodPendingExpenses = 0, periodPendingCount = 0;
     periodTxs.forEach(t => {
       const v = Number(t.amount || 0);
       if (t.type === "income" && t.status === "paid") {
@@ -153,6 +152,9 @@
       } else if (t.type === "expense" && t.status === "paid") {
         periodExpense += v;
         periodExpenseCount++;
+      } else if (t.type === "expense" && t.status === "pending") {
+        periodPendingExpenses += v;
+        periodPendingCount++;
       }
     });
 
@@ -160,8 +162,8 @@
       cashBalance: totalIncomeAll - totalExpenseAll,
       totalIncomeAll,
       totalExpenseAll,
-      pendingExpensesAll,
-      pendingExpensesCount,
+      pendingExpensesAll: periodPendingExpenses,
+      pendingExpensesCount: periodPendingCount,
       periodIncome,
       periodIncomeCount,
       periodExpense,
@@ -186,7 +188,8 @@
     $("finKpiExpense").textContent = U.formatMoney(s.periodExpense);
     $("finKpiExpenseSub").textContent = `${s.periodExpenseCount} saída(s) paga(s)`;
     $("finKpiPending").textContent = U.formatMoney(s.pendingExpensesAll);
-    $("finKpiPendingSub").textContent = `${s.pendingExpensesCount} conta(s) / parcela(s) futura(s)`;
+    const periodTag = fState.periodMonth ? `em ${FU.formatMonthLabel(fState.periodMonth)}` : "no geral";
+    $("finKpiPendingSub").textContent = `${s.pendingExpensesCount} conta(s) / parcela(s) ${periodTag}`;
 
     const pendingAccounts = fState.portalUsers.filter(u => u.status === "pending").length;
     [$("modFinanceBadge"), $("finPortalPendingBadge")].forEach(badge => {
