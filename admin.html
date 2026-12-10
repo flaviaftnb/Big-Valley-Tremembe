@@ -542,20 +542,23 @@
     </div>
   </div>
 
-  <!-- MODAL NOVO LANÇAMENTO FINANCEIRO (ENTRADAS / SAÍDAS / PARCELAS) -->
+  <!-- MODAL NOVO / EDITAR LANÇAMENTO FINANCEIRO (ENTRADAS / SAÍDAS / PARCELAS) -->
   <div class="rf-modal-backdrop" id="finTxModal" role="dialog" aria-modal="true">
     <div class="rf-modal" style="max-width:640px;">
       <button type="button" class="rf-modal-close" id="closeFinTxModal" aria-label="Fechar">&times;</button>
-      <h3 class="rf-modal-title">NOVO LANÇAMENTO FINANCEIRO</h3>
+      <h3 class="rf-modal-title" id="finTxModalTitle">NOVO LANÇAMENTO FINANCEIRO</h3>
       <div class="rf-alert rf-alert--error" id="finTxError"></div>
 
       <form id="finTxForm">
+        <input type="hidden" id="ftEditId">
+        <input type="hidden" id="ftEditGroupId">
+        <input type="hidden" id="ftEditInstallmentNum">
         <div class="rf-field-grid">
           <div class="rf-field">
             <label for="ftType">Tipo *</label>
             <select id="ftType" class="rf-input" required>
               <option value="expense">Saída / Despesa</option>
-              <option value="income">Entrada Extra</option>
+              <option value="income">Entrada</option>
             </select>
           </div>
           <div class="rf-field">
@@ -575,13 +578,13 @@
             <input type="number" id="ftAmount" class="rf-input" step="0.01" min="0.01" placeholder="0,00" required>
           </div>
           <div class="rf-field">
-            <label for="ftDate">Data (ou 1º vencimento) *</label>
+            <label for="ftDate" id="ftDateLabel">Data (ou 1º vencimento) *</label>
             <input type="date" id="ftDate" class="rf-input" required>
           </div>
         </div>
 
-        <div class="rf-field-grid">
-          <div class="rf-field">
+        <div class="rf-field-grid" id="ftStatusRow">
+          <div class="rf-field" id="ftInstallmentsField">
             <label for="ftInstallments">Parcelas</label>
             <select id="ftInstallments" class="rf-input">
               <option value="1">À vista (1x)</option>
@@ -596,7 +599,7 @@
             </select>
           </div>
           <div class="rf-field">
-            <label for="ftStatus">Status (1ª parcela / lançamento)</label>
+            <label for="ftStatus" id="ftStatusLabel">Status (1ª parcela / lançamento)</label>
             <select id="ftStatus" class="rf-input">
               <option value="paid">Pago / Realizado (entra no caixa agora)</option>
               <option value="pending">Pendente / A Pagar (conta futura)</option>
@@ -613,6 +616,16 @@
             </select>
           </div>
           <div id="ftInstallmentPreview" style="font-size:0.82rem;color:var(--ad-gold);font-weight:600;"></div>
+        </div>
+
+        <div class="fin-installment-box rf-hidden" id="ftEditScopeBox">
+          <div class="rf-field" style="margin-bottom:0;">
+            <label for="ftEditScope">Este lançamento faz parte de um parcelamento. Como deseja salvar?</label>
+            <select id="ftEditScope" class="rf-input">
+              <option value="single">Alterar somente esta parcela</option>
+              <option value="future">Alterar esta e atualizar tipo, categoria, valor e obs. das próximas parcelas</option>
+            </select>
+          </div>
         </div>
 
         <div class="rf-field">

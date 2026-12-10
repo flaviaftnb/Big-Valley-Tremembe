@@ -255,6 +255,7 @@
             <span class="${amtCls}">${sign} ${U.formatMoney(t.amount)}</span>
             <div class="ad-btn-group">
               ${toggleBtn}
+              <button type="button" class="rf-btn-outline btn-tx-edit" data-id="${t.id}" style="padding:0.45rem 0.8rem;font-size:0.72rem;">Editar</button>
               <button type="button" class="ad-btn-reject btn-tx-del" data-id="${t.id}" style="padding:0.48rem 0.78rem;font-size:0.72rem;">Excluir</button>
             </div>
           </div>
@@ -270,6 +271,13 @@
         } catch (err) {
           alert(err.message);
         }
+      });
+    });
+
+    list.querySelectorAll(".btn-tx-edit").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tx = fState.transactions.find(x => x.id === btn.dataset.id);
+        if (tx) openEditTxModal(tx);
       });
     });
 
@@ -506,14 +514,22 @@
   $("btnFinPdfFull").addEventListener("click", () => triggerPDF(false));
   $("btnReportPdfAdmin").addEventListener("click", () => triggerPDF(false));
 
-  /* ---------------- Modal Novo Lançamento / Parcelas ---------------- */
-  function populateTxCategories() {
+  /* ---------------- Modal Novo / Editar Lançamento / Parcelas ---------------- */
+  function populateTxCategories(selectedCategory) {
     const type = $("ftType").value;
-    const list = CATEGORIES[type] || CATEGORIES.expense;
+    const baseList = CATEGORIES[type] || CATEGORIES.expense;
+    const list = selectedCategory && !baseList.includes(selectedCategory)
+      ? [selectedCategory, ...baseList]
+      : baseList;
     $("ftCategory").innerHTML = list.map(c => `<option value="${U.escapeHTML(c)}">${U.escapeHTML(c)}</option>`).join("");
+    if (selectedCategory) $("ftCategory").value = selectedCategory;
   }
 
   function updateInstallmentPreview() {
+    if ($("ftEditId").value) {
+      $("ftInstallmentOptions").classList.add("rf-hidden");
+      return;
+    }
     const n = Number($("ftInstallments").value) || 1;
     const box = $("ftInstallmentOptions");
     if (n <= 1) {
@@ -532,19 +548,59 @@
     }
   }
 
-  $("ftType").addEventListener("change", populateTxCategories);
+  $("ftType").addEventListener("change", () => populateTxCategories());
   $("ftInstallments").addEventListener("change", updateInstallmentPreview);
   $("ftAmount").addEventListener("input", updateInstallmentPreview);
   $("ftAmountMode").addEventListener("change", updateInstallmentPreview);
 
   function openNewTxModal() {
     $("finTxForm").reset();
+    $("ftEditId").value = "";
+    $("ftEditGroupId").value = "";
+    $("ftEditInstallmentNum").value = "";
+    $("finTxModalTitle").textContent = "NOVO LANÇAMENTO FINANCEIRO";
+    $("ftDateLabel").textContent = "Data (ou 1º vencimento) *";
+    $("ftStatusLabel").textContent = "Status (1ª parcela / lançamento)";
+    $("btnSaveFinTx").textContent = "Salvar Lançamento →";
+    $("ftInstallmentsField").classList.remove("rf-hidden");
+    $("ftStatusRow").style.gridTemplateColumns = "";
+    $("ftEditScopeBox").classList.add("rf-hidden");
     $("ftType").value = "expense";
     populateTxCategories();
     $("ftDate").value = FU.todayISO();
     $("ftInstallments").value = "1";
     $("ftStatus").value = "paid";
     updateInstallmentPreview();
+    $("finTxError").classList.remove("visible");
+    $("finTxModal").classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function openEditTxModal(tx) {
+    $("finTxForm").reset();
+    $("ftEditId").value = tx.id;
+    $("ftEditGroupId").value = tx.installment_group_id || "";
+    $("ftEditInstallmentNum").value = tx.installment_number || "";
+    $("finTxModalTitle").textContent = "EDITAR LANÇAMENTO FINANCEIRO";
+    $("ftDateLabel").textContent = "Data do lançamento *";
+    $("ftStatusLabel").textContent = "Status";
+    $("btnSaveFinTx").textContent = "Salvar Alterações →";
+    $("ftInstallmentsField").classList.add("rf-hidden");
+    $("ftStatusRow").style.gridTemplateColumns = "1fr";
+    $("ftInstallmentOptions").classList.add("rf-hidden");
+
+    const hasFutureGroup = Boolean(tx.installment_group_id && Number(tx.installment_total) > 1 && Number(tx.installment_number) < Number(tx.installment_total));
+    $("ftEditScopeBox").classList.toggle("rf-hidden", !hasFutureGroup);
+    $("ftEditScope").value = "single";
+
+    $("ftType").value = tx.type || "expense";
+    populateTxCategories(tx.category || "");
+    $("ftDesc").value = tx.description || "";
+    $("ftAmount").value = Number(tx.amount || 0).toFixed(2);
+    $("ftDate").value = String(tx.transaction_date || "").slice(0, 10);
+    $("ftStatus").value = tx.status || "paid";
+    $("ftNotes").value = tx.notes || "";
+
     $("finTxError").classList.remove("visible");
     $("finTxModal").classList.add("open");
     document.body.style.overflow = "hidden";
@@ -567,19 +623,58 @@
     const btn = $("btnSaveFinTx");
     btn.disabled = true;
     try {
+      const editId = $("ftEditId").value.trim();
+      const type = $("ftType").value;
+      const category = $("ftCategory").value;
+      const description = $("ftDesc").value.trim();
+      const amount = Number($("ftAmount").value);
+      const txDate = $("ftDate").value;
       const status = $("ftStatus").value;
-      await FStore.createTransactionOrInstallments({
-        type: $("ftType").value,
-        category: $("ftCategory").value,
-        description: $("ftDesc").value,
-        amount: Number($("ftAmount").value),
-        transactionDate: $("ftDate").value,
-        status,
-        installments: Number($("ftInstallments").value) || 1,
-        amountMode: $("ftAmountMode").value,
-        firstPaid: status === "paid",
-        notes: $("ftNotes").value
-      });
+      const notes = $("ftNotes").value.trim();
+
+      if (!description) throw new Error("Informe a descrição / destinação do lançamento.");
+      if (!amount || amount <= 0) throw new Error("Informe um valor maior que zero.");
+      if (!txDate) throw new Error("Informe a data do lançamento.");
+
+      if (editId) {
+        const isAthleteFee = type === "income" && String(category).toLowerCase().includes("mensalidade");
+        await FStore.updateTransaction(editId, {
+          type,
+          category,
+          description,
+          amount: Number(amount.toFixed(2)),
+          transaction_date: txDate,
+          reference_month: txDate.slice(0, 7),
+          status,
+          is_athlete_fee: isAthleteFee,
+          notes
+        });
+
+        const groupId = $("ftEditGroupId").value.trim();
+        const instNum = Number($("ftEditInstallmentNum").value) || 0;
+        if (groupId && $("ftEditScope").value === "future") {
+          await FStore.updateFutureInstallments(groupId, instNum, {
+            type,
+            category,
+            amount: Number(amount.toFixed(2)),
+            is_athlete_fee: isAthleteFee,
+            notes
+          });
+        }
+      } else {
+        await FStore.createTransactionOrInstallments({
+          type,
+          category,
+          description,
+          amount,
+          transactionDate: txDate,
+          status,
+          installments: Number($("ftInstallments").value) || 1,
+          amountMode: $("ftAmountMode").value,
+          firstPaid: status === "paid",
+          notes
+        });
+      }
       closeNewTxModal();
       await loadFinanceData();
     } catch (err) {

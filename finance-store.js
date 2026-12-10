@@ -248,6 +248,19 @@
       return data;
     },
 
+    async updateFutureInstallments(groupId, afterNumber, patch) {
+      ensureSupabase();
+      if (!groupId) return [];
+      const { data, error } = await sb
+        .from("finance_transactions")
+        .update({ ...patch, updated_at: new Date().toISOString() })
+        .eq("installment_group_id", groupId)
+        .gt("installment_number", Number(afterNumber) || 0)
+        .select();
+      if (error) throw new Error(error.message);
+      return data || [];
+    },
+
     async deleteTransaction(id) {
       ensureSupabase();
       const { error } = await sb.from("finance_transactions").delete().eq("id", id);
