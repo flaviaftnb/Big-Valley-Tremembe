@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal da Transparência | Tremembé Big Valley</title>
-  <meta name="description" content="Portal da Transparência e Prestação de Contas exclusivo para atletas aprovadas do Tremembé Big Valley - Flag Football Feminino.">
+  <title>Portal da Atleta | Tremembé Big Valley</title>
+  <meta name="description" content="Portal da Atleta Tremembé Big Valley: Transparência do mês atual, Assiduidade de Treinos, Espaço de Estudo e Playbooks.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,10 +69,10 @@
     <!-- HERO -->
     <section class="tp-hero">
       <div class="tp-container">
-        <span class="tp-eyebrow">PRESTAÇÃO DE CONTAS • ELENCO BIG VALLEY</span>
-        <h1 class="tp-title">PORTAL DA <span>TRANSPARÊNCIA</span></h1>
+        <span class="tp-eyebrow">ÁREA EXCLUSIVA • ELENCO BIG VALLEY</span>
+        <h1 class="tp-title">PORTAL DA <span>ATLETA</span></h1>
         <p class="tp-subtitle">
-          Acompanhe o saldo em caixa, as entradas e a destinação detalhada de cada saída financeira do Tremembé Big Valley. Acesso exclusivo para atletas aprovadas pela Diretoria.
+          Acompanhe a prestação de contas do mês atual, sua assiduidade nos treinos e estudos para campeonatos, materiais de estudo e playbooks oficiais do Tremembé Big Valley.
         </p>
       </div>
     </section>
@@ -80,12 +80,12 @@
     <section class="tp-section">
       <div class="tp-container">
 
-        <!-- VIEW 1: LOGIN / CADASTRO DA ATLETA -->
+        <!-- VIEW 1: LOGIN / CADASTRO -->
         <div id="tpAuthView">
           <div class="tp-auth-card">
             <div class="tp-auth-tabs" role="tablist">
               <button type="button" class="tp-auth-tab active" id="tpTabLogin" role="tab" aria-selected="true">Entrar</button>
-              <button type="button" class="tp-auth-tab" id="tpTabSignup" role="tab" aria-selected="false">Criar Conta (Atleta)</button>
+              <button type="button" class="tp-auth-tab" id="tpTabSignup" role="tab" aria-selected="false">Criar Conta</button>
             </div>
 
             <div class="tp-alert tp-alert--error" id="tpAuthError" role="alert"></div>
@@ -94,7 +94,7 @@
             <!-- Formulário de Login -->
             <form id="tpLoginForm">
               <h2 class="tp-form-title">ACESSE SUA CONTA</h2>
-              <p class="tp-form-desc">Use o e-mail e a senha cadastrados no Portal da Transparência.</p>
+              <p class="tp-form-desc">Use o e-mail e a senha cadastrados no Portal da Atleta.</p>
 
               <div class="tp-field">
                 <label for="tpLoginEmail">E-mail *</label>
@@ -114,8 +114,16 @@
 
             <!-- Formulário de Cadastro -->
             <form id="tpSignupForm" class="tp-hidden">
-              <h2 class="tp-form-title">CRIAR CONTA DE ATLETA</h2>
-              <p class="tp-form-desc">Preencha seus dados abaixo. Após o envio, a Diretoria aprovará seu acesso ao Portal da Transparência.</p>
+              <h2 class="tp-form-title">SOLICITAR ACESSO</h2>
+              <p class="tp-form-desc">Preencha seus dados abaixo. Após o envio, a Diretoria aprovará seu acesso ao portal.</p>
+
+              <div class="tp-field">
+                <label for="tpSignRole">Tipo de Perfil *</label>
+                <select id="tpSignRole" class="tp-select" required>
+                  <option value="athlete">Atleta do Elenco</option>
+                  <option value="coach">Coach / Comissão Técnica</option>
+                </select>
+              </div>
 
               <div class="tp-field">
                 <label for="tpSignName">Nome Completo *</label>
@@ -150,7 +158,7 @@
               </button>
 
               <div class="tp-note-box">
-                <strong>Aprovação obrigatória:</strong> para proteger as informações financeiras da equipe, toda conta criada passa pela validação da Diretoria antes de visualizar a prestação de contas.
+                <strong>Aprovação obrigatória:</strong> para proteger as informações da equipe, toda conta criada passa pela validação da Diretoria antes de liberar o acesso.
               </div>
             </form>
           </div>
@@ -167,7 +175,7 @@
             </div>
             <h2 class="tp-status-title" id="tpStatusTitle">CADASTRO EM ANÁLISE</h2>
             <p class="tp-status-text" id="tpStatusText">
-              Seu cadastro foi enviado para a Diretoria do Tremembé Big Valley. Assim que seu acesso for aprovado, você poderá acompanhar toda a prestação de contas por aqui.
+              Seu cadastro foi enviado para a Diretoria do Tremembé Big Valley. Assim que seu acesso for aprovado, você poderá acessar o portal por aqui.
             </p>
             <div class="tp-status-actions">
               <button type="button" class="tp-btn-gold" id="btnTpRefreshStatus">Verificar Aprovação</button>
@@ -176,7 +184,7 @@
           </div>
         </div>
 
-        <!-- VIEW 3: DASHBOARD DA TRANSPARÊNCIA (ATLETA APROVADA OU ADMIN) -->
+        <!-- VIEW 3: DASHBOARD DO PORTAL DA ATLETA -->
         <div id="tpDashboardView" class="tp-hidden">
 
           <!-- Barra do Usuário -->
@@ -192,77 +200,196 @@
               </div>
             </div>
             <div class="tp-user-actions">
+              <a href="coach.html" class="tp-btn-outline tp-hidden" id="tpCoachShortcut">Ir para Portal Coach →</a>
               <a href="admin.html" class="tp-btn-outline tp-hidden" id="tpAdminShortcut">Ir para Painel Admin →</a>
               <button type="button" class="tp-btn-outline" id="btnTpLogout">Sair</button>
             </div>
           </div>
 
-          <!-- 4 KPIs Automáticos -->
-          <div class="tp-kpi-grid">
-            <article class="tp-kpi-card tp-kpi-card--gold">
-              <div class="tp-kpi-label">Saldo Atual em Caixa</div>
-              <div class="tp-kpi-value tp-kpi-value--gold" id="tpKpiCash">R$ 0,00</div>
-              <div class="tp-kpi-sub" id="tpKpiCashSub">Entradas pagas − Saídas pagas</div>
-            </article>
-
-            <article class="tp-kpi-card">
-              <div class="tp-kpi-label">Entradas no Período</div>
-              <div class="tp-kpi-value tp-kpi-value--green" id="tpKpiIncome">R$ 0,00</div>
-              <div class="tp-kpi-sub">Mensalidades e receitas extras</div>
-            </article>
-
-            <article class="tp-kpi-card">
-              <div class="tp-kpi-label">Saídas no Período</div>
-              <div class="tp-kpi-value tp-kpi-value--red" id="tpKpiExpense">R$ 0,00</div>
-              <div class="tp-kpi-sub">Despesas pagas no período</div>
-            </article>
-
-            <article class="tp-kpi-card">
-              <div class="tp-kpi-label">A Pagar / Parcelas</div>
-              <div class="tp-kpi-value tp-kpi-value--amber" id="tpKpiPending">R$ 0,00</div>
-              <div class="tp-kpi-sub">Compromissos futuros em aberto</div>
-            </article>
+          <!-- ABAS DO PORTAL DA ATLETA -->
+          <div class="tp-portal-tabs" role="tablist">
+            <button type="button" class="tp-portal-tab active" data-portaltab="transparency">Transparência (Mês Atual)</button>
+            <button type="button" class="tp-portal-tab" data-portaltab="attendance">Assiduidade &amp; Campeonatos</button>
+            <button type="button" class="tp-portal-tab" data-portaltab="study">Espaço de Estudo</button>
+            <button type="button" class="tp-portal-tab" data-portaltab="playbooks">Playbooks</button>
           </div>
 
-          <!-- Controles de Período, Filtro e PDF -->
-          <div class="tp-toolbar">
-            <div class="tp-toolbar-left">
-              <div class="tp-period-wrap">
-                <label for="tpMonthSelect">Período:</label>
-                <select id="tpMonthSelect" class="tp-select">
-                  <option value="">Todos os períodos</option>
-                </select>
+          <!-- ==================== ABA 1: TRANSPARÊNCIA (SOMENTE MÊS ATUAL) ==================== -->
+          <div id="tpPanelTransparency">
+
+            <!-- 4 KPIs Automáticos -->
+            <div class="tp-kpi-grid">
+              <article class="tp-kpi-card tp-kpi-card--gold">
+                <div class="tp-kpi-label">Saldo Atual em Caixa</div>
+                <div class="tp-kpi-value tp-kpi-value--gold" id="tpKpiCash">R$ 0,00</div>
+                <div class="tp-kpi-sub" id="tpKpiCashSub">Entradas pagas − Saídas pagas</div>
+              </article>
+
+              <article class="tp-kpi-card">
+                <div class="tp-kpi-label">Entradas (Mês Atual)</div>
+                <div class="tp-kpi-value tp-kpi-value--green" id="tpKpiIncome">R$ 0,00</div>
+                <div class="tp-kpi-sub">Mensalidades e receitas extras</div>
+              </article>
+
+              <article class="tp-kpi-card">
+                <div class="tp-kpi-label">Saídas (Mês Atual)</div>
+                <div class="tp-kpi-value tp-kpi-value--red" id="tpKpiExpense">R$ 0,00</div>
+                <div class="tp-kpi-sub">Despesas pagas no mês</div>
+              </article>
+
+              <article class="tp-kpi-card">
+                <div class="tp-kpi-label">A Pagar (Mês Atual)</div>
+                <div class="tp-kpi-value tp-kpi-value--amber" id="tpKpiPending">R$ 0,00</div>
+                <div class="tp-kpi-sub">Contas pendentes do mês</div>
+              </article>
+            </div>
+
+            <!-- Barra Fixa do Mês Atual + Filtros + PDF do Mês Atual -->
+            <div class="tp-toolbar">
+              <div class="tp-toolbar-left">
+                <span class="tp-month-lock-pill" id="tpCurrentMonthPill">Mês Atual: —</span>
+
+                <div class="tp-filter-pills" role="group" aria-label="Filtrar lançamentos">
+                  <button type="button" class="tp-pill active" data-filter="all">Todos</button>
+                  <button type="button" class="tp-pill" data-filter="income">Entradas</button>
+                  <button type="button" class="tp-pill" data-filter="expense">Saídas</button>
+                  <button type="button" class="tp-pill" data-filter="pending">A Pagar</button>
+                </div>
               </div>
 
-              <div class="tp-filter-pills" role="group" aria-label="Filtrar lançamentos">
-                <button type="button" class="tp-pill active" data-filter="all">Todos</button>
-                <button type="button" class="tp-pill" data-filter="income">Entradas</button>
-                <button type="button" class="tp-pill" data-filter="expense">Saídas</button>
-                <button type="button" class="tp-pill" data-filter="pending">A Pagar</button>
+              <button type="button" class="tp-btn-gold" id="btnTpDownloadPdf">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Baixar PDF do Mês Atual</span>
+              </button>
+            </div>
+
+            <!-- Banner de Privacidade + Saldo do Mês -->
+            <div class="tp-privacy-banner">
+              <span>
+                <strong>Transparência do mês vigente:</strong> as mensalidades aparecem apenas como <strong>Mensalidade Atleta</strong>, sem nomes individuais. Todas as saídas exibem sua destinação completa.
+              </span>
+              <span class="tp-period-result" id="tpPeriodResult">Resultado do mês: R$ 0,00</span>
+            </div>
+
+            <!-- Lista de Movimentações -->
+            <div class="tp-tx-list" id="tpTxList">
+              <div class="tp-empty">Carregando movimentações do mês atual...</div>
+            </div>
+
+          </div>
+
+          <!-- ==================== ABA 2: ASSIDUIDADE & CAMPEONATOS ==================== -->
+          <div id="tpPanelAttendance" class="tp-hidden">
+
+            <div class="att-status-banner att-status-banner--warn" id="attEligibilityBanner">
+              <div>
+                <div class="att-status-badge" id="attEligibilityTitle">CARREGANDO ASSIDUIDADE...</div>
+                <div class="att-status-sub" id="attEligibilitySub">Consultando seus registros de treinos de sábado, treinos da semana e estudos.</div>
+              </div>
+              <button type="button" class="tp-btn-outline" id="btnRefreshAttendance">Atualizar</button>
+            </div>
+
+            <!-- 3 Metas: Sábado 80% / Semana 50% / Estudos 75% -->
+            <div class="att-metrics-grid">
+              <article class="att-metric-card">
+                <div class="att-metric-head">
+                  <span class="att-metric-title">Treinos de Sábado</span>
+                  <span class="att-metric-min">Mínimo: 80%</span>
+                </div>
+                <div class="att-metric-pct" id="attSatPct">—</div>
+                <div class="att-bar-track">
+                  <div class="att-bar-fill att-bar-fill--ok" id="attSatBar" style="width:0%;"></div>
+                  <div class="att-bar-target" style="left:80%;" title="Meta mínima 80%"></div>
+                </div>
+                <div class="att-metric-foot">
+                  <span id="attSatCount">0 de 0 presenças</span>
+                  <span id="attSatFlag">—</span>
+                </div>
+              </article>
+
+              <article class="att-metric-card">
+                <div class="att-metric-head">
+                  <span class="att-metric-title">Treinos de Semana</span>
+                  <span class="att-metric-min">Mínimo: 50%</span>
+                </div>
+                <div class="att-metric-pct" id="attWkPct">—</div>
+                <div class="att-bar-track">
+                  <div class="att-bar-fill att-bar-fill--ok" id="attWkBar" style="width:0%;"></div>
+                  <div class="att-bar-target" style="left:50%;" title="Meta mínima 50%"></div>
+                </div>
+                <div class="att-metric-foot">
+                  <span id="attWkCount">0 de 0 presenças</span>
+                  <span id="attWkFlag">—</span>
+                </div>
+              </article>
+
+              <article class="att-metric-card">
+                <div class="att-metric-head">
+                  <span class="att-metric-title">Estudos</span>
+                  <span class="att-metric-min">Mínimo: 75%</span>
+                </div>
+                <div class="att-metric-pct" id="attStPct">—</div>
+                <div class="att-bar-track">
+                  <div class="att-bar-fill att-bar-fill--ok" id="attStBar" style="width:0%;"></div>
+                  <div class="att-bar-target" style="left:75%;" title="Meta mínima 75%"></div>
+                </div>
+                <div class="att-metric-foot">
+                  <span id="attStCount">0 de 0 presenças</span>
+                  <span id="attStFlag">—</span>
+                </div>
+              </article>
+            </div>
+
+            <!-- Calendário Mensal + Histórico -->
+            <div class="att-cal-layout">
+              <div class="att-cal-card">
+                <div class="att-cal-header">
+                  <button type="button" class="tp-btn-outline" id="btnAttCalPrev" style="padding:0.42rem 0.78rem;font-size:0.78rem;">←</button>
+                  <div class="att-cal-month" id="attCalMonthLabel">DEZ / 2026</div>
+                  <button type="button" class="tp-btn-outline" id="btnAttCalNext" style="padding:0.42rem 0.78rem;font-size:0.78rem;">→</button>
+                </div>
+                <div class="att-cal-grid" id="attCalGrid"></div>
+                <div class="att-legend">
+                  <span><i class="att-dot att-dot--present"></i> Presente</span>
+                  <span><i class="att-dot att-dot--absent"></i> Falta</span>
+                  <span><i class="att-dot att-dot--justified"></i> Justificada</span>
+                </div>
+              </div>
+
+              <div class="att-cal-card">
+                <div class="att-cal-header" style="margin-bottom:0.8rem;">
+                  <div class="att-cal-month" style="font-size:1.45rem;">HISTÓRICO DE TREINOS &amp; ESTUDOS</div>
+                </div>
+                <div class="tp-tx-list" id="attHistoryList">
+                  <div class="tp-empty">Nenhum treino registrado ainda.</div>
+                </div>
               </div>
             </div>
 
-            <button type="button" class="tp-btn-gold" id="btnTpDownloadPdf">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              <span>Baixar Prestação (PDF)</span>
-            </button>
           </div>
 
-          <!-- Banner de Privacidade + Saldo do Período -->
-          <div class="tp-privacy-banner">
-            <span>
-              <strong>Privacidade das atletas:</strong> as mensalidades aparecem apenas como <strong>Mensalidade Atleta</strong>, sem exposição de nomes individuais. Todas as saídas exibem sua destinação completa.
-            </span>
-            <span class="tp-period-result" id="tpPeriodResult">Resultado do período: R$ 0,00</span>
+          <!-- ==================== ABA 3: ESPAÇO DE ESTUDO (FASE 2) ==================== -->
+          <div id="tpPanelStudy" class="tp-hidden">
+            <div class="tp-coming-card">
+              <h3>ESPAÇO DE ESTUDO • EM IMPLANTAÇÃO (FASE 2)</h3>
+              <p>
+                Nossa área de membros estilo Netflix com materiais em PDF, apresentações táticas, gravações de aulas pelo YouTube e trilhas de estudo será liberada na próxima etapa!
+              </p>
+            </div>
           </div>
 
-          <!-- Lista de Movimentações -->
-          <div class="tp-tx-list" id="tpTxList">
-            <div class="tp-empty">Carregando movimentações financeiras...</div>
+          <!-- ==================== ABA 4: PLAYBOOKS (FASE 3) ==================== -->
+          <div id="tpPanelPlaybooks" class="tp-hidden">
+            <div class="tp-coming-card">
+              <h3>PLAYBOOKS OFICIAIS • EM IMPLANTAÇÃO (FASE 3)</h3>
+              <p>
+                As jogadas, formações oficiais e wristbands desenhadas pela Comissão Técnica no Portal do Coach aparecerão organizadas aqui para estudo do elenco.
+              </p>
+            </div>
           </div>
 
         </div>
@@ -294,7 +421,8 @@
         <ul class="footer-nav-list">
           <li><a href="index.html#calendario" class="footer-nav-link">Calendário 2027</a></li>
           <li><a href="#contato" class="footer-nav-link">Contato</a></li>
-          <li><a href="transparencia.html" class="footer-nav-link">Portal da Transparência</a></li>
+          <li><a href="transparencia.html" class="footer-nav-link">Portal da Atleta</a></li>
+          <li><a href="coach.html" class="footer-nav-link">Portal do Coach</a></li>
           <li><a href="admin.html" class="footer-nav-link">Painel Admin</a></li>
         </ul>
       </div>
@@ -332,12 +460,13 @@
     </div>
   </footer>
 
-  <!-- Bibliotecas e Módulos Financeiros -->
+  <!-- Bibliotecas e Módulos -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <script src="rifa-config.js"></script>
   <script src="finance-store.js"></script>
+  <script src="platform-store.js"></script>
   <script src="finance-pdf.js"></script>
   <script src="transparencia.js"></script>
 </body>

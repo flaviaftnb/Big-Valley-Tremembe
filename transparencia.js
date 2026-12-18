@@ -1,16 +1,25 @@
 /* ============================================================================
-   CONTROLADOR DO PORTAL DA TRANSPARÊNCIA - TREMEMBÉ BIG VALLEY
+   CONTROLADOR DO PORTAL DA ATLETA - TREMEMBÉ BIG VALLEY
+   - Transparência travada exclusivamente no mês atual (+ PDF do mês atual)
+   - Assiduidade de Treinos (Sábado 80% / Semana 50% / Estudos 75% -> Campeonatos)
+   - Calendário visual mensal de presenças
    ============================================================================ */
 
 (function () {
   const FS = window.FinanceStore;
+  const PS = window.PlatformStore;
   if (!FS) return;
 
+  const now = new Date();
   const state = {
     status: null,
-    selectedMonth: "",
+    activePortalTab: "transparency",
+    currentMonth: FS.utils.currentYearMonth(),
     activeFilter: "all",
-    report: null
+    report: null,
+    attendance: null,
+    calYear: now.getFullYear(),
+    calMonth: now.getMonth() // 0..11
   };
 
   /* === UTILITÁRIOS === */
@@ -47,6 +56,12 @@
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
 
+  const TYPE_LABELS = {
+    saturday: "Treino de Sábado",
+    weekday: "Treino de Semana",
+    study: "Estudo"
+  };
+
   /* === ELEMENTOS === */
   const authView = document.getElementById("tpAuthView");
   const statusView = document.getElementById("tpStatusView");
@@ -70,12 +85,6 @@
     authSuccess.classList.remove("show");
     authError.textContent = msg;
     authError.classList.add("show");
-  }
-
-  function showSuccess(msg) {
-    authError.classList.remove("show");
-    authSuccess.textContent = msg;
-    authSuccess.classList.add("show");
   }
 
   function showView(viewName) {
@@ -122,6 +131,26 @@
     });
   }
 
+  /* === ABAS INTERNAS DO PORTAL DA ATLETA === */
+  function switchPortalTab(tab) {
+    state.activePortalTab = tab;
+    document.querySelectorAll("[data-portaltab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.portaltab === tab);
+    });
+    document.getElementById("tpPanelTransparency").classList.toggle("tp-hidden", tab !== "transparency");
+    document.getElementById("tpPanelAttendance").classList.toggle("tp-hidden", tab !== "attendance");
+    document.getElementById("tpPanelStudy").classList.toggle("tp-hidden", tab !== "study");
+    document.getElementById("tpPanelPlaybooks").classList.toggle("tp-hidden", tab !== "playbooks");
+
+    if (tab === "attendance" && !state.attendance) {
+      loadAttendance();
+    }
+  }
+
+  document.querySelectorAll("[data-portaltab]").forEach((btn) => {
+    btn.addEventListener("click", () => switchPortalTab(btn.dataset.portaltab));
+  });
+
   /* === STATUS CARD === */
   function renderStatusView(statusType, customMsg) {
     const iconEl = document.getElementById("tpStatusIcon");
@@ -132,24 +161,28 @@
       iconEl.classList.add("tp-status-icon--rejected");
       iconEl.innerHTML = `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>`;
       titleEl.textContent = "ACESSO NÃO AUTORIZADO";
-      textEl.textContent = customMsg || "Sua solicitação de acesso não foi aprovada pela Diretoria. Caso seja atleta ativa do elenco, entre em contato com o Financeiro do Tremembé Big Valley.";
+      textEl.textContent = customMsg || "Sua solicitação de acesso não foi aprovada pela Diretoria. Caso faça parte do elenco ou comissão técnica, entre em contato com a Diretoria do Tremembé Big Valley.";
     } else {
       iconEl.classList.remove("tp-status-icon--rejected");
       iconEl.innerHTML = `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
       titleEl.textContent = "AGUARDANDO APROVAÇÃO DA DIRETORIA";
-      textEl.textContent = customMsg || "Seu cadastro no Portal da Transparência foi recebido com sucesso! Assim que a Diretoria aprovar seu acesso, você poderá acompanhar todas as entradas, saídas e o saldo em caixa por aqui.";
+      textEl.textContent = customMsg || "Seu cadastro no Portal foi recebido com sucesso! Assim que a Diretoria aprovar seu acesso, você poderá acompanhar tudo por aqui.";
     }
-
     showView("status");
   }
 
-  /* === CARREGAR RELATÓRIO DA TRANSPARÊNCIA === */
+  /* === ABA 1: TRANSPARÊNCIA (EXCLUSIVAMENTE MÊS ATUAL) === */
   async function loadReport() {
     const listEl = document.getElementById("tpTxList");
-    listEl.innerHTML = `<div class="tp-empty">Carregando movimentações financeiras...</div>`;
+    listEl.innerHTML = `<div class="tp-empty">Carregando movimentações do mês atual...</div>`;
 
     try {
-      const report = await FS.getTransparencyReport(state.selectedMonth || null);
+      const ym = FS.utils.currentYearMonth();
+      state.currentMonth = ym;
+      const report = await FS.getTransparencyReport(ym);
+      if (report && report.current_month) {
+        state.currentMonth = report.current_month;
+      }
       state.report = report;
       renderReport(report);
     } catch (err) {
@@ -158,6 +191,10 @@
   }
 
   function renderReport(report) {
+    const monthLabel = FS.utils.formatMonthLabel(state.currentMonth);
+    const pillEl = document.getElementById("tpCurrentMonthPill");
+    if (pillEl) pillEl.textContent = `Mês Vigente: ${monthLabel}`;
+
     const cash = Number(report.cash_balance || 0);
     const periodIncome = Number(report.period_income || 0);
     const periodExpense = Number(report.period_expense || 0);
@@ -174,16 +211,8 @@
 
     const resPrefix = periodBalance >= 0 ? "+" : "";
     const resEl = document.getElementById("tpPeriodResult");
-    resEl.textContent = `Resultado do período: ${resPrefix}${fmtMoney(periodBalance)}`;
+    resEl.textContent = `Resultado de ${monthLabel}: ${resPrefix}${fmtMoney(periodBalance)}`;
     resEl.style.color = periodBalance >= 0 ? "#4ADE80" : "#F87171";
-
-    // Popular meses disponíveis preservando a seleção atual
-    const selectEl = document.getElementById("tpMonthSelect");
-    const months = Array.isArray(report.months) ? report.months : [];
-    const currentVal = state.selectedMonth || "";
-    selectEl.innerHTML = `<option value="">Todos os períodos</option>` + months
-      .map((m) => `<option value="${esc(m)}" ${m === currentVal ? "selected" : ""}>${esc(FS.utils.formatMonthLabel(m))}</option>`)
-      .join("");
 
     renderTransactionsList();
   }
@@ -192,8 +221,11 @@
     const listEl = document.getElementById("tpTxList");
     const allTx = (state.report && Array.isArray(state.report.transactions)) ? state.report.transactions : [];
 
+    // Garantia extra no cliente: somente mês atual + ordem crescente de data
     const filtered = allTx
       .filter((t) => {
+        const refM = t.reference_month || String(t.transaction_date || "").slice(0, 7);
+        if (refM !== state.currentMonth) return false;
         if (state.activeFilter === "income") return t.type === "income";
         if (state.activeFilter === "expense") return t.type === "expense" && t.status === "paid";
         if (state.activeFilter === "pending") return t.status === "pending";
@@ -207,14 +239,13 @@
       });
 
     if (filtered.length === 0) {
-      listEl.innerHTML = `<div class="tp-empty">Nenhum lançamento encontrado para este filtro/período.</div>`;
+      listEl.innerHTML = `<div class="tp-empty">Nenhum lançamento encontrado em ${esc(FS.utils.formatMonthLabel(state.currentMonth))} para este filtro.</div>`;
       return;
     }
 
     listEl.innerHTML = filtered.map((t) => {
       const isIncome = t.type === "income";
       const isPending = t.status === "pending";
-      // Garantia extra no cliente (já anonimizado no Postgres): nunca exibir nome em mensalidade
       const isFee = isIncome && (t.is_athlete_fee || String(t.category || "").toLowerCase().includes("mensalidade"));
       const catLabel = isFee ? "Mensalidade Atleta" : (t.category || (isIncome ? "Entrada" : "Despesa"));
       const descLabel = isFee ? "Mensalidade Atleta" : (t.description || catLabel);
@@ -231,12 +262,8 @@
         : (isIncome ? "tp-tx-amount--income" : "tp-tx-amount--expense");
       const sign = isIncome ? "+" : "−";
 
-      const installmentTag = t.installment_total && Number(t.installment_total) > 1
+      const installmentTag = !isFee && t.installment_total && Number(t.installment_total) > 1
         ? `<span class="tp-tx-cat" style="background:rgba(255,255,255,0.08);color:#E5E5E5;">Parcela ${Number(t.installment_number)}/${Number(t.installment_total)}</span>`
-        : "";
-
-      const notesHtml = !isFee && t.notes
-        ? `<div class="tp-tx-notes">${esc(t.notes)}</div>`
         : "";
 
       return `
@@ -249,13 +276,177 @@
               ${installmentTag}
             </div>
             <div class="tp-tx-desc">${esc(descLabel)}</div>
-            ${notesHtml}
           </div>
           <div class="tp-tx-amount ${amountClass}">${sign} ${fmtMoney(t.amount)}</div>
         </article>
       `;
     }).join("");
   }
+
+  /* === ABA 2: ASSIDUIDADE DE TREINOS & APTIDÃO PARA CAMPEONATOS === */
+  async function loadAttendance() {
+    if (!PS) return;
+    try {
+      const data = await PS.getMyAttendanceDashboard();
+      state.attendance = data;
+      renderAttendance(data);
+    } catch (err) {
+      const banner = document.getElementById("attEligibilityBanner");
+      banner.className = "att-status-banner att-status-banner--warn";
+      document.getElementById("attEligibilityTitle").textContent = "ASSIDUIDADE INDISPONÍVEL";
+      document.getElementById("attEligibilitySub").textContent = err.message || "Erro ao consultar frequência.";
+    }
+  }
+
+  function renderMetric(prefix, obj) {
+    const total = Number(obj.total || 0);
+    const present = Number(obj.present || 0);
+    const pct = total > 0 ? Number(obj.pct || 0) : 0;
+    const minReq = Number(obj.min || 0);
+    const ok = Boolean(obj.ok);
+
+    const pctEl = document.getElementById(`att${prefix}Pct`);
+    const barEl = document.getElementById(`att${prefix}Bar`);
+    const cntEl = document.getElementById(`att${prefix}Count`);
+    const flgEl = document.getElementById(`att${prefix}Flag`);
+
+    pctEl.textContent = total > 0 ? `${pct}%` : "Sem registros";
+    pctEl.style.color = total === 0 ? "#A3A3A3" : (ok ? "#4ADE80" : "#F87171");
+    barEl.style.width = `${Math.min(100, pct)}%`;
+    barEl.className = `att-bar-fill ${ok ? "att-bar-fill--ok" : "att-bar-fill--no"}`;
+    cntEl.textContent = `${present} de ${total} presença(s)`;
+    flgEl.textContent = total === 0 ? "Aguardando chamadas" : (ok ? `Meta ${minReq}% atingida ✓` : `Abaixo de ${minReq}%`);
+    flgEl.style.color = total === 0 ? "#A3A3A3" : (ok ? "#4ADE80" : "#F87171");
+  }
+
+  function renderAttendance(data) {
+    const banner = document.getElementById("attEligibilityBanner");
+    const titleEl = document.getElementById("attEligibilityTitle");
+    const subEl = document.getElementById("attEligibilitySub");
+
+    if (!data || !data.linked) {
+      banner.className = "att-status-banner att-status-banner--warn";
+      titleEl.textContent = "CONTA AINDA NÃO VINCULADA AO ELENCO";
+      subEl.textContent = "Peça à Diretoria ou ao Coach para vincular sua conta ao seu cadastro de atleta no elenco para exibir seu histórico individual de presenças.";
+    } else if (!data.has_records) {
+      banner.className = "att-status-banner att-status-banner--warn";
+      titleEl.textContent = "AGUARDANDO REGISTROS DE TREINOS";
+      subEl.textContent = `Olá, ${data.athlete_name}! Assim que a Comissão Técnica lançar as chamadas de treinos e estudos, seu percentual e status para campeonatos aparecerão aqui.`;
+    } else if (data.eligible) {
+      banner.className = "att-status-banner att-status-banner--ok";
+      titleEl.textContent = "APTA PARA CAMPEONATOS ✓";
+      subEl.textContent = `Parabéns, ${data.athlete_name}! Você está cumprindo todas as metas de assiduidade exigidas (Sábado ≥ 80%, Semana ≥ 50% e Estudos ≥ 75%).`;
+    } else {
+      const missing = [];
+      if (!data.saturday.ok) missing.push(`Sábado (${data.saturday.pct}% / mín. 80%)`);
+      if (!data.weekday.ok) missing.push(`Semana (${data.weekday.pct}% / mín. 50%)`);
+      if (!data.study.ok) missing.push(`Estudos (${data.study.pct}% / mín. 75%)`);
+      banner.className = "att-status-banner att-status-banner--no";
+      titleEl.textContent = "NÃO APTA PARA CAMPEONATOS NO MOMENTO";
+      subEl.textContent = `Atenção, ${data.athlete_name}: é necessário atingir a meta em ${missing.join(", ")} para estar apta à convocação.`;
+    }
+
+    renderMetric("Sat", (data && data.saturday) || { present: 0, total: 0, pct: 0, min: 80, ok: true });
+    renderMetric("Wk",  (data && data.weekday)  || { present: 0, total: 0, pct: 0, min: 50, ok: true });
+    renderMetric("St",  (data && data.study)    || { present: 0, total: 0, pct: 0, min: 75, ok: true });
+
+    renderAttendanceCalendar();
+    renderAttendanceHistory();
+  }
+
+  function renderAttendanceCalendar() {
+    const grid = document.getElementById("attCalGrid");
+    const label = document.getElementById("attCalMonthLabel");
+    if (!grid || !label) return;
+
+    const monthsPT = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
+    label.textContent = `${monthsPT[state.calMonth]} / ${state.calYear}`;
+
+    const sessions = (state.attendance && Array.isArray(state.attendance.sessions)) ? state.attendance.sessions : [];
+    const byDate = new Map();
+    sessions.forEach((s) => {
+      const key = String(s.session_date || "").slice(0, 10);
+      if (!byDate.has(key)) byDate.set(key, []);
+      byDate.get(key).push(s);
+    });
+
+    const firstDow = new Date(state.calYear, state.calMonth, 1).getDay();
+    const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+    const todayIso = FS.utils.todayISO();
+
+    const dows = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
+    let html = dows.map((d) => `<div class="att-cal-dow">${d}</div>`).join("");
+
+    for (let i = 0; i < firstDow; i++) {
+      html += `<div class="att-cal-day att-cal-day--empty"></div>`;
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const iso = `${state.calYear}-${String(state.calMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const list = byDate.get(iso) || [];
+      const isToday = iso === todayIso;
+      const dots = list.map((s) => {
+        const st = s.status || "unmarked";
+        const tip = `${TYPE_LABELS[s.session_type] || s.session_type}${s.title ? " - " + s.title : ""}: ${st === "present" ? "Presente" : st === "absent" ? "Falta" : st === "justified" ? "Justificada" : "Sem chamada"}`;
+        return `<span class="att-dot att-dot--${esc(st)}" title="${esc(tip)}"></span>`;
+      }).join("");
+
+      html += `
+        <div class="att-cal-day ${isToday ? "att-cal-day--today" : ""}">
+          <span>${day}</span>
+          <div class="att-cal-dots">${dots}</div>
+        </div>
+      `;
+    }
+    grid.innerHTML = html;
+  }
+
+  function renderAttendanceHistory() {
+    const listEl = document.getElementById("attHistoryList");
+    if (!listEl) return;
+    const sessions = (state.attendance && Array.isArray(state.attendance.sessions)) ? state.attendance.sessions : [];
+    const marked = sessions.filter((s) => s.status && s.status !== "unmarked");
+
+    if (marked.length === 0) {
+      listEl.innerHTML = `<div class="tp-empty">Nenhuma chamada registrada para você ainda.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = marked.map((s) => {
+      const st = s.status;
+      const badgeCls = st === "present" ? "tp-tx-badge--income" : st === "justified" ? "tp-tx-badge--pending" : "tp-tx-badge--expense";
+      const badgeTxt = st === "present" ? "Presente" : st === "justified" ? "Justificada" : "Falta";
+      const cardMod = st === "present" ? "" : st === "justified" ? "tp-tx-card--pending" : "tp-tx-card--expense";
+
+      return `
+        <article class="tp-tx-card ${cardMod}" style="padding:0.85rem 1rem;">
+          <div class="tp-tx-main">
+            <div class="tp-tx-top">
+              <span class="tp-tx-date">${esc(fmtDate(s.session_date))}</span>
+              <span class="tp-tx-cat">${esc(TYPE_LABELS[s.session_type] || s.session_type)}</span>
+              <span class="tp-tx-badge ${badgeCls}">${badgeTxt}</span>
+            </div>
+            ${s.title ? `<div class="tp-tx-desc" style="font-size:0.88rem;">${esc(s.title)}</div>` : ""}
+            ${s.notes ? `<div class="tp-tx-notes">${esc(s.notes)}</div>` : ""}
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  document.getElementById("btnAttCalPrev").addEventListener("click", () => {
+    state.calMonth--;
+    if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+    renderAttendanceCalendar();
+  });
+
+  document.getElementById("btnAttCalNext").addEventListener("click", () => {
+    state.calMonth++;
+    if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+    renderAttendanceCalendar();
+  });
+
+  document.getElementById("btnRefreshAttendance").addEventListener("click", loadAttendance);
 
   /* === VERIFICAR SESSÃO E STATUS === */
   async function syncSession() {
@@ -276,18 +467,30 @@
 
         const rolePill = document.getElementById("tpUserRolePill");
         const adminBtn = document.getElementById("tpAdminShortcut");
+        const coachBtn = document.getElementById("tpCoachShortcut");
+
         if (info.is_admin) {
           rolePill.textContent = "Diretoria / Admin";
           rolePill.classList.add("tp-role-pill--admin");
           adminBtn.classList.remove("tp-hidden");
+          coachBtn.classList.remove("tp-hidden");
+        } else if (info.is_coach || info.role === "coach") {
+          rolePill.textContent = "Coach / Comissão Técnica";
+          rolePill.classList.add("tp-role-pill--admin");
+          adminBtn.classList.add("tp-hidden");
+          coachBtn.classList.remove("tp-hidden");
         } else {
           rolePill.textContent = "Atleta Aprovada";
           rolePill.classList.remove("tp-role-pill--admin");
           adminBtn.classList.add("tp-hidden");
+          coachBtn.classList.add("tp-hidden");
         }
 
         showView("dashboard");
         await loadReport();
+        if (state.activePortalTab === "attendance") {
+          await loadAttendance();
+        }
         return;
       }
 
@@ -324,11 +527,12 @@
     }
   });
 
-  /* === CRIAR CONTA (ATLETA) === */
+  /* === CRIAR CONTA (ATLETA OU COACH) === */
   signupForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     clearAlerts();
 
+    const requestedRole = document.getElementById("tpSignRole").value || "athlete";
     const fullName = document.getElementById("tpSignName").value.trim();
     const email = document.getElementById("tpSignEmail").value.trim();
     const whatsapp = document.getElementById("tpSignWhatsapp").value.trim();
@@ -344,15 +548,18 @@
     btn.disabled = true;
     btn.querySelector("span").textContent = "Enviando cadastro...";
     try {
-      const res = await FS.athleteSignUp({ fullName, email, whatsapp, password });
+      const res = PS
+        ? await PS.portalSignUp({ fullName, email, whatsapp, password, requestedRole })
+        : await FS.athleteSignUp({ fullName, email, whatsapp, password });
       signupForm.reset();
 
       if (res && res.session) {
         await syncSession();
       } else {
+        const label = requestedRole === "coach" ? "Coach" : "Atleta";
         renderStatusView(
           "pending",
-          `Cadastro de ${fullName} enviado com sucesso! A Diretoria do Tremembé Big Valley já recebeu sua solicitação. Assim que for aprovada, entre usando seu e-mail e senha.`
+          `Cadastro de ${fullName} (${label}) enviado com sucesso! A Diretoria do Tremembé Big Valley já recebeu sua solicitação. Assim que for aprovada, entre usando seu e-mail e senha.`
         );
       }
     } catch (err) {
@@ -363,11 +570,11 @@
     }
   });
 
-  /* === LOGOUT & ATUALIZAR STATUS === */
+  /* === LOGOUT & STATUS === */
   async function doLogout() {
     await FS.athleteSignOut();
     state.report = null;
-    state.selectedMonth = "";
+    state.attendance = null;
     state.activeFilter = "all";
     clearAlerts();
     showView("auth");
@@ -378,12 +585,7 @@
   document.getElementById("btnTpStatusLogout").addEventListener("click", doLogout);
   document.getElementById("btnTpRefreshStatus").addEventListener("click", syncSession);
 
-  /* === FILTROS, MÊS E PDF === */
-  document.getElementById("tpMonthSelect").addEventListener("change", (e) => {
-    state.selectedMonth = e.target.value;
-    loadReport();
-  });
-
+  /* === FILTROS E PDF (SOMENTE MÊS ATUAL) === */
   document.querySelectorAll(".tp-pill").forEach((pill) => {
     pill.addEventListener("click", () => {
       document.querySelectorAll(".tp-pill").forEach((p) => p.classList.remove("active"));
@@ -395,9 +597,11 @@
 
   document.getElementById("btnTpDownloadPdf").addEventListener("click", () => {
     if (!state.report) return;
-    const periodLabel = state.selectedMonth
-      ? FS.utils.formatMonthLabel(state.selectedMonth)
-      : "Todos os periodos";
+    const periodLabel = FS.utils.formatMonthLabel(state.currentMonth);
+    const currentMonthTx = (state.report.transactions || []).filter((t) => {
+      const refM = t.reference_month || String(t.transaction_date || "").slice(0, 7);
+      return refM === state.currentMonth;
+    });
 
     window.exportFinancePDF({
       periodLabel,
@@ -405,11 +609,10 @@
       periodIncome: state.report.period_income,
       periodExpense: state.report.period_expense,
       pendingExpenses: state.report.pending_expenses,
-      transactions: state.report.transactions || [],
+      transactions: currentMonthTx,
       anonymizeAthletes: true
     });
   });
 
-  // Inicializa
   syncSession();
 })();

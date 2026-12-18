@@ -1,0 +1,211 @@
+/* ============================================================================
+   PORTAL DO COACH - TREMEMBÉ BIG VALLEY
+   Identidade visual: #0A0A0A, #D4A017, Bebas Neue + Montserrat
+   ============================================================================ */
+
+.coach-grid-2 {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.coach-card {
+  background: var(--tp-card);
+  border: 1px solid var(--tp-border);
+  border-radius: 16px;
+  padding: 1.3rem;
+}
+
+.coach-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.coach-card-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.65rem;
+  letter-spacing: 0.04em;
+  color: var(--tp-gold-bright);
+  margin: 0;
+}
+
+.coach-session-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-height: 540px;
+  overflow-y: auto;
+}
+
+.coach-session-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 12px;
+  background: #0F0F0F;
+  border: 1px solid var(--tp-border);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.coach-session-item:hover {
+  border-color: rgba(212, 160, 23, 0.45);
+}
+
+.coach-session-item.active {
+  background: rgba(212, 160, 23, 0.12);
+  border-color: var(--tp-gold);
+}
+
+.coach-roll-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  background: #0F0F0F;
+  border: 1px solid var(--tp-border);
+}
+
+.coach-roll-name {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--tp-white);
+}
+
+.coach-roll-sub {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.74rem;
+  color: var(--tp-muted);
+}
+
+.coach-status-group {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.coach-st-btn {
+  padding: 0.44rem 0.78rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--tp-muted);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.coach-st-btn.active-present {
+  background: rgba(34, 197, 94, 0.22);
+  border-color: #22C55E;
+  color: #4ADE80;
+}
+
+.coach-st-btn.active-absent {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: #EF4444;
+  color: #F87171;
+}
+
+.coach-st-btn.active-justified {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: #F59E0B;
+  color: #FBBF24;
+}
+
+.coach-roster-pills {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-top: 0.4rem;
+}
+
+.coach-mini-pill {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.18rem 0.55rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #D4D4D4;
+}
+
+.coach-mini-pill--ok {
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ADE80;
+}
+
+.coach-mini-pill--no {
+  background: rgba(239, 68, 68, 0.15);
+  color: #F87171;
+}
+
+/* MODAL REUTILIZÁVEL NO PORTAL COACH */
+.coach-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(5px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.coach-modal-backdrop.open {
+  display: flex;
+}
+
+.coach-modal {
+  position: relative;
+  width: 100%;
+  max-width: 580px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #141414;
+  border: 1px solid rgba(212, 160, 23, 0.35);
+  border-radius: 18px;
+  padding: 1.8rem 1.6rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.coach-modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.coach-modal-close:hover {
+  border-color: var(--tp-gold);
+  color: var(--tp-gold);
+}
+
+@media (max-width: 960px) {
+  .coach-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}

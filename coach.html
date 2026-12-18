@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal do Coach | Tremembé Big Valley</title>
+  <meta name="description" content="Portal do Coach e Comissão Técnica do Tremembé Big Valley: Cadastro de Atletas, Controle de Frequência, Espaço de Estudo, Criador de Jogadas e Vídeo.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="transparencia.css">
+  <link rel="stylesheet" href="coach.css">
+</head>
+<body>
+
+  <!-- HEADER OFICIAL -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="header-brand" aria-label="Início Tremembé Big Valley">
+        <img src="assets/carcara-dourado.png" alt="Símbolo Carcará Tremembé Big Valley" class="brand-logo">
+      </a>
+
+      <button class="mobile-toggle" aria-label="Abrir Menu" id="mobileToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="header-nav" id="headerNav">
+        <ul class="nav-list">
+          <li class="nav-item"><a href="index.html#historia" class="nav-link">NOSSA HISTÓRIA</a></li>
+          <li class="nav-separator" aria-hidden="true">|</li>
+          <li class="nav-item"><a href="faca-parte.html" class="nav-link">EQUIPE</a></li>
+          <li class="nav-separator" aria-hidden="true">|</li>
+          <li class="nav-item"><a href="index.html#patrocinio" class="nav-link">PARCERIA</a></li>
+          <li class="nav-separator" aria-hidden="true">|</li>
+          <li class="nav-item"><a href="index.html#noticias" class="nav-link">NOTÍCIAS</a></li>
+          <li class="nav-separator" aria-hidden="true">|</li>
+          <li class="nav-item"><a href="#contato" class="nav-link">CONTATO</a></li>
+          <li class="nav-separator" aria-hidden="true">|</li>
+          <li class="nav-item nav-item-tooltip">
+            <a href="#loja" class="nav-link nav-link-highlight">LOJA</a>
+            <span class="nav-tooltip" role="tooltip">Em breve</span>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="header-social-block">
+        <span class="hashtag-tagline">#CARCARÁDOVALE</span>
+        <div class="social-links">
+          <a href="https://www.instagram.com/bigvalleytremembe/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Instagram Big Valley">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="tp-main">
+
+    <!-- HERO -->
+    <section class="tp-hero">
+      <div class="tp-container">
+        <span class="tp-eyebrow">COMISSÃO TÉCNICA • TREMEMBÉ BIG VALLEY</span>
+        <h1 class="tp-title">PORTAL DO <span>COACH</span></h1>
+        <p class="tp-subtitle">
+          Gestão do elenco com geração automática de mensalidades (R$ 50,00/mês), controle de frequência para campeonatos, área de estudos, criação de jogadas e análise de vídeo.
+        </p>
+      </div>
+    </section>
+
+    <section class="tp-section">
+      <div class="tp-container">
+
+        <!-- VIEW 1: LOGIN / SOLICITAR ACESSO COACH -->
+        <div id="coachAuthView">
+          <div class="tp-auth-card">
+            <div class="tp-auth-tabs" role="tablist">
+              <button type="button" class="tp-auth-tab active" id="coachTabLogin">Entrar (Coach / Admin)</button>
+              <button type="button" class="tp-auth-tab" id="coachTabSignup">Criar Conta Coach</button>
+            </div>
+
+            <div class="tp-alert tp-alert--error" id="coachAuthError" role="alert"></div>
+            <div class="tp-alert tp-alert--success" id="coachAuthSuccess" role="status"></div>
+
+            <form id="coachLoginForm">
+              <h2 class="tp-form-title">ACESSO COMISSÃO TÉCNICA</h2>
+              <p class="tp-form-desc">Entre com seu e-mail de Coach aprovado ou conta de Diretoria/Admin.</p>
+
+              <div class="tp-field">
+                <label for="coachLoginEmail">E-mail *</label>
+                <input type="email" id="coachLoginEmail" class="tp-input" placeholder="coach@bigvalley.com" autocomplete="email" required>
+              </div>
+              <div class="tp-field">
+                <label for="coachLoginPassword">Senha *</label>
+                <input type="password" id="coachLoginPassword" class="tp-input" placeholder="••••••••" autocomplete="current-password" required>
+              </div>
+              <button type="submit" class="tp-btn-gold" id="btnCoachLogin" style="width:100%;">
+                <span>Entrar no Portal do Coach</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </form>
+
+            <form id="coachSignupForm" class="tp-hidden">
+              <h2 class="tp-form-title">SOLICITAR CONTA DE COACH</h2>
+              <p class="tp-form-desc">Crie seu login de Comissão Técnica. A Diretoria aprovará seu perfil no Painel Admin.</p>
+
+              <div class="tp-field">
+                <label for="coachSignName">Nome Completo *</label>
+                <input type="text" id="coachSignName" class="tp-input" placeholder="Nome do Coach" required>
+              </div>
+              <div class="tp-field-grid">
+                <div class="tp-field">
+                  <label for="coachSignEmail">E-mail *</label>
+                  <input type="email" id="coachSignEmail" class="tp-input" placeholder="seuemail@exemplo.com" required>
+                </div>
+                <div class="tp-field">
+                  <label for="coachSignWhatsapp">WhatsApp *</label>
+                  <input type="text" id="coachSignWhatsapp" class="tp-input" placeholder="(12) 99999-9999" maxlength="15" required>
+                </div>
+              </div>
+              <div class="tp-field-grid">
+                <div class="tp-field">
+                  <label for="coachSignPassword">Senha (mín. 6 caracteres) *</label>
+                  <input type="password" id="coachSignPassword" class="tp-input" minlength="6" required>
+                </div>
+                <div class="tp-field">
+                  <label for="coachSignPasswordConfirm">Confirmar Senha *</label>
+                  <input type="password" id="coachSignPasswordConfirm" class="tp-input" minlength="6" required>
+                </div>
+              </div>
+              <button type="submit" class="tp-btn-gold" id="btnCoachSignup" style="width:100%;">
+                <span>Solicitar Acesso Coach</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- VIEW 2: STATUS PENDENTE / SEM PERMISSÃO DE COACH -->
+        <div id="coachStatusView" class="tp-hidden">
+          <div class="tp-status-card">
+            <div class="tp-status-icon" id="coachStatusIcon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <h2 class="tp-status-title" id="coachStatusTitle">AGUARDANDO APROVAÇÃO</h2>
+            <p class="tp-status-text" id="coachStatusText">
+              Sua conta de Coach está aguardando aprovação da Diretoria no Painel Admin.
+            </p>
+            <div class="tp-status-actions">
+              <a href="transparencia.html" class="tp-btn-outline">Ir para Portal da Atleta</a>
+              <button type="button" class="tp-btn-gold" id="btnCoachRefreshStatus">Verificar Novamente</button>
+              <button type="button" class="tp-btn-outline" id="btnCoachStatusLogout">Sair</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: DASHBOARD DO COACH -->
+        <div id="coachDashboardView" class="tp-hidden">
+
+          <!-- Barra Superior -->
+          <div class="tp-user-bar">
+            <div class="tp-user-info">
+              <div class="tp-avatar" id="coachUserAvatar">BV</div>
+              <div>
+                <div class="tp-user-name" id="coachUserName">Comissão Técnica</div>
+                <div class="tp-user-meta">
+                  <span id="coachUserEmail">—</span>
+                  <span class="tp-role-pill tp-role-pill--admin" id="coachRolePill">Coach</span>
+                </div>
+              </div>
+            </div>
+            <div class="tp-user-actions">
+              <a href="transparencia.html" class="tp-btn-outline">Portal Atleta ↗</a>
+              <a href="admin.html" class="tp-btn-outline tp-hidden" id="coachAdminShortcut">Painel Admin ↗</a>
+              <button type="button" class="tp-btn-outline" id="btnCoachLogout">Sair</button>
+            </div>
+          </div>
+
+          <div class="tp-alert tp-alert--success" id="coachFlashSuccess" role="status"></div>
+
+          <!-- KPIs do Elenco -->
+          <div class="tp-kpi-grid">
+            <article class="tp-kpi-card tp-kpi-card--gold">
+              <div class="tp-kpi-label">Atletas Ativas</div>
+              <div class="tp-kpi-value tp-kpi-value--gold" id="ckpiActive">0</div>
+              <div class="tp-kpi-sub" id="ckpiTotalSub">0 no elenco total</div>
+            </article>
+            <article class="tp-kpi-card">
+              <div class="tp-kpi-label">Aptas p/ Campeonatos</div>
+              <div class="tp-kpi-value tp-kpi-value--green" id="ckpiEligible">0</div>
+              <div class="tp-kpi-sub">Sáb ≥80% • Sem ≥50% • Est ≥75%</div>
+            </article>
+            <article class="tp-kpi-card">
+              <div class="tp-kpi-label">Abaixo da Meta</div>
+              <div class="tp-kpi-value tp-kpi-value--red" id="ckpiNotEligible">0</div>
+              <div class="tp-kpi-sub">Precisam recuperar frequência</div>
+            </article>
+            <article class="tp-kpi-card">
+              <div class="tp-kpi-label">Treinos &amp; Estudos</div>
+              <div class="tp-kpi-value tp-kpi-value--amber" id="ckpiSessions">0</div>
+              <div class="tp-kpi-sub" id="ckpiSessionsSub">0 sáb • 0 sem • 0 est</div>
+            </article>
+          </div>
+
+          <!-- Abas do Portal do Coach -->
+          <div class="tp-portal-tabs" role="tablist">
+            <button type="button" class="tp-portal-tab active" data-coachtab="roster">Elenco &amp; Cadastro</button>
+            <button type="button" class="tp-portal-tab" data-coachtab="attendance">Frequência &amp; Chamada</button>
+            <button type="button" class="tp-portal-tab" data-coachtab="study">Espaço de Estudo</button>
+            <button type="button" class="tp-portal-tab" data-coachtab="playbook">Jogadas &amp; Wrist</button>
+            <button type="button" class="tp-portal-tab" data-coachtab="video">Estúdio de Vídeo</button>
+          </div>
+
+          <!-- ==================== ABA 1: ELENCO & CADASTRO DE ATLETAS ==================== -->
+          <section id="coachPanelRoster">
+            <div class="tp-toolbar">
+              <div class="tp-toolbar-left">
+                <input type="search" id="coachRosterSearch" class="tp-input" style="max-width:300px;padding:0.55rem 0.9rem;font-size:0.84rem;" placeholder="Buscar atleta por nome ou posição...">
+                <button type="button" class="tp-pill active" data-rfilter="all">Todas</button>
+                <button type="button" class="tp-pill" data-rfilter="eligible">Aptas ✓</button>
+                <button type="button" class="tp-pill" data-rfilter="not_eligible">Abaixo da Meta</button>
+              </div>
+              <button type="button" class="tp-btn-gold" id="btnCoachNewAthlete">+ Cadastrar Nova Atleta</button>
+            </div>
+
+            <div class="tp-privacy-banner">
+              <span>
+                <strong>Mensalidade automática:</strong> ao cadastrar uma nova atleta por aqui, o sistema gera automaticamente <strong>12 mensalidades de R$ 50,00 (vencimento dia 10)</strong> no Financeiro da Diretoria.
+              </span>
+            </div>
+
+            <div class="tp-tx-list" id="coachRosterList">
+              <div class="tp-empty">Carregando elenco...</div>
+            </div>
+          </section>
+
+          <!-- ==================== ABA 2: FREQUÊNCIA & CHAMADA ==================== -->
+          <section id="coachPanelAttendance" class="tp-hidden">
+            <div class="tp-toolbar">
+              <div class="tp-toolbar-left">
+                <button type="button" class="tp-pill active" data-sfilter="all">Todas as Sessões</button>
+                <button type="button" class="tp-pill" data-sfilter="saturday">Sábado (80%)</button>
+                <button type="button" class="tp-pill" data-sfilter="weekday">Semana (50%)</button>
+                <button type="button" class="tp-pill" data-sfilter="study">Estudos (75%)</button>
+              </div>
+              <button type="button" class="tp-btn-gold" id="btnCoachNewSession">+ Nova Chamada (Treino / Estudo)</button>
+            </div>
+
+            <div class="coach-grid-2">
+              <!-- Coluna Esquerda: Lista de Sessões -->
+              <div class="coach-card">
+                <div class="coach-card-head">
+                  <h2 class="coach-card-title">SESSÕES REGISTRADAS</h2>
+                </div>
+                <div class="coach-session-list" id="coachSessionsList">
+                  <div class="tp-empty">Nenhuma sessão criada ainda.</div>
+                </div>
+              </div>
+
+              <!-- Coluna Direita: Lista de Chamada da Sessão Selecionada -->
+              <div class="coach-card">
+                <div class="coach-card-head">
+                  <div>
+                    <h2 class="coach-card-title" id="coachRollTitle">SELECIONE OU CRIE UMA SESSÃO</h2>
+                    <div style="font-size:0.8rem;color:var(--tp-muted);margin-top:0.2rem;" id="coachRollSub">Clique em uma data à esquerda ou crie uma nova chamada para marcar a presença das atletas.</div>
+                  </div>
+                  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;" id="coachRollActions" class="tp-hidden">
+                    <button type="button" class="tp-btn-outline" id="btnMarkAllPresent" style="padding:0.55rem 0.9rem;font-size:0.75rem;">Todas Presentes</button>
+                    <button type="button" class="tp-btn-gold" id="btnSaveRollCall" style="padding:0.55rem 1rem;font-size:0.78rem;">Salvar Chamada →</button>
+                  </div>
+                </div>
+                <div class="tp-tx-list" id="coachRollList">
+                  <div class="tp-empty">Nenhuma sessão selecionada.</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== ABAS PREPARADAS (FASES 2, 3 E 4) ==================== -->
+          <section id="coachPanelStudy" class="tp-hidden">
+            <div class="tp-coming-card">
+              <h3>ESPAÇO DE ESTUDO NETFLIX • FASE 2</h3>
+              <p>Na Fase 2 você poderá publicar aqui PDFs, apresentações, gravações do YouTube e playbooks organizados por módulos que aparecem instantaneamente no Portal da Atleta.</p>
+            </div>
+          </section>
+
+          <section id="coachPanelPlaybook" class="tp-hidden">
+            <div class="tp-coming-card">
+              <h3>CRIADOR DE JOGADAS, FORMAÇÕES &amp; WRIST • FASE 3</h3>
+              <p>Na Fase 3 teremos o quadro tático padronizado (nomes, cores e espessuras fixas), biblioteca de formações, exportação em JPEG com tamanho personalizado e gerador de Wristbands para impressão.</p>
+            </div>
+          </section>
+
+          <section id="coachPanelVideo" class="tp-hidden">
+            <div class="tp-coming-card">
+              <h3>ESTÚDIO DE VÍDEO &amp; TELESTRATOR • FASE 4</h3>
+              <p>Na Fase 4 teremos a ferramenta para abrir vídeos do YouTube ou arquivos locais (.mp4/.webm), desenhar análises táticas por cima do vídeo e juntar/compilar vídeos locais para exportar.</p>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: CADASTRAR / EDITAR ATLETA (COM MENSALIDADE AUTOMÁTICA R$ 50/MÊS) -->
+  <div class="coach-modal-backdrop" id="coachAthleteModal" role="dialog" aria-modal="true">
+    <div class="coach-modal">
+      <button type="button" class="coach-modal-close" id="closeCoachAthleteModal" aria-label="Fechar">&times;</button>
+      <h3 class="tp-form-title" id="coachAthleteModalTitle" style="margin-bottom:0.85rem;">CADASTRAR NOVA ATLETA</h3>
+      <div class="tp-alert tp-alert--error" id="coachAthleteError"></div>
+
+      <form id="coachAthleteForm">
+        <input type="hidden" id="caEditId">
+        <div class="tp-field">
+          <label for="caName">Nome Completo da Atleta *</label>
+          <input type="text" id="caName" class="tp-input" placeholder="Nome completo" required>
+        </div>
+
+        <div class="tp-field-grid">
+          <div class="tp-field">
+            <label for="caWhatsapp">WhatsApp</label>
+            <input type="text" id="caWhatsapp" class="tp-input" placeholder="(12) 99999-9999" maxlength="15">
+          </div>
+          <div class="tp-field">
+            <label for="caEmail">E-mail (para vincular ao Portal)</label>
+            <input type="email" id="caEmail" class="tp-input" placeholder="atleta@exemplo.com">
+          </div>
+        </div>
+
+        <div class="tp-field-grid">
+          <div class="tp-field">
+            <label for="caPosition">Posição</label>
+            <input type="text" id="caPosition" class="tp-input" placeholder="Ex.: QB, WR, Rusher, DB, Center">
+          </div>
+          <div class="tp-field">
+            <label for="caJersey">Número da Jersey</label>
+            <input type="text" id="caJersey" class="tp-input" placeholder="Ex.: 10" maxlength="4">
+          </div>
+        </div>
+
+        <div class="tp-field-grid">
+          <div class="tp-field">
+            <label for="caFee">Mensalidade Padrão (R$) *</label>
+            <input type="number" id="caFee" class="tp-input" value="50.00" step="0.50" min="1" required>
+          </div>
+          <div class="tp-field">
+            <label for="caDueDay">Dia de Vencimento *</label>
+            <input type="number" id="caDueDay" class="tp-input" value="10" min="1" max="28" required>
+          </div>
+        </div>
+
+        <div id="caAutoFeeBox" class="tp-note-box" style="margin-top:0;margin-bottom:1rem;">
+          <div class="tp-field-grid" style="margin-bottom:0.4rem;">
+            <div class="tp-field" style="margin-bottom:0;">
+              <label for="caStartMonth">Iniciar mensalidades em</label>
+              <input type="month" id="caStartMonth" class="tp-input">
+            </div>
+            <div class="tp-field" style="margin-bottom:0;">
+              <label for="caMonthsCount">Gerar automaticamente</label>
+              <select id="caMonthsCount" class="tp-select">
+                <option value="12" selected>12 meses (R$ 50,00 / mês)</option>
+                <option value="6">6 meses</option>
+                <option value="3">3 meses</option>
+                <option value="1">Apenas 1 mês</option>
+              </select>
+            </div>
+          </div>
+          <small>As mensalidades serão lançadas automaticamente no Financeiro da Diretoria no dia 10 de cada mês.</small>
+        </div>
+
+        <div class="tp-field tp-hidden" id="caActiveField">
+          <label for="caActive">Situação no Elenco</label>
+          <select id="caActive" class="tp-select">
+            <option value="true">Ativa</option>
+            <option value="false">Inativa / Afastada</option>
+          </select>
+        </div>
+
+        <button type="submit" class="tp-btn-gold" id="btnSaveCoachAthlete" style="width:100%;">
+          <span>Salvar e Gerar Mensalidades →</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NOVA SESSÃO DE TREINO / ESTUDO -->
+  <div class="coach-modal-backdrop" id="coachSessionModal" role="dialog" aria-modal="true">
+    <div class="coach-modal" style="max-width:500px;">
+      <button type="button" class="coach-modal-close" id="closeCoachSessionModal" aria-label="Fechar">&times;</button>
+      <h3 class="tp-form-title" style="margin-bottom:0.85rem;">NOVA CHAMADA DE TREINO / ESTUDO</h3>
+      <div class="tp-alert tp-alert--error" id="coachSessionError"></div>
+
+      <form id="coachSessionForm">
+        <div class="tp-field-grid">
+          <div class="tp-field">
+            <label for="csDate">Data *</label>
+            <input type="date" id="csDate" class="tp-input" required>
+          </div>
+          <div class="tp-field">
+            <label for="csType">Categoria (Regra de Meta) *</label>
+            <select id="csType" class="tp-select" required>
+              <option value="saturday">Treino de Sábado (mín. 80%)</option>
+              <option value="weekday">Treino de Semana (mín. 50%)</option>
+              <option value="study">Estudo (mín. 75%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tp-field">
+          <label for="csTitle">Tema / Descrição (opcional)</label>
+          <input type="text" id="csTitle" class="tp-input" placeholder="Ex.: Treino tático ataque, Estudo defesa zona...">
+        </div>
+
+        <button type="submit" class="tp-btn-gold" id="btnSaveCoachSession" style="width:100%;">
+          <span>Criar Sessão e Abrir Chamada →</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- RODAPÉ OFICIAL -->
+  <footer class="site-footer-section" id="rodape">
+    <div class="footer-container">
+      <div class="footer-col footer-col-shield">
+        <a href="index.html" class="footer-shield-link" aria-label="Início Tremembé Big Valley">
+          <img src="assets/Logotipo.png" alt="Escudo Tremembé Big Valley" class="footer-shield-img">
+        </a>
+      </div>
+
+      <div class="footer-col footer-col-nav">
+        <ul class="footer-nav-list">
+          <li><a href="index.html" class="footer-nav-link">Início</a></li>
+          <li><a href="index.html#historia" class="footer-nav-link">Nossa História</a></li>
+          <li><a href="faca-parte.html" class="footer-nav-link">Faça Parte</a></li>
+          <li><a href="index.html#patrocinio" class="footer-nav-link">Parceria</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col footer-col-nav">
+        <ul class="footer-nav-list">
+          <li><a href="index.html#calendario" class="footer-nav-link">Calendário 2027</a></li>
+          <li><a href="#contato" class="footer-nav-link">Contato</a></li>
+          <li><a href="transparencia.html" class="footer-nav-link">Portal da Atleta</a></li>
+          <li><a href="coach.html" class="footer-nav-link">Portal do Coach</a></li>
+          <li><a href="admin.html" class="footer-nav-link">Painel Admin</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col footer-col-brand" id="contato">
+        <div class="footer-brand-top-stack">
+          <span class="footer-hashtag">#CarcaráDoVale</span>
+          <div class="footer-contact-links">
+            <a href="https://www.instagram.com/bigvalleytremembe/" target="_blank" rel="noopener noreferrer" class="footer-insta-handle">
+              <svg class="footer-insta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+              <span>@bigvalleytremembe</span>
+            </a>
+            <a href="mailto:bigvalleytremembe@gmail.com" class="footer-email-handle">
+              <svg class="footer-email-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+              <span>bigvalleytremembe@gmail.com</span>
+            </a>
+          </div>
+        </div>
+        <div class="footer-brand-row-bottom">
+          <span class="footer-support-label">Apoio:</span>
+          <img src="assets/Logo-tremembe.svg" alt="Prefeitura Municipal de Tremembé" class="footer-logo-tremembe">
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom-bar">
+      <p>© 2026 Tremembé Big Valley. <br class="mobile-br">Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="rifa-config.js"></script>
+  <script src="finance-store.js"></script>
+  <script src="platform-store.js"></script>
+  <script src="coach.js"></script>
+</body>
+</html>

@@ -748,3 +748,329 @@
     white-space: normal;
   }
 }
+
+/* ============================================================================
+   PORTAL DA ATLETA - ABAS, ASSIDUIDADE (80%/50%/75%) E CALENDÁRIO
+   ============================================================================ */
+
+.tp-portal-tabs {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+  background: var(--tp-card);
+  border: 1px solid var(--tp-border);
+  border-radius: 14px;
+  padding: 0.45rem;
+}
+
+.tp-portal-tab {
+  flex: 1 1 170px;
+  background: transparent;
+  border: none;
+  color: var(--tp-muted);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.tp-portal-tab:hover {
+  color: var(--tp-white);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.tp-portal-tab.active {
+  background: linear-gradient(135deg, #D4A017 0%, #F2C94C 100%);
+  color: #0A0A0A;
+}
+
+.tp-month-lock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  background: var(--tp-gold-soft);
+  border: 1px solid rgba(212, 160, 23, 0.4);
+  color: var(--tp-gold-bright);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* BANNER DE APTIDÃO PARA CAMPEONATOS */
+.att-status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+  border-radius: 18px;
+  padding: 1.5rem 1.7rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--tp-border);
+  background: var(--tp-card);
+}
+
+.att-status-banner--ok {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.16) 0%, rgba(20, 20, 20, 0.96) 70%);
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.att-status-banner--no {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.18) 0%, rgba(20, 20, 20, 0.96) 70%);
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.att-status-banner--warn {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(20, 20, 20, 0.96) 70%);
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.att-status-badge {
+  display: inline-block;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+}
+
+.att-status-banner--ok .att-status-badge { color: #4ADE80; }
+.att-status-banner--no .att-status-badge { color: #F87171; }
+.att-status-banner--warn .att-status-badge { color: #FBBF24; }
+
+.att-status-sub {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.88rem;
+  color: var(--tp-muted);
+  margin-top: 0.35rem;
+  line-height: 1.55;
+}
+
+/* 3 CARDS DE METAS (SÁBADO 80% / SEMANA 50% / ESTUDOS 75%) */
+.att-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.att-metric-card {
+  background: var(--tp-card);
+  border: 1px solid var(--tp-border);
+  border-radius: 16px;
+  padding: 1.35rem;
+}
+
+.att-metric-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.att-metric-title {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tp-muted);
+}
+
+.att-metric-min {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--tp-gold-bright);
+  background: var(--tp-gold-soft);
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.att-metric-pct {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.4rem;
+  line-height: 1;
+  margin-bottom: 0.55rem;
+}
+
+.att-bar-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: visible;
+  margin-bottom: 0.65rem;
+}
+
+.att-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.att-bar-fill--ok { background: linear-gradient(90deg, #16A34A, #4ADE80); }
+.att-bar-fill--no { background: linear-gradient(90deg, #DC2626, #F87171); }
+
+.att-bar-target {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--tp-gold-bright);
+  border-radius: 2px;
+}
+
+.att-metric-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.78rem;
+  color: var(--tp-muted);
+}
+
+/* CALENDÁRIO MENSAL DE TREINOS */
+.att-cal-layout {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.att-cal-card {
+  background: var(--tp-card);
+  border: 1px solid var(--tp-border);
+  border-radius: 16px;
+  padding: 1.35rem;
+}
+
+.att-cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.att-cal-month {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.6rem;
+  letter-spacing: 0.04em;
+  color: var(--tp-gold-bright);
+}
+
+.att-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.35rem;
+}
+
+.att-cal-dow {
+  text-align: center;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--tp-muted);
+  padding-bottom: 0.35rem;
+}
+
+.att-cal-day {
+  min-height: 52px;
+  border-radius: 10px;
+  background: #0E0E0E;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.78rem;
+  color: #D4D4D4;
+}
+
+.att-cal-day--empty {
+  background: transparent;
+  border-color: transparent;
+}
+
+.att-cal-day--today {
+  border-color: rgba(212, 160, 23, 0.65);
+}
+
+.att-cal-dots {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.att-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.att-dot--present { background: #22C55E; }
+.att-dot--absent { background: #EF4444; }
+.att-dot--justified { background: #F59E0B; }
+.att-dot--unmarked { background: #6B7280; }
+
+.att-legend {
+  display: flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  margin-top: 0.9rem;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.74rem;
+  color: var(--tp-muted);
+}
+
+.att-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tp-coming-card {
+  background: var(--tp-card);
+  border: 1px solid rgba(212, 160, 23, 0.3);
+  border-radius: 18px;
+  padding: 2.5rem 2rem;
+  text-align: center;
+}
+
+.tp-coming-card h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  color: var(--tp-gold-bright);
+  margin: 0 0 0.6rem;
+  letter-spacing: 0.04em;
+}
+
+.tp-coming-card p {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.92rem;
+  color: var(--tp-muted);
+  max-width: 540px;
+  margin: 0 auto;
+  line-height: 1.65;
+}
+
+@media (max-width: 900px) {
+  .att-metrics-grid,
+  .att-cal-layout {
+    grid-template-columns: 1fr;
+  }
+}

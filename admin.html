@@ -72,17 +72,20 @@
 
     <header class="ad-topbar">
       <div class="ad-topbar-inner">
-        <a href="index.html" class="ad-brand">
-          <img src="assets/carcara-dourado.png" alt="Big Valley">
-          <div class="ad-brand-text">
-            <span class="ad-brand-title">TREMEMBÉ BIG VALLEY</span>
-            <span class="ad-brand-sub">Painel Interno • Rifas &amp; Financeiro</span>
-          </div>
-        </a>
+        <div class="ad-brand">
+          <a href="index.html" class="ad-brand">
+            <img src="assets/carcara-dourado.png" alt="Big Valley">
+            <div class="ad-brand-text">
+              <span class="ad-brand-title">TREMEMBÉ BIG VALLEY</span>
+              <span class="ad-brand-sub">Painel Interno • Rifas, Financeiro &amp; Inventário</span>
+            </div>
+          </a>
+        </div>
 
         <div class="ad-user-bar">
-          <a href="rifa.html" target="_blank" rel="noopener noreferrer" class="rf-btn-outline" style="padding:0.5rem 0.9rem;font-size:0.74rem;">Rifa ↗</a>
-          <a href="transparencia.html" target="_blank" rel="noopener noreferrer" class="rf-btn-outline" style="padding:0.5rem 0.9rem;font-size:0.74rem;">Transparência ↗</a>
+          <a href="rifa.html" target="_blank" rel="noopener noreferrer" class="rf-btn-outline" style="padding:0.5rem 0.85rem;font-size:0.74rem;">Rifa ↗</a>
+          <a href="transparencia.html" target="_blank" rel="noopener noreferrer" class="rf-btn-outline" style="padding:0.5rem 0.85rem;font-size:0.74rem;">Portal Atleta ↗</a>
+          <a href="coach.html" target="_blank" rel="noopener noreferrer" class="rf-btn-outline" style="padding:0.5rem 0.85rem;font-size:0.74rem;">Portal Coach ↗</a>
           <span class="ad-user-email" id="loggedAdminEmail">admin</span>
           <button type="button" class="rf-btn-outline" id="btnAdminLogout" style="padding:0.5rem 0.95rem;font-size:0.75rem;">Sair</button>
         </div>
@@ -91,7 +94,7 @@
 
     <main class="ad-wrap">
 
-      <!-- Seletor de Módulo Único: Rifas vs Financeiro -->
+      <!-- Seletor de Módulo Único: Rifas | Financeiro | Inventário -->
       <div class="ad-module-switcher" role="tablist" aria-label="Módulos do Painel Interno">
         <button type="button" class="ad-module-btn active" id="modBtnRifas" data-module="rifas">
           <span>Rifas</span>
@@ -99,6 +102,10 @@
         <button type="button" class="ad-module-btn" id="modBtnFinance" data-module="finance">
           <span>Financeiro &amp; Prestação de Contas</span>
           <span class="ad-badge-count rf-hidden" id="modFinanceBadge">0</span>
+        </button>
+        <button type="button" class="ad-module-btn" id="modBtnInventory" data-module="inventory">
+          <span>Inventário &amp; Empréstimos</span>
+          <span class="ad-badge-count rf-hidden" id="invActiveLoansBadge">0</span>
         </button>
       </div>
 
@@ -443,6 +450,75 @@
 
       </div><!-- /#moduleFinance -->
 
+      <!-- ==============================================
+           MÓDULO 3: INVENTÁRIO & SISTEMA DE EMPRÉSTIMOS
+           ============================================== -->
+      <div id="moduleInventory" class="rf-hidden">
+
+        <div class="ad-raffle-bar">
+          <div class="ad-raffle-select-group">
+            <span style="font-size:0.78rem;font-weight:800;text-transform:uppercase;letter-spacing:0.12em;color:var(--ad-gold);">Controle Patrimonial &amp; Empréstimos (Estilo Biblioteca)</span>
+            <button type="button" class="rf-filter-btn" id="btnRefreshInventory">Atualizar</button>
+          </div>
+          <div class="ad-raffle-actions">
+            <button type="button" class="rf-btn-gold" id="btnOpenNewInvItem" style="padding:0.65rem 1.2rem;font-size:0.78rem;">+ Novo Item</button>
+          </div>
+        </div>
+
+        <div class="ad-kpi-grid">
+          <div class="ad-kpi-card ad-kpi-card--gold">
+            <div class="ad-kpi-label">Itens Catalogados</div>
+            <div class="ad-kpi-value" id="invKpiTotal">0</div>
+            <div class="ad-kpi-sub" id="invKpiTotalSub">0 unidades no patrimônio</div>
+          </div>
+          <div class="ad-kpi-card">
+            <div class="ad-kpi-label">Emprestados Agora</div>
+            <div class="ad-kpi-value" id="invKpiLoaned" style="color:var(--ad-amber);">0</div>
+            <div class="ad-kpi-sub" id="invKpiLoanedSub">0 empréstimos ativos</div>
+          </div>
+          <div class="ad-kpi-card">
+            <div class="ad-kpi-label">Itens de Campeonato</div>
+            <div class="ad-kpi-value" id="invKpiChamp" style="color:var(--ad-green);">0</div>
+            <div class="ad-kpi-sub" id="invKpiChampSub">Itens oficiais de campeonato</div>
+          </div>
+          <div class="ad-kpi-card">
+            <div class="ad-kpi-label">Itens Avariados</div>
+            <div class="ad-kpi-value" id="invKpiDamaged" style="color:#F87171;">0</div>
+            <div class="ad-kpi-sub" id="invKpiDamagedSub">Atenção / manutenção</div>
+          </div>
+        </div>
+
+        <div class="ad-tabs" role="tablist">
+          <button type="button" class="ad-tab active" data-invtab="items">Acervo / Itens do Time</button>
+          <button type="button" class="ad-tab" data-invtab="loans">Empréstimos &amp; Devoluções</button>
+        </div>
+
+        <div class="ad-orders-toolbar" style="margin-bottom:1rem;">
+          <div id="invTabItemsFilters" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" class="rf-filter-btn active" data-invfilter="all">Todos</button>
+            <button type="button" class="rf-filter-btn" data-invfilter="loaned">Com Empréstimo</button>
+            <button type="button" class="rf-filter-btn" data-invfilter="championship">De Campeonato</button>
+            <button type="button" class="rf-filter-btn" data-invfilter="lendable">Emprestáveis</button>
+            <button type="button" class="rf-filter-btn" data-invfilter="avariado">Avariados</button>
+          </div>
+          <input type="search" id="invSearch" class="rf-input ad-search" placeholder="Buscar por código, item ou pessoa...">
+        </div>
+
+        <section id="invTabItems">
+          <div id="invItemsList"></div>
+        </section>
+
+        <section id="invTabLoans" class="rf-hidden">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+            <button type="button" class="rf-filter-btn active" data-loanfilter="loaned">Emprestados Atualmente</button>
+            <button type="button" class="rf-filter-btn" data-loanfilter="returned">Já Devolvidos</button>
+            <button type="button" class="rf-filter-btn" data-loanfilter="all">Histórico Completo</button>
+          </div>
+          <div id="invLoansList"></div>
+        </section>
+
+      </div><!-- /#moduleInventory -->
+
     </main>
   </div>
 
@@ -677,14 +753,130 @@
     </div>
   </div>
 
+  <!-- MODAL NOVO / EDITAR ITEM DE INVENTÁRIO -->
+  <div class="rf-modal-backdrop" id="invItemModal" role="dialog" aria-modal="true">
+    <div class="rf-modal" style="max-width:600px;">
+      <button type="button" class="rf-modal-close" id="closeInvItemModal" aria-label="Fechar">&times;</button>
+      <h3 class="rf-modal-title" id="invItemModalTitle">NOVO ITEM NO INVENTÁRIO</h3>
+      <div class="rf-alert rf-alert--error" id="invItemError"></div>
+
+      <form id="invItemForm">
+        <input type="hidden" id="iiEditId">
+        <div class="rf-field-grid">
+          <div class="rf-field">
+            <label for="iiCode">Código do Item *</label>
+            <input type="text" id="iiCode" class="rf-input" placeholder="Ex.: BV-001" required>
+          </div>
+          <div class="rf-field">
+            <label for="iiCategory">Categoria</label>
+            <input type="text" id="iiCategory" class="rf-input" placeholder="Ex.: Bolas, Flags, Uniformes, Tenda...">
+          </div>
+        </div>
+
+        <div class="rf-field">
+          <label for="iiName">Nome do Item *</label>
+          <input type="text" id="iiName" class="rf-input" placeholder="Ex.: Bola Oficial Wilson NFL, Kit Flags Amarelas..." required>
+        </div>
+
+        <div class="rf-field-grid">
+          <div class="rf-field">
+            <label for="iiQuantity">Quantidade Total *</label>
+            <input type="number" id="iiQuantity" class="rf-input" min="0" value="1" required>
+          </div>
+          <div class="rf-field">
+            <label for="iiCondition">Estado do Item *</label>
+            <select id="iiCondition" class="rf-input" required>
+              <option value="novo">Novo</option>
+              <option value="bom">Em uso / Bom estado</option>
+              <option value="avariado">Avariado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="rf-field-grid">
+          <div class="rf-field">
+            <label for="iiChamp">Item de Campeonato? *</label>
+            <select id="iiChamp" class="rf-input" required>
+              <option value="false">Não</option>
+              <option value="true">Sim (Uso oficial de campeonato)</option>
+            </select>
+          </div>
+          <div class="rf-field">
+            <label for="iiCanLend">Pode ser emprestado? *</label>
+            <select id="iiCanLend" class="rf-input" required>
+              <option value="true">Sim</option>
+              <option value="false">Não (Uso restrito do time)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="rf-field">
+          <label for="iiNotes">Observações (opcional)</label>
+          <input type="text" id="iiNotes" class="rf-input" placeholder="Tamanho, cor, local de guarda, detalhe de avaria...">
+        </div>
+
+        <button type="submit" class="rf-btn-gold" style="width:100%;" id="btnSaveInvItem">Salvar Item →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL REGISTRAR EMPRÉSTIMO (ESTILO BIBLIOTECA) -->
+  <div class="rf-modal-backdrop" id="invLoanModal" role="dialog" aria-modal="true">
+    <div class="rf-modal" style="max-width:540px;">
+      <button type="button" class="rf-modal-close" id="closeInvLoanModal" aria-label="Fechar">&times;</button>
+      <h3 class="rf-modal-title">REGISTRAR EMPRÉSTIMO</h3>
+      <p id="invLoanItemSummary" style="font-size:0.88rem;color:var(--ad-gold);font-weight:700;margin:0 0 1rem;"></p>
+      <div class="rf-alert rf-alert--error" id="invLoanError"></div>
+
+      <form id="invLoanForm">
+        <input type="hidden" id="ilItemId">
+        <div class="rf-field">
+          <label for="ilBorrowerName">Nome de quem está pegando emprestado *</label>
+          <input type="text" id="ilBorrowerName" class="rf-input" placeholder="Nome da atleta ou responsável" required>
+        </div>
+
+        <div class="rf-field-grid">
+          <div class="rf-field">
+            <label for="ilBorrowerWhatsapp">WhatsApp (opcional)</label>
+            <input type="text" id="ilBorrowerWhatsapp" class="rf-input" placeholder="(12) 99999-9999" maxlength="15">
+          </div>
+          <div class="rf-field">
+            <label for="ilQuantity">Quantidade *</label>
+            <input type="number" id="ilQuantity" class="rf-input" min="1" value="1" required>
+          </div>
+        </div>
+
+        <div class="rf-field-grid">
+          <div class="rf-field">
+            <label for="ilDate">Data da Retirada *</label>
+            <input type="date" id="ilDate" class="rf-input" required>
+          </div>
+          <div class="rf-field">
+            <label for="ilDueDate">Previsão de Devolução (opcional)</label>
+            <input type="date" id="ilDueDate" class="rf-input">
+          </div>
+        </div>
+
+        <div class="rf-field">
+          <label for="ilNotes">Observações (opcional)</label>
+          <input type="text" id="ilNotes" class="rf-input" placeholder="Ex.: Emprestado para treino de sábado">
+        </div>
+
+        <button type="submit" class="rf-btn-gold" style="width:100%;" id="btnSaveInvLoan">Confirmar Empréstimo →</button>
+      </form>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
   <script src="rifa-config.js"></script>
   <script src="rifa-store.js"></script>
   <script src="finance-store.js"></script>
+  <script src="platform-store.js"></script>
   <script src="finance-pdf.js"></script>
   <script src="admin.js"></script>
   <script src="admin-finance.js"></script>
+  <script src="admin-inventory.js"></script>
 </body>
 </html>

@@ -46,7 +46,7 @@
     portalUsers: []
   };
 
-  /* ---------------- Seletor de Módulo Único (Rifas vs Financeiro) ---------------- */
+  /* ---------------- Seletor de Módulo Único (Rifas vs Financeiro vs Inventário) ---------------- */
   function switchModule(mod) {
     fState.activeModule = mod;
     document.querySelectorAll(".ad-module-btn").forEach(b => {
@@ -54,20 +54,24 @@
     });
     $("moduleRifas").classList.toggle("rf-hidden", mod !== "rifas");
     $("moduleFinance").classList.toggle("rf-hidden", mod !== "finance");
+    if ($("moduleInventory")) $("moduleInventory").classList.toggle("rf-hidden", mod !== "inventory");
 
     if (mod === "finance" && !fState.loaded) {
       loadFinanceData();
     }
+    window.dispatchEvent(new CustomEvent("bv-admin-module-change", { detail: mod }));
   }
 
   document.querySelectorAll(".ad-module-btn").forEach(btn => {
     btn.addEventListener("click", () => switchModule(btn.dataset.module));
   });
 
-  // Permite abrir direto no módulo financeiro via ?mod=financeiro
+  // Permite abrir direto em um módulo via ?mod=financeiro ou ?mod=inventario
   const initParams = new URLSearchParams(window.location.search);
   if (initParams.get("mod") === "financeiro") {
     switchModule("finance");
+  } else if (initParams.get("mod") === "inventario") {
+    switchModule("inventory");
   }
 
   // Escuta login único do admin
@@ -437,18 +441,27 @@
     });
   }
 
-  /* ---------------- Sub-aba 3: Contas das Atletas (Portal da Transparência) ---------------- */
+  /* ---------------- Sub-aba 3: Contas (Atletas & Coaches - Aprovação) ---------------- */
   function renderPortalUsersList() {
     const list = $("finPortalUsersList");
     if (!list) return;
 
     const filtered = fState.portalUsers.filter(u => fState.portalFilter === "all" || u.status === fState.portalFilter);
     if (filtered.length === 0) {
-      list.innerHTML = `<div class="rf-empty">Nenhuma conta encontrada neste filtro. Compartilhe o link do <strong>Portal da Transparência</strong> para as atletas criarem seu acesso.</div>`;
+      list.innerHTML = `<div class="rf-empty">Nenhuma conta encontrada neste filtro. Compartilhe o link do <strong>Portal da Atleta</strong> ou <strong>Portal do Coach</strong> para criarem seu acesso.</div>`;
       return;
     }
 
+    const athleteOptions = (selectedId) =>
+      `<option value="">— Vincular à atleta do elenco (opcional) —</option>` +
+      fState.athletes.map(a => `<option value="${a.id}" ${a.id === selectedId ? "selected" : ""}>${U.escapeHTML(a.full_name)}</option>`).join("");
+
     list.innerHTML = filtered.map(u => {
+      const roleVal = u.role === "coach" ? "coach" : "athlete";
+      const rolePill = roleVal === "coach"
+        ? `<span class="fin-cat-tag" style="background:rgba(212,160,23,0.22);color:#F2C94C;">Perfil: Coach</span>`
+        : `<span class="fin-cat-tag">Perfil: Atleta</span>`;
+
       const pill = u.status === "approved"
         ? `<span class="rf-pill rf-pill--paid">Aprovada</span>`
         : u.status === "rejected"
@@ -469,7 +482,18 @@
               <span>${U.escapeHTML(u.email)}</span>
               ${u.whatsapp ? `<span>WhatsApp: ${U.formatPhone(u.whatsapp)}</span>` : ""}
               <span>Solicitado em ${U.formatDateTimeBR(u.created_at)}</span>
+              ${rolePill}
               ${pill}
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.55rem;align-items:center;">
+              <select class="rf-input portal-role-sel" data-id="${u.id}" style="width:auto;padding:0.35rem 0.65rem;font-size:0.78rem;">
+                <option value="athlete" ${roleVal === "athlete" ? "selected" : ""}>Atleta</option>
+                <option value="coach" ${roleVal === "coach" ? "selected" : ""}>Coach (Comissão Técnica)</option>
+              </select>
+              <select class="rf-input portal-ath-sel" data-id="${u.id}" style="width:auto;max-width:260px;padding:0.35rem 0.65rem;font-size:0.78rem;">
+                ${athleteOptions(u.athlete_id)}
+              </select>
+              <button type="button" class="rf-btn-outline btn-portal-save" data-id="${u.id}" data-status="${u.status}" style="padding:0.36rem 0.72rem;font-size:0.72rem;">Salvar Vínculo</button>
             </div>
           </div>
           <div class="fin-row-right">
@@ -482,15 +506,28 @@
       `;
     }).join("");
 
-    list.querySelectorAll(".btn-portal-rev").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        try {
-          await FStore.reviewPortalUser(btn.dataset.id, btn.dataset.status);
-          await loadFinanceData();
-        } catch (err) {
-          alert(err.message);
+    const applyReview = async (portalId, status) => {
+      const roleSel = list.querySelector(`.portal-role-sel[data-id="${portalId}"]`);
+      const athSel = list.querySelector(`.portal-ath-sel[data-id="${portalId}"]`);
+      const role = roleSel ? roleSel.value : "athlete";
+      const athleteId = athSel && athSel.value ? athSel.value : null;
+      try {
+        if (window.PlatformStore && window.PlatformStore.reviewPortalUserEx) {
+          await window.PlatformStore.reviewPortalUserEx({ portalId, status, role, athleteId });
+        } else {
+          await FStore.reviewPortalUser(portalId, status);
         }
-      });
+        await loadFinanceData();
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    list.querySelectorAll(".btn-portal-rev").forEach(btn => {
+      btn.addEventListener("click", () => applyReview(btn.dataset.id, btn.dataset.status));
+    });
+    list.querySelectorAll(".btn-portal-save").forEach(btn => {
+      btn.addEventListener("click", () => applyReview(btn.dataset.id, btn.dataset.status));
     });
   }
 
