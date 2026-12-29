@@ -46,19 +46,47 @@
     portalUsers: []
   };
 
-  /* ---------------- Seletor de Módulo Único (Rifas vs Financeiro vs Inventário) ---------------- */
+  /* ---------------- Seletor de Módulo via Lista Suspensa (Acessos | Financeiro | Rifas | Inventário) ---------------- */
+  const MODULE_LABELS = {
+    access: "Painéis: Aprovar Acessos",
+    finance: "Painéis: Financeiro & Contas",
+    rifas: "Painéis: Gestão de Rifas",
+    inventory: "Painéis: Inventário & Empréstimos"
+  };
+
+  function updatePendingBannerVisibility() {
+    const banner = $("adminPendingBanner");
+    if (!banner) return;
+    const pendingList = fState.portalUsers.filter(u => u.status === "pending");
+    if (pendingList.length > 0 && fState.activeModule !== "access") {
+      const names = pendingList.slice(0, 3).map(u => `${u.full_name} (${u.role === "coach" ? "Coach" : "Atleta"})`).join(", ");
+      const extra = pendingList.length > 3 ? ` e mais ${pendingList.length - 3}` : "";
+      $("adminPendingBannerTitle").textContent = `${pendingList.length} acesso(s) aguardando sua aprovação`;
+      $("adminPendingBannerSub").textContent = `${names}${extra}`;
+      banner.classList.remove("rf-hidden");
+    } else {
+      banner.classList.add("rf-hidden");
+    }
+  }
+
   function switchModule(mod) {
     fState.activeModule = mod;
     document.querySelectorAll(".ad-module-btn").forEach(b => {
       b.classList.toggle("active", b.dataset.module === mod);
     });
+    if ($("moduleAccess")) $("moduleAccess").classList.toggle("rf-hidden", mod !== "access");
     $("moduleRifas").classList.toggle("rf-hidden", mod !== "rifas");
     $("moduleFinance").classList.toggle("rf-hidden", mod !== "finance");
     if ($("moduleInventory")) $("moduleInventory").classList.toggle("rf-hidden", mod !== "inventory");
 
-    if (mod === "finance" && !fState.loaded) {
+    if ($("adminCurrentModuleLabel")) {
+      $("adminCurrentModuleLabel").textContent = MODULE_LABELS[mod] || "Painéis";
+    }
+
+    if ((mod === "finance" || mod === "access") && !fState.loaded) {
       loadFinanceData();
     }
+    updatePendingBannerVisibility();
     window.dispatchEvent(new CustomEvent("bv-admin-module-change", { detail: mod }));
   }
 
@@ -66,11 +94,21 @@
     btn.addEventListener("click", () => switchModule(btn.dataset.module));
   });
 
-  // Permite abrir direto em um módulo via ?mod=financeiro ou ?mod=inventario
+  if ($("btnGoApprovePending")) {
+    $("btnGoApprovePending").addEventListener("click", () => switchModule("access"));
+  }
+  if ($("btnRefreshAccess")) {
+    $("btnRefreshAccess").addEventListener("click", () => loadFinanceData());
+  }
+
+  // Permite abrir direto em um módulo via ?mod=acessos | financeiro | inventario | rifas
   const initParams = new URLSearchParams(window.location.search);
-  if (initParams.get("mod") === "financeiro") {
+  const initMod = initParams.get("mod");
+  if (initMod === "acessos") {
+    switchModule("access");
+  } else if (initMod === "financeiro") {
     switchModule("finance");
-  } else if (initParams.get("mod") === "inventario") {
+  } else if (initMod === "inventario") {
     switchModule("inventory");
   }
 
@@ -196,7 +234,14 @@
     $("finKpiPendingSub").textContent = `${s.pendingExpensesCount} conta(s) / parcela(s) ${periodTag}`;
 
     const pendingAccounts = fState.portalUsers.filter(u => u.status === "pending").length;
-    [$("modFinanceBadge"), $("finPortalPendingBadge")].forEach(badge => {
+    const approvedCoaches = fState.portalUsers.filter(u => u.status === "approved" && u.role === "coach").length;
+    const approvedAthletes = fState.portalUsers.filter(u => u.status === "approved" && u.role !== "coach").length;
+
+    if ($("accKpiPending")) $("accKpiPending").textContent = String(pendingAccounts);
+    if ($("accKpiCoaches")) $("accKpiCoaches").textContent = String(approvedCoaches);
+    if ($("accKpiAthletes")) $("accKpiAthletes").textContent = String(approvedAthletes);
+
+    [$("modFinanceBadge"), $("finPortalPendingBadge"), $("modAccessBadge"), $("adminDropdownPendingBadge")].forEach(badge => {
       if (!badge) return;
       if (pendingAccounts > 0) {
         badge.textContent = pendingAccounts;
@@ -205,6 +250,7 @@
         badge.classList.add("rf-hidden");
       }
     });
+    updatePendingBannerVisibility();
   }
 
   /* ---------------- Sub-aba 1: Lançamentos & Parcelas ---------------- */
@@ -441,14 +487,20 @@
     });
   }
 
-  /* ---------------- Sub-aba 3: Contas (Atletas & Coaches - Aprovação) ---------------- */
+  /* ---------------- Módulo Dedicado: Aprovar Acessos (Coaches & Atletas) ---------------- */
   function renderPortalUsersList() {
     const list = $("finPortalUsersList");
     if (!list) return;
 
-    const filtered = fState.portalUsers.filter(u => fState.portalFilter === "all" || u.status === fState.portalFilter);
+    const filtered = fState.portalUsers.filter(u => {
+      if (fState.portalFilter === "all") return true;
+      if (fState.portalFilter === "coach") return u.role === "coach";
+      if (fState.portalFilter === "athlete") return u.role !== "coach";
+      return u.status === fState.portalFilter;
+    });
+
     if (filtered.length === 0) {
-      list.innerHTML = `<div class="rf-empty">Nenhuma conta encontrada neste filtro. Compartilhe o link do <strong>Portal da Atleta</strong> ou <strong>Portal do Coach</strong> para criarem seu acesso.</div>`;
+      list.innerHTML = `<div class="rf-empty">Nenhuma solicitação encontrada neste filtro. Compartilhe os links do <strong>Portal do Coach</strong> ou <strong>Portal da Atleta</strong> acima para que criem suas contas.</div>`;
       return;
     }
 
@@ -459,13 +511,13 @@
     list.innerHTML = filtered.map(u => {
       const roleVal = u.role === "coach" ? "coach" : "athlete";
       const rolePill = roleVal === "coach"
-        ? `<span class="fin-cat-tag" style="background:rgba(212,160,23,0.22);color:#F2C94C;">Perfil: Coach</span>`
-        : `<span class="fin-cat-tag">Perfil: Atleta</span>`;
+        ? `<span class="fin-cat-tag" style="background:rgba(212,160,23,0.24);color:#F2C94C;">COACH</span>`
+        : `<span class="fin-cat-tag">ATLETA</span>`;
 
       const pill = u.status === "approved"
-        ? `<span class="rf-pill rf-pill--paid">Aprovada</span>`
+        ? `<span class="rf-pill rf-pill--paid">Aprovado</span>`
         : u.status === "rejected"
-          ? `<span class="rf-pill rf-pill--rejected">Bloqueada</span>`
+          ? `<span class="rf-pill rf-pill--rejected">Bloqueado</span>`
           : `<span class="rf-pill rf-pill--pending">Aguardando Aprovação</span>`;
 
       const cardCls = u.status === "approved"
@@ -474,31 +526,35 @@
           ? "fin-row-card fin-row-card--expense"
           : "fin-row-card fin-row-card--pending";
 
+      const approveLabel = roleVal === "coach" ? "✓ Aprovar como Coach" : "✓ Aprovar como Atleta";
+
       return `
         <article class="${cardCls}">
           <div class="fin-row-main">
-            <div class="fin-row-title">${U.escapeHTML(u.full_name)}</div>
+            <div class="fin-row-title" style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <span>${U.escapeHTML(u.full_name)}</span>
+              ${rolePill}
+              ${pill}
+            </div>
             <div class="fin-row-meta">
               <span>${U.escapeHTML(u.email)}</span>
               ${u.whatsapp ? `<span>WhatsApp: ${U.formatPhone(u.whatsapp)}</span>` : ""}
               <span>Solicitado em ${U.formatDateTimeBR(u.created_at)}</span>
-              ${rolePill}
-              ${pill}
             </div>
-            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.55rem;align-items:center;">
-              <select class="rf-input portal-role-sel" data-id="${u.id}" style="width:auto;padding:0.35rem 0.65rem;font-size:0.78rem;">
-                <option value="athlete" ${roleVal === "athlete" ? "selected" : ""}>Atleta</option>
-                <option value="coach" ${roleVal === "coach" ? "selected" : ""}>Coach (Comissão Técnica)</option>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.65rem;align-items:center;">
+              <select class="rf-input portal-role-sel" data-id="${u.id}" style="width:auto;padding:0.38rem 0.68rem;font-size:0.78rem;">
+                <option value="athlete" ${roleVal === "athlete" ? "selected" : ""}>Perfil: Atleta</option>
+                <option value="coach" ${roleVal === "coach" ? "selected" : ""}>Perfil: Coach (Comissão Técnica)</option>
               </select>
-              <select class="rf-input portal-ath-sel" data-id="${u.id}" style="width:auto;max-width:260px;padding:0.35rem 0.65rem;font-size:0.78rem;">
+              <select class="rf-input portal-ath-sel ${roleVal === "coach" ? "rf-hidden" : ""}" data-id="${u.id}" style="width:auto;max-width:260px;padding:0.38rem 0.68rem;font-size:0.78rem;">
                 ${athleteOptions(u.athlete_id)}
               </select>
-              <button type="button" class="rf-btn-outline btn-portal-save" data-id="${u.id}" data-status="${u.status}" style="padding:0.36rem 0.72rem;font-size:0.72rem;">Salvar Vínculo</button>
+              <button type="button" class="rf-btn-outline btn-portal-save" data-id="${u.id}" data-status="${u.status}" style="padding:0.38rem 0.72rem;font-size:0.72rem;">Salvar Perfil</button>
             </div>
           </div>
           <div class="fin-row-right">
             <div class="ad-btn-group">
-              ${u.status !== "approved" ? `<button type="button" class="ad-btn-approve btn-portal-rev" data-id="${u.id}" data-status="approved">Aprovar Acesso</button>` : ""}
+              ${u.status !== "approved" ? `<button type="button" class="ad-btn-approve btn-portal-rev" data-id="${u.id}" data-status="approved">${approveLabel}</button>` : ""}
               ${u.status !== "rejected" ? `<button type="button" class="ad-btn-reject btn-portal-rev" data-id="${u.id}" data-status="rejected">Bloquear</button>` : ""}
             </div>
           </div>
@@ -506,11 +562,20 @@
       `;
     }).join("");
 
+    list.querySelectorAll(".portal-role-sel").forEach(sel => {
+      sel.addEventListener("change", () => {
+        const athSel = list.querySelector(`.portal-ath-sel[data-id="${sel.dataset.id}"]`);
+        if (athSel) athSel.classList.toggle("rf-hidden", sel.value === "coach");
+        const appBtn = list.querySelector(`.btn-portal-rev[data-id="${sel.dataset.id}"][data-status="approved"]`);
+        if (appBtn) appBtn.textContent = sel.value === "coach" ? "✓ Aprovar como Coach" : "✓ Aprovar como Atleta";
+      });
+    });
+
     const applyReview = async (portalId, status) => {
       const roleSel = list.querySelector(`.portal-role-sel[data-id="${portalId}"]`);
       const athSel = list.querySelector(`.portal-ath-sel[data-id="${portalId}"]`);
       const role = roleSel ? roleSel.value : "athlete";
-      const athleteId = athSel && athSel.value ? athSel.value : null;
+      const athleteId = (role !== "coach" && athSel && athSel.value) ? athSel.value : null;
       try {
         if (window.PlatformStore && window.PlatformStore.reviewPortalUserEx) {
           await window.PlatformStore.reviewPortalUserEx({ portalId, status, role, athleteId });
@@ -781,7 +846,7 @@
       document.querySelectorAll("[data-fintab]").forEach(b => b.classList.toggle("active", b.dataset.fintab === tab));
       $("finTabTx").classList.toggle("rf-hidden", tab !== "tx");
       $("finTabAthletes").classList.toggle("rf-hidden", tab !== "athletes");
-      $("finTabPortal").classList.toggle("rf-hidden", tab !== "portal");
+      if ($("finTabPortal")) $("finTabPortal").classList.toggle("rf-hidden", tab !== "portal");
       $("finTabReports").classList.toggle("rf-hidden", tab !== "reports");
     });
   });
@@ -821,12 +886,25 @@
 
   $("btnRefreshFinance").addEventListener("click", () => loadFinanceData());
 
-  $("btnCopyPortalLink").addEventListener("click", async () => {
-    const url = window.location.href.replace(/admin\.html.*$/, "transparencia.html");
-    const btn = $("btnCopyPortalLink");
-    const orig = btn.textContent;
-    try { await navigator.clipboard.writeText(url); } catch (_) {}
-    btn.textContent = "Link Copiado!";
-    setTimeout(() => { btn.textContent = orig; }, 2200);
-  });
+  if ($("btnCopyPortalLink")) {
+    $("btnCopyPortalLink").addEventListener("click", async () => {
+      const url = window.location.href.replace(/admin\.html.*$/, "transparencia.html");
+      const btn = $("btnCopyPortalLink");
+      const orig = btn.textContent;
+      try { await navigator.clipboard.writeText(url); } catch (_) {}
+      btn.textContent = "Link Copiado!";
+      setTimeout(() => { btn.textContent = orig; }, 2200);
+    });
+  }
+
+  if ($("btnCopyCoachLink")) {
+    $("btnCopyCoachLink").addEventListener("click", async () => {
+      const url = window.location.href.replace(/admin\.html.*$/, "coach.html");
+      const btn = $("btnCopyCoachLink");
+      const orig = btn.textContent;
+      try { await navigator.clipboard.writeText(url); } catch (_) {}
+      btn.textContent = "Link Copiado!";
+      setTimeout(() => { btn.textContent = orig; }, 2200);
+    });
+  }
 })();

@@ -14,68 +14,92 @@
   <link rel="stylesheet" href="transparencia.css">
   <link rel="stylesheet" href="study-netflix.css">
   <link rel="stylesheet" href="playbook-studio.css">
+  <link rel="stylesheet" href="portals-clean.css">
 </head>
-<body>
+<body class="bv-app-body">
 
-  <!-- HEADER OFICIAL -->
-  <header class="site-header">
-    <div class="header-container">
-      <a href="index.html" class="header-brand" aria-label="Início Tremembé Big Valley">
-        <img src="assets/carcara-dourado.png" alt="Símbolo Carcará Tremembé Big Valley" class="brand-logo">
-      </a>
+  <!-- TOPBAR CLEAN DE PAINEL INTERNO + LISTA SUSPENSA DE PAINÉIS -->
+  <header class="bv-app-topbar">
+    <div class="bv-app-topbar-inner">
+      <div class="bv-app-left">
+        <a href="index.html" class="bv-app-brand" aria-label="Início Tremembé Big Valley">
+          <img src="assets/carcara-dourado.png" alt="Carcará Big Valley">
+          <div>
+            <span class="bv-app-brand-name">TREMEMBÉ BIG VALLEY</span>
+            <span class="bv-app-brand-tag">Portal da Atleta</span>
+          </div>
+        </a>
 
-      <button class="mobile-toggle" aria-label="Abrir Menu" id="mobileToggle">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
+        <!-- LISTA SUSPENSA DE PAINÉIS -->
+        <div class="bv-dropdown">
+          <button type="button" class="bv-dropdown-trigger" data-bv-dropdown-trigger aria-expanded="false">
+            <span>Painéis: Portal da Atleta</span>
+            <svg class="bv-dropdown-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
 
-      <nav class="header-nav" id="headerNav">
-        <ul class="nav-list">
-          <li class="nav-item"><a href="index.html#historia" class="nav-link">NOSSA HISTÓRIA</a></li>
-          <li class="nav-separator" aria-hidden="true">|</li>
-          <li class="nav-item nav-item-tooltip">
-            <a href="faca-parte.html" class="nav-link">EQUIPE</a>
-          </li>
-          <li class="nav-separator" aria-hidden="true">|</li>
-          <li class="nav-item"><a href="index.html#patrocinio" class="nav-link">PARCERIA</a></li>
-          <li class="nav-separator" aria-hidden="true">|</li>
-          <li class="nav-item"><a href="index.html#noticias" class="nav-link">NOTÍCIAS</a></li>
-          <li class="nav-separator" aria-hidden="true">|</li>
-          <li class="nav-item"><a href="#contato" class="nav-link">CONTATO</a></li>
-          <li class="nav-separator" aria-hidden="true">|</li>
-          <li class="nav-item nav-item-tooltip">
-            <a href="#loja" class="nav-link nav-link-highlight">LOJA</a>
-            <span class="nav-tooltip" role="tooltip">Em breve</span>
-          </li>
-        </ul>
-      </nav>
-
-      <div class="header-social-block">
-        <span class="hashtag-tagline">#CARCARÁDOVALE</span>
-        <div class="social-links">
-          <a href="https://www.instagram.com/bigvalleytremembe/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Instagram Big Valley">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-            </svg>
-          </a>
+          <div class="bv-dropdown-menu" role="menu">
+            <div class="bv-dropdown-group-label">Painéis da Equipe</div>
+            <a href="transparencia.html" class="bv-dropdown-item active">
+              <span class="bv-dropdown-item-left">
+                <span class="bv-dropdown-icon">◎</span>
+                <span>
+                  <span class="bv-dropdown-item-title">Portal da Atleta</span>
+                  <span class="bv-dropdown-item-sub">Transparência mensal, assiduidade e estudos</span>
+                </span>
+              </span>
+            </a>
+            <a href="coach.html" class="bv-dropdown-item">
+              <span class="bv-dropdown-item-left">
+                <span class="bv-dropdown-icon">⚡</span>
+                <span>
+                  <span class="bv-dropdown-item-title">Portal do Coach</span>
+                  <span class="bv-dropdown-item-sub">Elenco, chamada, estudos, jogadas e vídeo</span>
+                </span>
+              </span>
+            </a>
+            <div class="bv-dropdown-divider"></div>
+            <div class="bv-dropdown-group-label">Administração</div>
+            <a href="admin.html?mod=acessos" class="bv-dropdown-item">
+              <span class="bv-dropdown-item-left">
+                <span class="bv-dropdown-icon">✓</span>
+                <span>
+                  <span class="bv-dropdown-item-title">Painel Admin</span>
+                  <span class="bv-dropdown-item-sub">Aprovar acessos, Financeiro, Rifas e Inventário</span>
+                </span>
+              </span>
+            </a>
+            <div class="bv-dropdown-divider"></div>
+            <a href="index.html" class="bv-dropdown-item">
+              <span class="bv-dropdown-item-left">
+                <span class="bv-dropdown-icon">←</span>
+                <span>
+                  <span class="bv-dropdown-item-title">Site Oficial Big Valley</span>
+                  <span class="bv-dropdown-item-sub">Voltar para a página inicial</span>
+                </span>
+              </span>
+            </a>
+          </div>
         </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:0.6rem;">
+        <a href="index.html" class="tp-btn-outline" style="padding:0.46rem 0.85rem;font-size:0.74rem;">← Site</a>
       </div>
     </div>
   </header>
 
   <main class="tp-main">
 
-    <!-- HERO -->
+    <!-- HERO COMPACTO -->
     <section class="tp-hero">
       <div class="tp-container">
-        <span class="tp-eyebrow">ÁREA EXCLUSIVA • ELENCO BIG VALLEY</span>
-        <h1 class="tp-title">PORTAL DA <span>ATLETA</span></h1>
-        <p class="tp-subtitle">
-          Acompanhe a prestação de contas do mês atual, sua assiduidade nos treinos e estudos para campeonatos, materiais de estudo e playbooks oficiais do Tremembé Big Valley.
-        </p>
+        <div>
+          <span class="tp-eyebrow">ÁREA EXCLUSIVA • ELENCO BIG VALLEY</span>
+          <h1 class="tp-title">PORTAL DA <span>ATLETA</span></h1>
+          <p class="tp-subtitle">
+            Transparência do mês atual, sua assiduidade para campeonatos, espaço de estudo estilo Netflix e playbooks oficiais.
+          </p>
+        </div>
       </div>
     </section>
 
@@ -413,9 +437,19 @@
         <ul class="footer-nav-list">
           <li><a href="index.html#calendario" class="footer-nav-link">Calendário 2027</a></li>
           <li><a href="#contato" class="footer-nav-link">Contato</a></li>
-          <li><a href="transparencia.html" class="footer-nav-link">Portal da Atleta</a></li>
-          <li><a href="coach.html" class="footer-nav-link">Portal do Coach</a></li>
-          <li><a href="admin.html" class="footer-nav-link">Painel Admin</a></li>
+          <li>
+            <div class="footer-panels-dropdown">
+              <button type="button" class="footer-panels-trigger" data-bv-dropdown-trigger aria-expanded="false">
+                <span>Painéis</span>
+                <span aria-hidden="true">▾</span>
+              </button>
+              <div class="footer-panels-menu" role="menu">
+                <a href="transparencia.html">Portal da Atleta<small>Transparência, assiduidade e estudos</small></a>
+                <a href="coach.html">Portal do Coach<small>Elenco, chamada, jogadas e vídeo</small></a>
+                <a href="admin.html">Painel Admin<small>Acessos, Financeiro, Rifas e Inventário</small></a>
+              </div>
+            </div>
+          </li>
         </ul>
       </div>
 
@@ -463,6 +497,7 @@
   <script src="finance-pdf.js"></script>
   <script src="study-netflix.js"></script>
   <script src="playbook-studio.js"></script>
+  <script src="portal-nav.js"></script>
   <script src="transparencia.js"></script>
 </body>
 </html>

@@ -1,0 +1,492 @@
+/* ============================================================================
+   DESIGN SYSTEM CLEAN & VISUAL - PAINÉIS INTERNOS TREMEMBÉ BIG VALLEY
+   Aplicado em: Painel Admin, Portal do Coach e Portal da Atleta
+   ============================================================================ */
+
+:root {
+  --bv-canvas: #090A0D;
+  --bv-surface: #12141A;
+  --bv-surface-2: #181B23;
+  --bv-surface-hover: #1E222D;
+  --bv-line: rgba(255, 255, 255, 0.08);
+  --bv-line-strong: rgba(255, 255, 255, 0.14);
+  --bv-gold: #D4A017;
+  --bv-gold-2: #F2C94C;
+  --bv-gold-bg: rgba(212, 160, 23, 0.13);
+  --bv-text: #F8FAFC;
+  --bv-muted: #94A3B8;
+  --bv-green: #22C55E;
+  --bv-red: #EF4444;
+  --bv-amber: #F59E0B;
+  --bv-radius: 14px;
+  --bv-radius-lg: 18px;
+}
+
+body.bv-app-body {
+  background: radial-gradient(circle at 12% 0%, rgba(212, 160, 23, 0.09), transparent 36%), var(--bv-canvas) !important;
+  color: var(--bv-text);
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==================== TOPBAR LIMPA DE APP INTERNO ==================== */
+.bv-app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  background: rgba(11, 13, 18, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--bv-line);
+}
+
+.bv-app-topbar-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0.72rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.bv-app-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.bv-app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+}
+
+.bv-app-brand img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.bv-app-brand-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.32rem;
+  letter-spacing: 0.06em;
+  color: var(--bv-text);
+  line-height: 1;
+  display: block;
+}
+
+.bv-app-brand-tag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--bv-gold-2);
+  display: block;
+  margin-top: 2px;
+}
+
+/* ==================== LISTA SUSPENSA DE PAINÉIS ==================== */
+.bv-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.bv-dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.56rem 0.95rem;
+  border-radius: 11px;
+  background: var(--bv-surface-2);
+  border: 1px solid rgba(212, 160, 23, 0.36);
+  color: var(--bv-text);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.bv-dropdown-trigger:hover,
+.bv-dropdown.open .bv-dropdown-trigger {
+  background: var(--bv-surface-hover);
+  border-color: var(--bv-gold-2);
+  box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.14);
+}
+
+.bv-dropdown-caret {
+  width: 15px;
+  height: 15px;
+  color: var(--bv-gold-2);
+  transition: transform 0.2s ease;
+}
+
+.bv-dropdown.open .bv-dropdown-caret {
+  transform: rotate(180deg);
+}
+
+.bv-dropdown-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #EF4444;
+  color: #FFFFFF;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.bv-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 295px;
+  background: #14171F;
+  border: 1px solid rgba(212, 160, 23, 0.32);
+  border-radius: 14px;
+  padding: 0.5rem;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.98);
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+  z-index: 1200;
+}
+
+.bv-dropdown.open .bv-dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.bv-dropdown-group-label {
+  font-size: 0.64rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--bv-muted);
+  padding: 0.45rem 0.7rem 0.25rem;
+}
+
+.bv-dropdown-divider {
+  height: 1px;
+  background: var(--bv-line);
+  margin: 0.4rem 0.35rem;
+}
+
+.bv-dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.62rem 0.72rem;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--bv-text);
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease;
+  box-sizing: border-box;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.bv-dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.bv-dropdown-item.active {
+  background: rgba(212, 160, 23, 0.15);
+  outline: 1px solid rgba(212, 160, 23, 0.35);
+}
+
+.bv-dropdown-item-left {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.bv-dropdown-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--bv-gold-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.bv-dropdown-item.active .bv-dropdown-icon {
+  background: var(--bv-gold);
+  color: #0A0A0A;
+}
+
+.bv-dropdown-item-title {
+  display: block;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--bv-text);
+  line-height: 1.2;
+}
+
+.bv-dropdown-item-sub {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--bv-muted);
+  margin-top: 2px;
+  line-height: 1.25;
+}
+
+/* Footer dropdown para site público */
+.footer-panels-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.footer-panels-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.78rem;
+  border-radius: 8px;
+  background: rgba(212, 160, 23, 0.12);
+  border: 1px solid rgba(212, 160, 23, 0.42);
+  color: #F2C94C;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.footer-panels-trigger:hover {
+  background: rgba(212, 160, 23, 0.22);
+}
+
+.footer-panels-dropdown .bv-dropdown-menu {
+  top: auto;
+  bottom: calc(100% + 8px);
+  min-width: 240px;
+}
+
+/* ==================== BANNER DE PENDÊNCIAS NO TOPO ==================== */
+.bv-pending-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.95rem 1.2rem;
+  border-radius: var(--bv-radius);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18) 0%, rgba(20, 23, 31, 0.96) 72%);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  margin-bottom: 1.25rem;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+.bv-pending-alert-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.bv-pending-pulse {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: rgba(245, 158, 11, 0.22);
+  color: #FBBF24;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.bv-pending-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #FEF3C7;
+}
+
+.bv-pending-sub {
+  font-size: 0.78rem;
+  color: #CBD5E1;
+  margin-top: 2px;
+}
+
+/* ==================== REFINAMENTO VISUAL CLEAN NOS CARDS, KPIS E ABAS ==================== */
+.bv-app-body .ad-wrap,
+.bv-app-body .tp-container {
+  max-width: 1200px;
+}
+
+.bv-app-body .tp-hero {
+  padding: 1.55rem 0 1.35rem;
+  background: linear-gradient(180deg, rgba(212, 160, 23, 0.08) 0%, transparent 100%);
+  border-bottom: 1px solid var(--bv-line);
+  text-align: left;
+}
+
+.bv-app-body .tp-hero .tp-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.bv-app-body .tp-title {
+  font-size: clamp(1.9rem, 3.2vw, 2.55rem);
+  margin: 0.25rem 0 0.25rem;
+}
+
+.bv-app-body .tp-subtitle {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--bv-muted);
+  max-width: 680px;
+}
+
+.bv-app-body .tp-section {
+  padding-top: 1.5rem;
+}
+
+/* Cards & Superfícies mais limpos e consistentes */
+.bv-app-body .ad-kpi-card,
+.bv-app-body .tp-kpi-card,
+.bv-app-body .ad-panel-card,
+.bv-app-body .coach-card,
+.bv-app-body .att-metric-card,
+.bv-app-body .att-cal-card,
+.bv-app-body .pb-sidebar,
+.bv-app-body .pb-stage-card,
+.bv-app-body .tp-user-bar,
+.bv-app-body .tp-toolbar,
+.bv-app-body .ad-raffle-bar,
+.bv-app-body .ad-orders-toolbar {
+  background: var(--bv-surface) !important;
+  border: 1px solid var(--bv-line) !important;
+  border-radius: var(--bv-radius) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24) !important;
+}
+
+.bv-app-body .ad-kpi-card--gold,
+.bv-app-body .tp-kpi-card--gold {
+  background: linear-gradient(145deg, rgba(212, 160, 23, 0.16) 0%, var(--bv-surface) 75%) !important;
+  border-color: rgba(212, 160, 23, 0.42) !important;
+}
+
+.bv-app-body .fin-row-card,
+.bv-app-body .tp-tx-card,
+.bv-app-body .ad-order-card {
+  background: var(--bv-surface) !important;
+  border-color: var(--bv-line) !important;
+  border-radius: 13px !important;
+  transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+
+.bv-app-body .fin-row-card:hover,
+.bv-app-body .tp-tx-card:hover {
+  background: var(--bv-surface-2) !important;
+}
+
+/* Abas estilo segmentado clean */
+.bv-app-body .ad-tabs,
+.bv-app-body .tp-portal-tabs {
+  background: var(--bv-surface) !important;
+  border: 1px solid var(--bv-line) !important;
+  border-radius: 13px !important;
+  padding: 0.35rem !important;
+  gap: 0.35rem !important;
+}
+
+.bv-app-body .ad-tab,
+.bv-app-body .tp-portal-tab {
+  border-radius: 9px !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  padding: 0.65rem 0.95rem !important;
+}
+
+/* Cabeçalho de seção limpo dentro de cada módulo */
+.bv-section-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.15rem;
+}
+
+.bv-section-intro h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.85rem;
+  letter-spacing: 0.04em;
+  color: var(--bv-text);
+  margin: 0;
+  line-height: 1.05;
+}
+
+.bv-section-intro p {
+  font-size: 0.82rem;
+  color: var(--bv-muted);
+  margin: 0.2rem 0 0;
+}
+
+/* User chip clean na topbar */
+.bv-user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.34rem 0.75rem 0.34rem 0.4rem;
+  border-radius: 999px;
+  background: var(--bv-surface-2);
+  border: 1px solid var(--bv-line);
+  font-size: 0.76rem;
+  color: #CBD5E1;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bv-user-chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22C55E;
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+  .bv-dropdown-menu {
+    min-width: 265px;
+    max-width: calc(100vw - 2rem);
+  }
+
+  .bv-app-topbar-inner {
+    padding: 0.65rem 1rem;
+  }
+
+  .bv-user-chip {
+    display: none;
+  }
+}

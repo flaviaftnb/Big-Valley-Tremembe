@@ -2645,3 +2645,82 @@ h1, h2, h3, h4, h5, h6, .section-title, .title-display {
     grid-column: span 2;
   }
 }
+
+/* ============================================================================
+   LISTA SUSPENSA DE PAINÉIS NO RODAPÉ (SITE PÚBLICO)
+   ============================================================================ */
+.footer-panels-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.footer-panels-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: 8px;
+  background: rgba(212, 160, 23, 0.12);
+  border: 1px solid rgba(212, 160, 23, 0.4);
+  color: #F2C94C;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
+}
+
+.footer-panels-trigger:hover {
+  background: rgba(212, 160, 23, 0.22);
+  border-color: #F2C94C;
+}
+
+.footer-panels-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  min-width: 225px;
+  background: #14171F;
+  border: 1px solid rgba(212, 160, 23, 0.38);
+  border-radius: 12px;
+  padding: 0.42rem;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+  z-index: 1500;
+  list-style: none;
+}
+
+.footer-panels-dropdown.open .footer-panels-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.footer-panels-menu a {
+  display: flex;
+  flex-direction: column;
+  padding: 0.52rem 0.68rem;
+  border-radius: 8px;
+  text-decoration: none;
+  color: #FFFFFF;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: background 0.14s ease;
+}
+
+.footer-panels-menu a small {
+  font-size: 0.69rem;
+  font-weight: 500;
+  color: #94A3B8;
+  margin-top: 2px;
+}
+
+.footer-panels-menu a:hover {
+  background: rgba(212, 160, 23, 0.16);
+  color: #F2C94C;
+}

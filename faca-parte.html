@@ -474,9 +474,19 @@
               <span class="footer-loja-tag">Em breve</span>
             </a>
           </li>
-          <li><a href="transparencia.html" class="footer-nav-link">Portal da Atleta</a></li>
-          <li><a href="coach.html" class="footer-nav-link">Portal do Coach</a></li>
-          <li><a href="admin.html" class="footer-nav-link">Painel Admin</a></li>
+          <li>
+            <div class="footer-panels-dropdown">
+              <button type="button" class="footer-panels-trigger" data-bv-dropdown-trigger aria-expanded="false">
+                <span>Painéis</span>
+                <span aria-hidden="true">▾</span>
+              </button>
+              <div class="footer-panels-menu" role="menu">
+                <a href="transparencia.html">Portal da Atleta<small>Transparência, assiduidade e estudos</small></a>
+                <a href="coach.html">Portal do Coach<small>Elenco, chamada, jogadas e vídeo</small></a>
+                <a href="admin.html">Painel Admin<small>Acessos, Financeiro, Rifas e Inventário</small></a>
+              </div>
+            </div>
+          </li>
         </ul>
       </div>
 
@@ -573,6 +583,7 @@
       }
     });
   </script>
+  <script src="portal-nav.js"></script>
   <script src="campaign-popup.js"></script>
 </body>
 </html>

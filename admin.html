@@ -13,8 +13,9 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="rifa.css">
   <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="portals-clean.css">
 </head>
-<body class="ad-body">
+<body class="ad-body bv-app-body">
 
   <!-- Banner automático em modo demonstração -->
   <div class="rf-demo-banner rf-hidden" id="adminDemoBanner">
@@ -70,43 +71,175 @@
        ============================================== -->
   <div id="adminDashboardScreen" class="rf-hidden">
 
-    <header class="ad-topbar">
-      <div class="ad-topbar-inner">
-        <div class="ad-brand">
-          <a href="index.html" class="ad-brand">
+    <header class="bv-app-topbar">
+      <div class="bv-app-topbar-inner">
+        <div class="bv-app-left">
+          <a href="index.html" class="bv-app-brand">
             <img src="assets/carcara-dourado.png" alt="Big Valley">
-            <div class="ad-brand-text">
-              <span class="ad-brand-title">TREMEMBÉ BIG VALLEY</span>
-              <span class="ad-brand-sub">Painel Interno • Rifas, Financeiro &amp; Inventário</span>
+            <div>
+              <span class="bv-app-brand-name">TREMEMBÉ BIG VALLEY</span>
+              <span class="bv-app-brand-tag">Painel Administrativo</span>
             </div>
           </a>
+
+          <!-- LISTA SUSPENSA DE PAINÉIS & MÓDULOS -->
+          <div class="bv-dropdown" id="adminPanelsDropdown">
+            <button type="button" class="bv-dropdown-trigger" data-bv-dropdown-trigger aria-expanded="false">
+              <span id="adminCurrentModuleLabel">Painéis: Gestão de Rifas</span>
+              <span class="bv-dropdown-badge rf-hidden" id="adminDropdownPendingBadge">0</span>
+              <svg class="bv-dropdown-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+
+            <div class="bv-dropdown-menu" role="menu">
+              <div class="bv-dropdown-group-label">Administração</div>
+
+              <button type="button" class="bv-dropdown-item ad-module-btn" id="modBtnAccess" data-module="access">
+                <span class="bv-dropdown-item-left">
+                  <span class="bv-dropdown-icon">✓</span>
+                  <span>
+                    <span class="bv-dropdown-item-title">Aprovar Acessos</span>
+                    <span class="bv-dropdown-item-sub">Contas de Coaches e Atletas</span>
+                  </span>
+                </span>
+                <span class="bv-dropdown-badge rf-hidden" id="modAccessBadge">0</span>
+              </button>
+
+              <button type="button" class="bv-dropdown-item ad-module-btn" id="modBtnFinance" data-module="finance">
+                <span class="bv-dropdown-item-left">
+                  <span class="bv-dropdown-icon">$</span>
+                  <span>
+                    <span class="bv-dropdown-item-title">Financeiro &amp; Contas</span>
+                    <span class="bv-dropdown-item-sub">Caixa, mensalidades e PDF</span>
+                  </span>
+                </span>
+              </button>
+
+              <button type="button" class="bv-dropdown-item ad-module-btn active" id="modBtnRifas" data-module="rifas">
+                <span class="bv-dropdown-item-left">
+                  <span class="bv-dropdown-icon">★</span>
+                  <span>
+                    <span class="bv-dropdown-item-title">Gestão de Rifas</span>
+                    <span class="bv-dropdown-item-sub">Pedidos, cartela e sorteio</span>
+                  </span>
+                </span>
+              </button>
+
+              <button type="button" class="bv-dropdown-item ad-module-btn" id="modBtnInventory" data-module="inventory">
+                <span class="bv-dropdown-item-left">
+                  <span class="bv-dropdown-icon">▤</span>
+                  <span>
+                    <span class="bv-dropdown-item-title">Inventário &amp; Empréstimos</span>
+                    <span class="bv-dropdown-item-sub">Equipamentos estilo biblioteca</span>
+                  </span>
+                </span>
+                <span class="bv-dropdown-badge rf-hidden" id="invActiveLoansBadge" style="background:#D4A017;color:#0A0A0A;">0</span>
+              </button>
+
+              <div class="bv-dropdown-divider"></div>
+              <div class="bv-dropdown-group-label">Outros Portais</div>
+
+              <a href="coach.html" class="bv-dropdown-item">
+                <span class="bv-dropdown-item-left">
+                  <span class="bv-dropdown-icon">⚡</span>
+                  <span>
+                    <span class="bv-dropdown-item-title">Portal do Coach</span>
+                    <span class="bv-dropdown-item-sub">Elenco, chamada, estudos, jogadas e vídeo</span>
+                  </span>
+                </span>
+                <span style="color:#94A3B8;font-size:0.78rem;">↗</span>
+              </a>
+
+              <a href="transparencia.html" class="bv-dropdown-item">
+                <span class="bv-dropdown-item-left">
+                  <span class="bv-dropdown-icon">◎</span>
+                  <span>
+                    <span class="bv-dropdown-item-title">Portal da Atleta</span>
+                    <span class="bv-dropdown-item-sub">Transparência mensal, assiduidade e estudos</span>
+                  </span>
+                </span>
+                <span style="color:#94A3B8;font-size:0.78rem;">↗</span>
+              </a>
+
+              <a href="rifa.html" target="_blank" rel="noopener noreferrer" class="bv-dropdown-item">
+                <span class="bv-dropdown-item-left">
+                  <span class="bv-dropdown-icon">↗</span>
+                  <span>
+                    <span class="bv-dropdown-item-title">Página Pública da Rifa</span>
+                    <span class="bv-dropdown-item-sub">Visualizar como comprador</span>
+                  </span>
+                </span>
+              </a>
+            </div>
+          </div>
         </div>
 
         <div class="ad-user-bar">
-          <a href="rifa.html" target="_blank" rel="noopener noreferrer" class="rf-btn-outline" style="padding:0.5rem 0.85rem;font-size:0.74rem;">Rifa ↗</a>
-          <a href="transparencia.html" target="_blank" rel="noopener noreferrer" class="rf-btn-outline" style="padding:0.5rem 0.85rem;font-size:0.74rem;">Portal Atleta ↗</a>
-          <a href="coach.html" target="_blank" rel="noopener noreferrer" class="rf-btn-outline" style="padding:0.5rem 0.85rem;font-size:0.74rem;">Portal Coach ↗</a>
-          <span class="ad-user-email" id="loggedAdminEmail">admin</span>
-          <button type="button" class="rf-btn-outline" id="btnAdminLogout" style="padding:0.5rem 0.95rem;font-size:0.75rem;">Sair</button>
+          <span class="bv-user-chip"><span class="bv-user-chip-dot"></span><span id="loggedAdminEmail">admin</span></span>
+          <button type="button" class="rf-btn-outline" id="btnAdminLogout" style="padding:0.48rem 0.95rem;font-size:0.75rem;">Sair</button>
         </div>
       </div>
     </header>
 
     <main class="ad-wrap">
 
-      <!-- Seletor de Módulo Único: Rifas | Financeiro | Inventário -->
-      <div class="ad-module-switcher" role="tablist" aria-label="Módulos do Painel Interno">
-        <button type="button" class="ad-module-btn active" id="modBtnRifas" data-module="rifas">
-          <span>Rifas</span>
-        </button>
-        <button type="button" class="ad-module-btn" id="modBtnFinance" data-module="finance">
-          <span>Financeiro &amp; Prestação de Contas</span>
-          <span class="ad-badge-count rf-hidden" id="modFinanceBadge">0</span>
-        </button>
-        <button type="button" class="ad-module-btn" id="modBtnInventory" data-module="inventory">
-          <span>Inventário &amp; Empréstimos</span>
-          <span class="ad-badge-count rf-hidden" id="invActiveLoansBadge">0</span>
-        </button>
+      <!-- BANNER AUTOMÁTICO DE SOLICITAÇÕES PENDENTES (COACHES & ATLETAS) -->
+      <div class="bv-pending-alert rf-hidden" id="adminPendingBanner">
+        <div class="bv-pending-alert-left">
+          <div class="bv-pending-pulse">🔔</div>
+          <div>
+            <div class="bv-pending-title" id="adminPendingBannerTitle">Novos acessos aguardando aprovação</div>
+            <div class="bv-pending-sub" id="adminPendingBannerSub">Revise e libere o acesso de Coaches e Atletas cadastrados.</div>
+          </div>
+        </div>
+        <button type="button" class="rf-btn-gold" id="btnGoApprovePending" style="padding:0.62rem 1.15rem;font-size:0.78rem;">Ver e Aprovar Agora →</button>
+      </div>
+
+      <!-- ==============================================
+           MÓDULO 0: APROVAR ACESSOS (COACHES & ATLETAS)
+           ============================================== -->
+      <div id="moduleAccess" class="rf-hidden">
+        <div class="bv-section-intro">
+          <div>
+            <h2>APROVAR ACESSOS • COACHES &amp; ATLETAS</h2>
+            <p>Todas as contas criadas no Portal do Coach e no Portal da Atleta aparecem aqui para sua aprovação.</p>
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" class="rf-btn-outline" id="btnCopyCoachLink" style="padding:0.55rem 0.95rem;font-size:0.75rem;">Copiar Link Portal Coach</button>
+            <button type="button" class="rf-btn-outline" id="btnCopyPortalLink" style="padding:0.55rem 0.95rem;font-size:0.75rem;">Copiar Link Portal Atleta</button>
+            <button type="button" class="rf-filter-btn" id="btnRefreshAccess">Atualizar</button>
+          </div>
+        </div>
+
+        <div class="ad-kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="ad-kpi-card ad-kpi-card--gold">
+            <div class="ad-kpi-label">Aguardando Aprovação</div>
+            <div class="ad-kpi-value" id="accKpiPending" style="color:var(--ad-amber);">0</div>
+            <div class="ad-kpi-sub">Solicitações novas para liberar</div>
+          </div>
+          <div class="ad-kpi-card">
+            <div class="ad-kpi-label">Coaches Aprovados</div>
+            <div class="ad-kpi-value" id="accKpiCoaches" style="color:#F2C94C;">0</div>
+            <div class="ad-kpi-sub">Comissão Técnica ativa</div>
+          </div>
+          <div class="ad-kpi-card">
+            <div class="ad-kpi-label">Atletas Aprovadas</div>
+            <div class="ad-kpi-value" id="accKpiAthletes" style="color:var(--ad-green);">0</div>
+            <div class="ad-kpi-sub">Acesso ativo ao Portal da Atleta</div>
+          </div>
+        </div>
+
+        <div class="ad-orders-toolbar">
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button type="button" class="rf-filter-btn active" data-pfilter="all">Todas</button>
+            <button type="button" class="rf-filter-btn" data-pfilter="pending">Pendentes</button>
+            <button type="button" class="rf-filter-btn" data-pfilter="coach">Coaches</button>
+            <button type="button" class="rf-filter-btn" data-pfilter="athlete">Atletas</button>
+            <button type="button" class="rf-filter-btn" data-pfilter="approved">Aprovadas</button>
+            <button type="button" class="rf-filter-btn" data-pfilter="rejected">Bloqueadas</button>
+          </div>
+        </div>
+
+        <div id="finPortalUsersList"></div>
       </div>
 
       <!-- ==============================================
@@ -375,10 +508,6 @@
         <div class="ad-tabs" role="tablist">
           <button type="button" class="ad-tab active" data-fintab="tx">Lançamentos &amp; Parcelas</button>
           <button type="button" class="ad-tab" data-fintab="athletes">Mensalidades (Dia 10)</button>
-          <button type="button" class="ad-tab" data-fintab="portal">
-            <span>Contas Portal Transparência</span>
-            <span class="ad-badge-count rf-hidden" id="finPortalPendingBadge">0</span>
-          </button>
           <button type="button" class="ad-tab" data-fintab="reports">Prestação de Contas (PDF)</button>
         </div>
 
@@ -409,21 +538,7 @@
           <div id="finAthletesList"></div>
         </section>
 
-        <!-- SUB-ABA 3: APROVAÇÃO DE CONTAS DAS ATLETAS (PORTAL DA TRANSPARÊNCIA) -->
-        <section id="finTabPortal" class="rf-hidden">
-          <div class="ad-orders-toolbar">
-            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-              <button type="button" class="rf-filter-btn active" data-pfilter="all">Todas</button>
-              <button type="button" class="rf-filter-btn" data-pfilter="pending">Pendentes</button>
-              <button type="button" class="rf-filter-btn" data-pfilter="approved">Aprovadas</button>
-              <button type="button" class="rf-filter-btn" data-pfilter="rejected">Bloqueadas</button>
-            </div>
-            <button type="button" class="rf-btn-outline" id="btnCopyPortalLink" style="padding:0.55rem 1rem;font-size:0.76rem;">Copiar Link do Portal da Transparência</button>
-          </div>
-          <div id="finPortalUsersList"></div>
-        </section>
-
-        <!-- SUB-ABA 4: EMISSÃO DE PRESTAÇÃO DE CONTAS EM PDF -->
+        <!-- SUB-ABA 3: EMISSÃO DE PRESTAÇÃO DE CONTAS EM PDF -->
         <section id="finTabReports" class="rf-hidden">
           <div class="ad-draw-grid">
             <div class="ad-panel-card">
@@ -875,6 +990,7 @@
   <script src="finance-store.js"></script>
   <script src="platform-store.js"></script>
   <script src="finance-pdf.js"></script>
+  <script src="portal-nav.js"></script>
   <script src="admin.js"></script>
   <script src="admin-finance.js"></script>
   <script src="admin-inventory.js"></script>

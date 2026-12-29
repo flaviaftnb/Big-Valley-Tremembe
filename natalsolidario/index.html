@@ -402,9 +402,19 @@
         <ul class="footer-nav-list">
           <li><a href="../index.html#calendario" class="footer-nav-link">Calendário 2027</a></li>
           <li><a href="#contato" class="footer-nav-link">Contato</a></li>
-          <li><a href="../transparencia.html" class="footer-nav-link">Portal da Atleta</a></li>
-          <li><a href="../coach.html" class="footer-nav-link">Portal do Coach</a></li>
-          <li><a href="../admin.html" class="footer-nav-link">Painel Admin</a></li>
+          <li>
+            <div class="footer-panels-dropdown">
+              <button type="button" class="footer-panels-trigger" data-bv-dropdown-trigger aria-expanded="false">
+                <span>Painéis</span>
+                <span aria-hidden="true">▾</span>
+              </button>
+              <div class="footer-panels-menu" role="menu">
+                <a href="../transparencia.html">Portal da Atleta<small>Transparência, assiduidade e estudos</small></a>
+                <a href="../coach.html">Portal do Coach<small>Elenco, chamada, jogadas e vídeo</small></a>
+                <a href="../admin.html">Painel Admin<small>Acessos, Financeiro, Rifas e Inventário</small></a>
+              </div>
+            </div>
+          </li>
         </ul>
       </div>
 
@@ -446,6 +456,7 @@
   <script src="../rifa-config.js"></script>
   <script src="../rifa-store.js"></script>
   <script>window.RIFA_INITIAL_SLUG = 'natalsolidario'; window.RIFA_ASSET_BASE = '../';</script>
+  <script src="../portal-nav.js"></script>
   <script src="../rifa.js"></script>
 </body>
 </html>
