@@ -19,19 +19,19 @@
 
   <!-- Banner automático em modo demonstração -->
   <div class="rf-demo-banner rf-hidden" id="adminDemoBanner">
-    <strong>Modo Demonstração Local:</strong> entre com <code>flavia.ftnb@gmail.com</code> ou <code>tremembebigvalley@gmail.com</code> e qualquer senha de 6+ dígitos para testar. Para sincronizar em tempo real, configure o Supabase em <code>rifa-config.js</code>.
+    <strong>Modo Demonstração Local:</strong> entre com seu e-mail de administradora autorizada. Para sincronizar em tempo real, configure o Supabase em <code>rifa-config.js</code>.
   </div>
 
   <!-- ==============================================
-       TELA DE LOGIN ADMIN (RESTRITO AOS 2 E-MAILS)
+       TELA DE LOGIN ADMIN
        ============================================== -->
   <section class="ad-login-screen" id="adminLoginScreen">
     <div class="ad-login-box">
       <img src="assets/Logotipo.png" alt="Escudo Tremembé Big Valley" class="ad-login-logo">
-      <h1 class="ad-login-title">PAINEL <span>INTERNO</span></h1>
+      <h1 class="ad-login-title">PAINEL <span>ADMIN</span></h1>
       <p class="ad-login-sub">
-        Rifas &amp; Financeiro • Tremembé Big Valley<br>
-        Acesso único exclusivo para administradoras autorizadas.
+        Administração • Tremembé Big Valley<br>
+        Acesso exclusivo para administradoras autorizadas.
       </p>
 
       <div class="rf-alert rf-alert--error" id="adminLoginError"></div>
@@ -40,7 +40,7 @@
       <form id="adminLoginForm">
         <div class="rf-field">
           <label for="adminEmail">E-mail Administrador</label>
-          <input type="email" id="adminEmail" class="rf-input" placeholder="flavia.ftnb@gmail.com" autocomplete="email" required>
+          <input type="email" id="adminEmail" class="rf-input" placeholder="Digite seu e-mail de acesso" autocomplete="email" required>
         </div>
 
         <div class="rf-field">
