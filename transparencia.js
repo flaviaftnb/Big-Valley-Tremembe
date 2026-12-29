@@ -132,6 +132,9 @@
   }
 
   /* === ABAS INTERNAS DO PORTAL DA ATLETA === */
+  let studyNetflixCtrl = null;
+  let playbooksCtrl = null;
+
   function switchPortalTab(tab) {
     state.activePortalTab = tab;
     document.querySelectorAll("[data-portaltab]").forEach((b) => {
@@ -144,6 +147,16 @@
 
     if (tab === "attendance" && !state.attendance) {
       loadAttendance();
+    } else if (tab === "study") {
+      if (!studyNetflixCtrl && window.initAthleteStudyNetflix) {
+        studyNetflixCtrl = window.initAthleteStudyNetflix("athleteStudyMount");
+      }
+      if (studyNetflixCtrl && studyNetflixCtrl.load) studyNetflixCtrl.load();
+    } else if (tab === "playbooks") {
+      if (!playbooksCtrl && window.initAthletePlaybooks) {
+        playbooksCtrl = window.initAthletePlaybooks("athletePlaybooksMount");
+      }
+      if (playbooksCtrl && playbooksCtrl.load) playbooksCtrl.load();
     }
   }
 

@@ -13,6 +13,9 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="transparencia.css">
   <link rel="stylesheet" href="coach.css">
+  <link rel="stylesheet" href="study-netflix.css">
+  <link rel="stylesheet" href="playbook-studio.css">
+  <link rel="stylesheet" href="video-studio.css">
 </head>
 <body>
 
@@ -287,26 +290,19 @@
             </div>
           </section>
 
-          <!-- ==================== ABAS PREPARADAS (FASES 2, 3 E 4) ==================== -->
+          <!-- ==================== ABA 3: ESPAÇO DE ESTUDO (FASE 2) ==================== -->
           <section id="coachPanelStudy" class="tp-hidden">
-            <div class="tp-coming-card">
-              <h3>ESPAÇO DE ESTUDO NETFLIX • FASE 2</h3>
-              <p>Na Fase 2 você poderá publicar aqui PDFs, apresentações, gravações do YouTube e playbooks organizados por módulos que aparecem instantaneamente no Portal da Atleta.</p>
-            </div>
+            <div id="coachStudyMount"></div>
           </section>
 
+          <!-- ==================== ABA 4: CRIADOR DE JOGADAS & WRIST (FASE 3) ==================== -->
           <section id="coachPanelPlaybook" class="tp-hidden">
-            <div class="tp-coming-card">
-              <h3>CRIADOR DE JOGADAS, FORMAÇÕES &amp; WRIST • FASE 3</h3>
-              <p>Na Fase 3 teremos o quadro tático padronizado (nomes, cores e espessuras fixas), biblioteca de formações, exportação em JPEG com tamanho personalizado e gerador de Wristbands para impressão.</p>
-            </div>
+            <div id="coachPlaybookMount"></div>
           </section>
 
+          <!-- ==================== ABA 5: ESTÚDIO DE VÍDEO & COMPILADOR (FASE 4) ==================== -->
           <section id="coachPanelVideo" class="tp-hidden">
-            <div class="tp-coming-card">
-              <h3>ESTÚDIO DE VÍDEO &amp; TELESTRATOR • FASE 4</h3>
-              <p>Na Fase 4 teremos a ferramenta para abrir vídeos do YouTube ou arquivos locais (.mp4/.webm), desenhar análises táticas por cima do vídeo e juntar/compilar vídeos locais para exportar.</p>
-            </div>
+            <div id="coachVideoMount"></div>
           </section>
 
         </div>
@@ -492,9 +488,14 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="rifa-config.js"></script>
   <script src="finance-store.js"></script>
   <script src="platform-store.js"></script>
+  <script src="phases234-store.js"></script>
+  <script src="study-netflix.js"></script>
+  <script src="playbook-studio.js"></script>
+  <script src="video-studio.js"></script>
   <script src="coach.js"></script>
 </body>
 </html>

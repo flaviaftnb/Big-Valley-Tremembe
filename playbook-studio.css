@@ -1,0 +1,269 @@
+/* ============================================================================
+   CRIADOR DE JOGADAS, FORMAÇÕES & GERADOR DE WRIST - TREMEMBÉ BIG VALLEY (FASE 3)
+   ============================================================================ */
+
+.pb-subtabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.pb-workspace {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.pb-sidebar {
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 16px;
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.pb-stage-card {
+  background: #141414;
+  border: 1px solid rgba(212, 160, 23, 0.3);
+  border-radius: 16px;
+  padding: 1.1rem;
+}
+
+.pb-tools-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pb-tool-group {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pb-tool-btn {
+  padding: 0.46rem 0.78rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #D4D4D4;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.pb-tool-btn:hover {
+  border-color: #D4A017;
+  color: #FFFFFF;
+}
+
+.pb-tool-btn.active {
+  background: #D4A017;
+  border-color: #D4A017;
+  color: #0A0A0A;
+}
+
+.pb-player-chips {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+  align-items: center;
+}
+
+.pb-player-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.36rem 0.7rem;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background: #0D0D0D;
+  color: #FFFFFF;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pb-player-chip.active {
+  border-color: #F2C94C;
+  box-shadow: 0 0 0 2px rgba(212, 160, 23, 0.25);
+}
+
+.pb-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.pb-canvas-wrap {
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid rgba(212, 160, 23, 0.4);
+  background: #FFFFFF;
+  position: relative;
+  touch-action: none;
+}
+
+.pb-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+}
+
+.pb-hint {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.76rem;
+  color: #B0B0B0;
+  margin-top: 0.7rem;
+  line-height: 1.5;
+}
+
+.pb-export-box {
+  margin-top: 1rem;
+  padding: 0.95rem 1rem;
+  border-radius: 12px;
+  background: #0D0D0D;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.pb-size-inputs {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.pb-size-inputs input {
+  width: 88px;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+/* GALERIA DE JOGADAS (COACH & ATLETA) */
+.pb-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1.1rem;
+}
+
+.pb-play-card {
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 15px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.pb-play-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(212, 160, 23, 0.55);
+}
+
+.pb-play-img-wrap {
+  aspect-ratio: 16 / 10;
+  background: #FFFFFF;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.pb-play-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.pb-play-body {
+  padding: 0.95rem 1rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.pb-play-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  line-height: 1.08;
+}
+
+/* WRIST GENERATOR */
+.wrist-layout {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.wrist-play-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  background: #0D0D0D;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.8rem;
+  color: #FFFFFF;
+  cursor: pointer;
+}
+
+.wrist-play-pick.selected {
+  border-color: #D4A017;
+  background: rgba(212, 160, 23, 0.14);
+}
+
+.wrist-preview-sheet {
+  width: 100%;
+  background: #1C1C1C;
+  border-radius: 14px;
+  padding: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+
+.wrist-preview-canvas {
+  max-width: 100%;
+  height: auto;
+  background: #FFFFFF;
+  border-radius: 6px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 980px) {
+  .pb-workspace,
+  .wrist-layout {
+    grid-template-columns: 1fr;
+  }
+}

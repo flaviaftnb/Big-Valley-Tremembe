@@ -533,6 +533,30 @@
     }
   });
 
+  /* === MÓDULOS FASES 2, 3 E 4 === */
+  let studyCtrl = null;
+  let playbookCtrl = null;
+  let videoInited = false;
+
+  function ensureModuleMounted(tab) {
+    if (tab === "study") {
+      if (!studyCtrl && window.initCoachStudyManager) {
+        studyCtrl = window.initCoachStudyManager("coachStudyMount");
+      }
+      if (studyCtrl && studyCtrl.load) studyCtrl.load();
+    } else if (tab === "playbook") {
+      if (!playbookCtrl && window.initCoachPlaybookStudio) {
+        playbookCtrl = window.initCoachPlaybookStudio("coachPlaybookMount");
+      }
+      if (playbookCtrl && playbookCtrl.load) playbookCtrl.load();
+    } else if (tab === "video") {
+      if (!videoInited && window.initCoachVideoStudio) {
+        window.initCoachVideoStudio("coachVideoMount");
+        videoInited = true;
+      }
+    }
+  }
+
   /* === ABAS & FILTROS === */
   document.querySelectorAll("[data-coachtab]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -544,6 +568,7 @@
       $("coachPanelStudy").classList.toggle("tp-hidden", tab !== "study");
       $("coachPanelPlaybook").classList.toggle("tp-hidden", tab !== "playbook");
       $("coachPanelVideo").classList.toggle("tp-hidden", tab !== "video");
+      ensureModuleMounted(tab);
     });
   });
 
