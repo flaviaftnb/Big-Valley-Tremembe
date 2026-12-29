@@ -48,14 +48,20 @@ body.bv-app-body {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .bv-app-left {
   display: flex;
   align-items: center;
   gap: 1rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.bv-app-topbar .ad-user-bar {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .bv-app-brand {
