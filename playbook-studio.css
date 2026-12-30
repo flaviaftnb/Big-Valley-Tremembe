@@ -357,7 +357,8 @@
 
 .pb-mini-pop-card {
   width: 100%;
-  max-width: 390px;
+  max-width: 450px;
+  box-sizing: border-box;
   background: #14171F;
   border: 1px solid rgba(220, 38, 38, 0.55);
   border-radius: 16px;
@@ -368,7 +369,16 @@
 
 .pb-mini-pop-targets {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.55rem;
   margin: 1rem 0;
+}
+
+.pb-mini-pop-targets .pb-tool-btn {
+  width: 100%;
+  box-sizing: border-box;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
