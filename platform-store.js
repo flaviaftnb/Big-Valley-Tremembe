@@ -220,19 +220,33 @@
 
     async updateAthleteProfile(id, payload) {
       const sb = getClient();
+      const record = {
+        full_name: String(payload.full_name || "").trim(),
+        whatsapp: String(payload.whatsapp || "").replace(/\D/g, ""),
+        position: String(payload.position || "").trim(),
+        jersey_number: String(payload.jersey_number || "").trim(),
+        email: String(payload.email || "").trim().toLowerCase(),
+        monthly_fee: Number(payload.monthly_fee) || 50.0,
+        due_day: Math.min(28, Math.max(1, Number(payload.due_day) || 10)),
+        active: payload.active !== false,
+        updated_at: new Date().toISOString()
+      };
+      if (payload.photo_url !== undefined) record.photo_url = String(payload.photo_url || "").trim();
+      if (payload.height !== undefined) record.height = String(payload.height || "").trim();
+      if (payload.birth_date !== undefined) record.birth_date = payload.birth_date ? String(payload.birth_date).slice(0, 10) : null;
+      if (payload.age !== undefined) {
+        const n = parseInt(payload.age, 10);
+        record.age = Number.isFinite(n) && n > 0 ? n : null;
+      }
+      if (Array.isArray(payload.physical_tests)) {
+        record.physical_tests = payload.physical_tests
+          .map((t) => ({ name: String(t.name || "").trim(), value: String(t.value || "").trim() }))
+          .filter((t) => t.name || t.value);
+      }
+
       const { data, error } = await sb
         .from("finance_athletes")
-        .update({
-          full_name: String(payload.full_name || "").trim(),
-          whatsapp: String(payload.whatsapp || "").replace(/\D/g, ""),
-          position: String(payload.position || "").trim(),
-          jersey_number: String(payload.jersey_number || "").trim(),
-          email: String(payload.email || "").trim().toLowerCase(),
-          monthly_fee: Number(payload.monthly_fee) || 50.0,
-          due_day: Math.min(28, Math.max(1, Number(payload.due_day) || 10)),
-          active: payload.active !== false,
-          updated_at: new Date().toISOString()
-        })
+        .update(record)
         .eq("id", id)
         .select()
         .single();

@@ -209,3 +209,258 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================================
+   CARD POP-UP DA ATLETA (FOTO 3x4, POSIÇÃO, ALTURA, IDADE E TESTES FÍSICOS)
+   ============================================================================ */
+
+.coach-athlete-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: none;
+  border: none;
+  padding: 0;
+  color: #FFFFFF;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: left;
+  transition: color 0.16s ease;
+}
+
+.coach-athlete-link:hover {
+  color: #F2C94C;
+}
+
+.coach-athlete-link:hover .coach-athlete-link-name {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.coach-mini-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(212, 160, 23, 0.25), rgba(212, 160, 23, 0.08));
+  border: 1px solid rgba(212, 160, 23, 0.45);
+  color: #F2C94C;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.98rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.coach-mini-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* POP-UP CARD DA ATLETA (LAYOUT FIEL AO ESBOÇO) */
+.ath-card-modal {
+  max-width: 560px !important;
+  padding: 1.75rem 1.8rem 1.6rem !important;
+  border: 1px solid rgba(212, 160, 23, 0.48) !important;
+  border-radius: 24px !important;
+  background: radial-gradient(circle at top right, rgba(212, 160, 23, 0.14), transparent 52%), #12141A !important;
+}
+
+.ath-card-header-name {
+  text-align: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(1.85rem, 4vw, 2.35rem);
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  margin: 0 1.8rem 1.35rem;
+  line-height: 1.05;
+}
+
+.ath-card-header-name span {
+  color: #F2C94C;
+}
+
+.ath-card-top {
+  display: grid;
+  grid-template-columns: 124px 1fr;
+  gap: 1.35rem;
+  align-items: center;
+  margin-bottom: 1.6rem;
+}
+
+.ath-card-photo {
+  width: 124px;
+  height: 152px;
+  border-radius: 18px;
+  border: 2px solid rgba(212, 160, 23, 0.55);
+  background: linear-gradient(145deg, #1A1E28, #0D0F14);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #F2C94C;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.6rem;
+  letter-spacing: 0.05em;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+}
+
+.ath-card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ath-card-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.ath-stat-box {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 13px;
+  padding: 0.8rem 0.65rem;
+  text-align: center;
+}
+
+.ath-stat-label {
+  display: block;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94A3B8;
+  margin-bottom: 0.35rem;
+}
+
+.ath-stat-val {
+  display: block;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.65rem;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  line-height: 1;
+}
+
+.ath-card-tests-section {
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  padding-top: 1.2rem;
+  margin-bottom: 1.35rem;
+}
+
+.ath-card-tests-title {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #F2C94C;
+  margin: 0 0 0.85rem;
+}
+
+.ath-tests-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.7rem;
+}
+
+.ath-test-box {
+  background: #0D0F14;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 0.72rem 0.75rem;
+}
+
+.ath-test-name {
+  display: block;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #94A3B8;
+  margin-bottom: 0.25rem;
+}
+
+.ath-test-val {
+  display: block;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.ath-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Editor dinâmico de testes físicos dentro do modal de edição */
+.ath-test-edit-row {
+  display: grid;
+  grid-template-columns: 1fr 110px 36px;
+  gap: 0.45rem;
+  align-items: center;
+  margin-bottom: 0.45rem;
+}
+
+.ath-photo-edit-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.9rem;
+  padding: 0.7rem;
+  border-radius: 12px;
+  background: #0D0F14;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ath-photo-edit-thumb {
+  width: 56px;
+  height: 68px;
+  border-radius: 10px;
+  background: #1A1E28;
+  border: 1px solid rgba(212, 160, 23, 0.4);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #F2C94C;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.ath-photo-edit-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 540px) {
+  .ath-card-top {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .ath-card-stats {
+    width: 100%;
+  }
+
+  .ath-tests-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

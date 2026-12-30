@@ -10,13 +10,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=20261229b">
-  <link rel="stylesheet" href="transparencia.css?v=20261229b">
-  <link rel="stylesheet" href="coach.css?v=20261229b">
-  <link rel="stylesheet" href="study-netflix.css?v=20261229b">
-  <link rel="stylesheet" href="playbook-studio.css?v=20261229b">
-  <link rel="stylesheet" href="video-studio.css?v=20261229b">
-  <link rel="stylesheet" href="portals-clean.css?v=20261229b">
+  <link rel="stylesheet" href="style.css?v=20261230">
+  <link rel="stylesheet" href="transparencia.css?v=20261230">
+  <link rel="stylesheet" href="coach.css?v=20261230">
+  <link rel="stylesheet" href="study-netflix.css?v=20261230">
+  <link rel="stylesheet" href="playbook-studio.css?v=20261230">
+  <link rel="stylesheet" href="video-studio.css?v=20261230">
+  <link rel="stylesheet" href="portals-clean.css?v=20261230">
 </head>
 <body class="bv-app-body">
 
@@ -377,7 +377,47 @@
     </section>
   </main>
 
-  <!-- MODAL: CADASTRAR / EDITAR ATLETA (COM MENSALIDADE AUTOMÁTICA R$ 50/MÊS) -->
+  <!-- POP-UP: CARD / FICHA DA ATLETA (FOTO 3x4, POSIÇÃO, ALTURA, IDADE E TESTES FÍSICOS) -->
+  <div class="coach-modal-backdrop" id="coachAthleteCardModal" role="dialog" aria-modal="true" aria-labelledby="acCardTitle">
+    <div class="coach-modal ath-card-modal">
+      <button type="button" class="coach-modal-close" id="closeCoachAthleteCardModal" aria-label="Fechar">&times;</button>
+
+      <h3 class="ath-card-header-name" id="acCardTitle">Atleta</h3>
+
+      <div class="ath-card-top">
+        <div class="ath-card-photo" id="acCardPhoto">BV</div>
+        <div class="ath-card-stats">
+          <div class="ath-stat-box">
+            <span class="ath-stat-label">Posição</span>
+            <span class="ath-stat-val" id="acCardPos">—</span>
+          </div>
+          <div class="ath-stat-box">
+            <span class="ath-stat-label">Altura</span>
+            <span class="ath-stat-val" id="acCardHeight">—</span>
+          </div>
+          <div class="ath-stat-box">
+            <span class="ath-stat-label">Idade</span>
+            <span class="ath-stat-val" id="acCardAge">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ath-card-tests-section">
+        <h4 class="ath-card-tests-title">Testes físicos</h4>
+        <div class="ath-tests-grid" id="acCardTestsGrid"></div>
+      </div>
+
+      <div class="ath-card-footer">
+        <div id="acCardExtraMeta" style="font-size:0.78rem;color:#94A3B8;"></div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button type="button" class="tp-btn-gold" id="btnAcCardEdit" style="padding:0.55rem 1.05rem;font-size:0.76rem;">Editar Ficha / Foto →</button>
+          <button type="button" class="tp-btn-outline" id="btnAcCardClose" style="padding:0.55rem 0.9rem;font-size:0.76rem;">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CADASTRAR / EDITAR ATLETA (COM FOTO, ALTURA, IDADE, TESTES FÍSICOS E MENSALIDADE) -->
   <div class="coach-modal-backdrop" id="coachAthleteModal" role="dialog" aria-modal="true">
     <div class="coach-modal">
       <button type="button" class="coach-modal-close" id="closeCoachAthleteModal" aria-label="Fechar">&times;</button>
@@ -386,6 +426,16 @@
 
       <form id="coachAthleteForm">
         <input type="hidden" id="caEditId">
+        <input type="hidden" id="caPhotoUrl">
+
+        <div class="ath-photo-edit-preview">
+          <div class="ath-photo-edit-thumb" id="caPhotoPreview">BV</div>
+          <div style="flex:1;min-width:0;">
+            <label for="caPhotoFile" style="display:block;font-size:0.76rem;font-weight:700;color:#E5E5E5;margin-bottom:0.35rem;">Foto da Atleta (opcional)</label>
+            <input type="file" id="caPhotoFile" class="tp-input" accept="image/jpeg,image/png,image/webp" style="padding:0.42rem 0.6rem;font-size:0.78rem;">
+          </div>
+        </div>
+
         <div class="tp-field">
           <label for="caName">Nome Completo da Atleta *</label>
           <input type="text" id="caName" class="tp-input" placeholder="Nome completo" required>
@@ -393,24 +443,49 @@
 
         <div class="tp-field-grid">
           <div class="tp-field">
-            <label for="caWhatsapp">WhatsApp</label>
-            <input type="text" id="caWhatsapp" class="tp-input" placeholder="(12) 99999-9999" maxlength="15">
-          </div>
-          <div class="tp-field">
-            <label for="caEmail">E-mail (para vincular ao Portal)</label>
-            <input type="email" id="caEmail" class="tp-input" placeholder="atleta@exemplo.com">
-          </div>
-        </div>
-
-        <div class="tp-field-grid">
-          <div class="tp-field">
             <label for="caPosition">Posição</label>
-            <input type="text" id="caPosition" class="tp-input" placeholder="Ex.: QB, WR, Rusher, DB, Center">
+            <input type="text" id="caPosition" class="tp-input" placeholder="Ex.: WR, QB, DB, Rusher, Center">
           </div>
           <div class="tp-field">
             <label for="caJersey">Número da Jersey</label>
             <input type="text" id="caJersey" class="tp-input" placeholder="Ex.: 10" maxlength="4">
           </div>
+        </div>
+
+        <div class="tp-field-grid">
+          <div class="tp-field">
+            <label for="caHeight">Altura (m)</label>
+            <input type="text" id="caHeight" class="tp-input" placeholder="Ex.: 1,62" maxlength="10">
+          </div>
+          <div class="tp-field">
+            <label for="caAge">Idade (ou preencha nascimento)</label>
+            <input type="number" id="caAge" class="tp-input" placeholder="Ex.: 29" min="10" max="80">
+          </div>
+        </div>
+
+        <div class="tp-field-grid">
+          <div class="tp-field">
+            <label for="caBirthDate">Data de Nascimento (opcional)</label>
+            <input type="date" id="caBirthDate" class="tp-input">
+          </div>
+          <div class="tp-field">
+            <label for="caWhatsapp">WhatsApp</label>
+            <input type="text" id="caWhatsapp" class="tp-input" placeholder="(12) 99999-9999" maxlength="15">
+          </div>
+        </div>
+
+        <div class="tp-field">
+          <label for="caEmail">E-mail (para vincular ao Portal)</label>
+          <input type="email" id="caEmail" class="tp-input" placeholder="atleta@exemplo.com">
+        </div>
+
+        <!-- TESTES FÍSICOS DINÂMICOS -->
+        <div class="tp-field" style="background:#0D0F14;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:0.85rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.55rem;gap:0.5rem;">
+            <label style="margin:0;color:#F2C94C;">Testes Físicos</label>
+            <button type="button" class="tp-btn-outline" id="btnAddPhysicalTest" style="padding:0.32rem 0.65rem;font-size:0.7rem;">+ Adicionar Teste</button>
+          </div>
+          <div id="caPhysicalTestsRows"></div>
         </div>
 
         <div class="tp-field-grid">
@@ -566,14 +641,14 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="rifa-config.js?v=20261229b"></script>
-  <script src="finance-store.js?v=20261229b"></script>
-  <script src="platform-store.js?v=20261229b"></script>
-  <script src="phases234-store.js?v=20261229b"></script>
-  <script src="study-netflix.js?v=20261229b"></script>
-  <script src="playbook-studio.js?v=20261229b"></script>
-  <script src="video-studio.js?v=20261229b"></script>
-  <script src="portal-nav.js?v=20261229b"></script>
-  <script src="coach.js?v=20261229b"></script>
+  <script src="rifa-config.js?v=20261230"></script>
+  <script src="finance-store.js?v=20261230"></script>
+  <script src="platform-store.js?v=20261230"></script>
+  <script src="phases234-store.js?v=20261230"></script>
+  <script src="study-netflix.js?v=20261230"></script>
+  <script src="playbook-studio.js?v=20261230"></script>
+  <script src="video-studio.js?v=20261230"></script>
+  <script src="portal-nav.js?v=20261230"></script>
+  <script src="coach.js?v=20261230"></script>
 </body>
 </html>

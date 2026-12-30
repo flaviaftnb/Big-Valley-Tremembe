@@ -235,11 +235,18 @@
       const wkText = st.wkPct === null ? "Sem: —" : `Sem: ${st.wkPct}% (${st.counts.weekday.present}/${st.counts.weekday.total})`;
       const stText = st.stPct === null ? "Est: —" : `Est: ${st.stPct}% (${st.counts.study.present}/${st.counts.study.total})`;
 
+      const avatarInner = a.photo_url
+        ? `<img src="${esc(a.photo_url)}" alt="${esc(a.full_name)}">`
+        : esc(getInitials(a.full_name));
+
       return `
         <article class="tp-tx-card ${cardMod}">
           <div class="tp-tx-main">
             <div class="tp-tx-top">
-              <strong style="font-size:1rem;color:#fff;">${esc(a.full_name)}</strong>
+              <button type="button" class="coach-athlete-link btn-coach-view-ath" data-id="${a.id}" title="Ver ficha completa da atleta">
+                <span class="coach-mini-avatar">${avatarInner}</span>
+                <span class="coach-athlete-link-name">${esc(a.full_name)}</span>
+              </button>
               ${posTag}
               ${eligBadge}
               ${waHtml}
@@ -255,6 +262,13 @@
         </article>
       `;
     }).join("");
+
+    listEl.querySelectorAll(".btn-coach-view-ath").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ath = cState.athletes.find((x) => x.id === btn.dataset.id);
+        if (ath) openAthleteCardPopup(ath);
+      });
+    });
 
     listEl.querySelectorAll(".btn-coach-edit-ath").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -412,22 +426,150 @@
     }
   });
 
-  /* === MODAL ATLETA (CADASTRO COM MENSALIDADE AUTOMÁTICA R$ 50) === */
+  /* === POP-UP CARD / FICHA DA ATLETA === */
+  let viewingAthlete = null;
+
+  function calcAge(birthIso, directAge) {
+    if (birthIso && /^\d{4}-\d{2}-\d{2}/.test(birthIso)) {
+      const [y, m, d] = birthIso.slice(0, 10).split("-").map(Number);
+      const today = new Date();
+      let age = today.getFullYear() - y;
+      if (today.getMonth() + 1 < m || (today.getMonth() + 1 === m && today.getDate() < d)) {
+        age--;
+      }
+      if (age > 0 && age < 110) return String(age);
+    }
+    if (directAge && Number(directAge) > 0) return String(directAge);
+    return "—";
+  }
+
+  function openAthleteCardPopup(ath) {
+    viewingAthlete = ath;
+    const jerseyStr = ath.jersey_number ? ` <span>#${esc(ath.jersey_number)}</span>` : "";
+    $("acCardTitle").innerHTML = `${esc(ath.full_name)}${jerseyStr}`;
+
+    $("acCardPhoto").innerHTML = ath.photo_url
+      ? `<img src="${esc(ath.photo_url)}" alt="${esc(ath.full_name)}">`
+      : esc(getInitials(ath.full_name));
+
+    $("acCardPos").textContent = ath.position || "—";
+    $("acCardHeight").textContent = ath.height || "—";
+    $("acCardAge").textContent = calcAge(ath.birth_date, ath.age);
+
+    const tests = Array.isArray(ath.physical_tests) ? ath.physical_tests.filter((t) => t && (t.name || t.value)) : [];
+    const testsGrid = $("acCardTestsGrid");
+    if (tests.length === 0) {
+      testsGrid.innerHTML = `<div style="grid-column:1/-1;font-size:0.82rem;color:#94A3B8;padding:0.5rem 0;">Nenhum teste físico lançado ainda. Clique em <strong>Editar Ficha / Foto</strong> para adicionar os testes.</div>`;
+    } else {
+      testsGrid.innerHTML = tests.map((t) => `
+        <div class="ath-test-box">
+          <span class="ath-test-name">${esc(t.name || "Teste")}</span>
+          <span class="ath-test-val">${esc(t.value || "—")}</span>
+        </div>
+      `).join("");
+    }
+
+    const extraParts = [];
+    if (ath.whatsapp) {
+      extraParts.push(`<a href="https://wa.me/55${String(ath.whatsapp).replace(/\D/g, "")}" target="_blank" rel="noopener noreferrer" style="color:#4ADE80;text-decoration:none;font-weight:700;">WhatsApp: ${esc(maskPhone(ath.whatsapp))} ↗</a>`);
+    }
+    if (ath.email) extraParts.push(esc(ath.email));
+    $("acCardExtraMeta").innerHTML = extraParts.join(" • ") || "Big Valley • Ficha Individual";
+
+    $("coachAthleteCardModal").classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeAthleteCardPopup() {
+    $("coachAthleteCardModal").classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  if ($("closeCoachAthleteCardModal")) $("closeCoachAthleteCardModal").addEventListener("click", closeAthleteCardPopup);
+  if ($("btnAcCardClose")) $("btnAcCardClose").addEventListener("click", closeAthleteCardPopup);
+  if ($("coachAthleteCardModal")) {
+    $("coachAthleteCardModal").addEventListener("click", (e) => { if (e.target === $("coachAthleteCardModal")) closeAthleteCardPopup(); });
+  }
+  if ($("btnAcCardEdit")) {
+    $("btnAcCardEdit").addEventListener("click", () => {
+      const ath = viewingAthlete;
+      closeAthleteCardPopup();
+      if (ath) openAthleteModal(ath);
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && $("coachAthleteCardModal") && $("coachAthleteCardModal").classList.contains("open")) {
+      closeAthleteCardPopup();
+    }
+  });
+
+  /* === EDITOR DE TESTES FÍSICOS + FOTO NO MODAL DE ATLETA === */
+  function appendPhysicalTestRow(name = "", value = "") {
+    const wrap = $("caPhysicalTestsRows");
+    const row = document.createElement("div");
+    row.className = "ath-test-edit-row";
+    row.innerHTML = `
+      <input type="text" class="tp-input ca-test-name" placeholder="Ex.: 40 jardas, Salto, Shuttle..." value="${esc(name)}" style="padding:0.45rem 0.65rem;font-size:0.8rem;">
+      <input type="text" class="tp-input ca-test-val" placeholder="Resultado" value="${esc(value)}" style="padding:0.45rem 0.65rem;font-size:0.8rem;">
+      <button type="button" class="tp-btn-outline btn-rem-test" title="Remover" style="padding:0.4rem;font-size:0.8rem;color:#FCA5A5;border-color:rgba(239,68,68,0.4);">×</button>
+    `;
+    row.querySelector(".btn-rem-test").addEventListener("click", () => row.remove());
+    wrap.appendChild(row);
+  }
+
+  function collectPhysicalTests() {
+    const out = [];
+    document.querySelectorAll("#caPhysicalTestsRows .ath-test-edit-row").forEach((row) => {
+      const name = row.querySelector(".ca-test-name").value.trim();
+      const value = row.querySelector(".ca-test-val").value.trim();
+      if (name || value) out.push({ name, value });
+    });
+    return out;
+  }
+
+  if ($("btnAddPhysicalTest")) {
+    $("btnAddPhysicalTest").addEventListener("click", () => appendPhysicalTestRow("", ""));
+  }
+
+  if ($("caPhotoFile")) {
+    $("caPhotoFile").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      $("caPhotoPreview").innerHTML = `<img src="${url}" alt="Prévia">`;
+    });
+  }
+
+  /* === MODAL ATLETA (CADASTRO COM MENSALIDADE AUTOMÁTICA R$ 50 + FICHA/FOTO/TESTES) === */
   function openAthleteModal(ath) {
     $("coachAthleteError").classList.remove("show");
     $("coachAthleteForm").reset();
     $("caEditId").value = ath ? ath.id : "";
-    $("coachAthleteModalTitle").textContent = ath ? "EDITAR ATLETA" : "CADASTRAR NOVA ATLETA";
+    $("caPhotoUrl").value = ath ? (ath.photo_url || "") : "";
+    $("caPhotoPreview").innerHTML = (ath && ath.photo_url)
+      ? `<img src="${esc(ath.photo_url)}" alt="${esc(ath.full_name)}">`
+      : esc(getInitials(ath ? ath.full_name : "BV"));
+
+    $("coachAthleteModalTitle").textContent = ath ? "EDITAR FICHA DA ATLETA" : "CADASTRAR NOVA ATLETA";
     $("caName").value = ath ? ath.full_name : "";
     $("caWhatsapp").value = ath ? maskPhone(ath.whatsapp || "") : "";
     $("caEmail").value = ath ? (ath.email || "") : "";
     $("caPosition").value = ath ? (ath.position || "") : "";
     $("caJersey").value = ath ? (ath.jersey_number || "") : "";
+    $("caHeight").value = ath ? (ath.height || "") : "";
+    $("caAge").value = ath && ath.age ? ath.age : "";
+    $("caBirthDate").value = ath && ath.birth_date ? String(ath.birth_date).slice(0, 10) : "";
     $("caFee").value = ath ? Number(ath.monthly_fee || 50).toFixed(2) : "50.00";
     $("caDueDay").value = ath ? (ath.due_day || 10) : 10;
     $("caStartMonth").value = FS.utils.currentYearMonth();
     $("caMonthsCount").value = "12";
     $("caActive").value = ath ? String(ath.active !== false) : "true";
+
+    $("caPhysicalTestsRows").innerHTML = "";
+    const existingTests = (ath && Array.isArray(ath.physical_tests) && ath.physical_tests.length)
+      ? ath.physical_tests
+      : [{ name: "Teste 1", value: "" }, { name: "Teste 2", value: "" }, { name: "Teste 3", value: "" }];
+    existingTests.forEach((t) => appendPhysicalTestRow(t.name || "", t.value || ""));
 
     $("caAutoFeeBox").classList.toggle("tp-hidden", Boolean(ath));
     $("caActiveField").classList.toggle("tp-hidden", !ath);
@@ -452,6 +594,17 @@
     const btn = $("btnSaveCoachAthlete");
     btn.disabled = true;
     try {
+      let photoUrl = $("caPhotoUrl").value.trim();
+      const photoFile = $("caPhotoFile") && $("caPhotoFile").files && $("caPhotoFile").files[0];
+      if (photoFile && window.PhasesStore && window.PhasesStore.uploadTeamMedia) {
+        photoUrl = await window.PhasesStore.uploadTeamMedia("athletes", photoFile, photoFile.name, photoFile.type);
+      }
+
+      const physicalTests = collectPhysicalTests();
+      const height = $("caHeight").value.trim();
+      const birthDate = $("caBirthDate").value || null;
+      const age = $("caAge").value ? parseInt($("caAge").value, 10) : null;
+
       const editId = $("caEditId").value.trim();
       if (editId) {
         await PS.updateAthleteProfile(editId, {
@@ -460,13 +613,18 @@
           email: $("caEmail").value,
           position: $("caPosition").value,
           jersey_number: $("caJersey").value,
+          photo_url: photoUrl,
+          height,
+          birth_date: birthDate,
+          age,
+          physical_tests: physicalTests,
           monthly_fee: $("caFee").value,
           due_day: $("caDueDay").value,
           active: $("caActive").value === "true"
         });
         closeAthleteModal();
         await loadCoachData();
-        flashSuccess("Dados da atleta atualizados com sucesso!");
+        flashSuccess("Ficha da atleta atualizada com sucesso!");
       } else {
         const res = await PS.createAthleteWithAutoFees({
           fullName: $("caName").value,
@@ -479,6 +637,23 @@
           monthsCount: $("caMonthsCount").value,
           startMonth: $("caStartMonth").value
         });
+        if (res && res.athlete && res.athlete.id && (photoUrl || height || birthDate || age || physicalTests.length)) {
+          await PS.updateAthleteProfile(res.athlete.id, {
+            full_name: $("caName").value,
+            whatsapp: $("caWhatsapp").value,
+            email: $("caEmail").value,
+            position: $("caPosition").value,
+            jersey_number: $("caJersey").value,
+            photo_url: photoUrl,
+            height,
+            birth_date: birthDate,
+            age,
+            physical_tests: physicalTests,
+            monthly_fee: $("caFee").value,
+            due_day: $("caDueDay").value,
+            active: true
+          });
+        }
         closeAthleteModal();
         await loadCoachData();
         flashSuccess(`Atleta cadastrada! ${res.generated_fees || 12} mensalidades automáticas de R$ ${Number($("caFee").value || 50).toFixed(2).replace(".", ",")} (dia ${$("caDueDay").value || 10}) foram geradas no Financeiro.`);
