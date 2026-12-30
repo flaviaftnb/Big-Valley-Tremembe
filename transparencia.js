@@ -473,6 +473,13 @@
       }
 
       if (info.is_admin || info.status === "approved") {
+        // Se for Coach (não admin) e entrou direto em transparencia.html sem ?view=atleta, redireciona ao Portal do Coach completo!
+        const qs = new URLSearchParams(window.location.search);
+        if ((info.is_coach || info.role === "coach") && !info.is_admin && qs.get("view") !== "atleta") {
+          window.location.replace("coach.html");
+          return;
+        }
+
         const displayName = info.full_name || (info.is_admin ? "Diretoria Big Valley" : "Atleta Big Valley");
         document.getElementById("tpUserAvatar").textContent = getInitials(displayName);
         document.getElementById("tpUserName").textContent = displayName;

@@ -557,19 +557,36 @@
     }
   }
 
+  const COACH_TAB_LABELS = {
+    roster: "Painéis: Elenco & Cadastro",
+    attendance: "Painéis: Frequência & Chamada",
+    study: "Painéis: Espaço de Estudo",
+    playbook: "Painéis: Jogadas & Wrist",
+    video: "Painéis: Estúdio de Vídeo"
+  };
+
+  function switchCoachTab(tab) {
+    cState.activeTab = tab;
+    document.querySelectorAll("[data-coachtab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.coachtab === tab);
+    });
+    $("coachPanelRoster").classList.toggle("tp-hidden", tab !== "roster");
+    $("coachPanelAttendance").classList.toggle("tp-hidden", tab !== "attendance");
+    $("coachPanelStudy").classList.toggle("tp-hidden", tab !== "study");
+    $("coachPanelPlaybook").classList.toggle("tp-hidden", tab !== "playbook");
+    $("coachPanelVideo").classList.toggle("tp-hidden", tab !== "video");
+    if ($("coachKpiGrid")) {
+      $("coachKpiGrid").classList.toggle("tp-hidden", tab !== "roster" && tab !== "attendance");
+    }
+    if ($("coachDropdownLabel")) {
+      $("coachDropdownLabel").textContent = COACH_TAB_LABELS[tab] || "Painéis: Portal do Coach";
+    }
+    ensureModuleMounted(tab);
+  }
+
   /* === ABAS & FILTROS === */
   document.querySelectorAll("[data-coachtab]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const tab = btn.dataset.coachtab;
-      cState.activeTab = tab;
-      document.querySelectorAll("[data-coachtab]").forEach((b) => b.classList.toggle("active", b.dataset.coachtab === tab));
-      $("coachPanelRoster").classList.toggle("tp-hidden", tab !== "roster");
-      $("coachPanelAttendance").classList.toggle("tp-hidden", tab !== "attendance");
-      $("coachPanelStudy").classList.toggle("tp-hidden", tab !== "study");
-      $("coachPanelPlaybook").classList.toggle("tp-hidden", tab !== "playbook");
-      $("coachPanelVideo").classList.toggle("tp-hidden", tab !== "video");
-      ensureModuleMounted(tab);
-    });
+    btn.addEventListener("click", () => switchCoachTab(btn.dataset.coachtab));
   });
 
   document.querySelectorAll("[data-rfilter]").forEach((btn) => {
@@ -613,6 +630,9 @@
         $("coachUserEmail").textContent = info.email || "";
         $("coachRolePill").textContent = info.is_admin ? "Diretoria / Admin" : "Coach Aprovado";
         $("coachAdminShortcut").classList.toggle("tp-hidden", !info.is_admin);
+        if ($("coachDropdownAdminLink")) {
+          $("coachDropdownAdminLink").classList.toggle("tp-hidden", !info.is_admin);
+        }
         showView("dashboard");
         await loadCoachData();
         return;

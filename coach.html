@@ -10,13 +10,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="transparencia.css">
-  <link rel="stylesheet" href="coach.css">
-  <link rel="stylesheet" href="study-netflix.css">
-  <link rel="stylesheet" href="playbook-studio.css">
-  <link rel="stylesheet" href="video-studio.css">
-  <link rel="stylesheet" href="portals-clean.css">
+  <link rel="stylesheet" href="style.css?v=20261229b">
+  <link rel="stylesheet" href="transparencia.css?v=20261229b">
+  <link rel="stylesheet" href="coach.css?v=20261229b">
+  <link rel="stylesheet" href="study-netflix.css?v=20261229b">
+  <link rel="stylesheet" href="playbook-studio.css?v=20261229b">
+  <link rel="stylesheet" href="video-studio.css?v=20261229b">
+  <link rel="stylesheet" href="portals-clean.css?v=20261229b">
 </head>
 <body class="bv-app-body">
 
@@ -32,25 +32,69 @@
           </div>
         </a>
 
-        <!-- LISTA SUSPENSA DE PAINÉIS -->
+        <!-- LISTA SUSPENSA COM TODOS OS MÓDULOS DO COACH E PORTAIS -->
         <div class="bv-dropdown">
           <button type="button" class="bv-dropdown-trigger" data-bv-dropdown-trigger aria-expanded="false">
-            <span>Painéis: Portal do Coach</span>
+            <span id="coachDropdownLabel">Painéis: Elenco &amp; Cadastro</span>
             <svg class="bv-dropdown-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
 
           <div class="bv-dropdown-menu" role="menu">
-            <div class="bv-dropdown-group-label">Painéis da Equipe</div>
-            <a href="coach.html" class="bv-dropdown-item active">
+            <div class="bv-dropdown-group-label">Módulos do Coach</div>
+
+            <button type="button" class="bv-dropdown-item active" data-coachtab="roster">
               <span class="bv-dropdown-item-left">
-                <span class="bv-dropdown-icon">⚡</span>
+                <span class="bv-dropdown-icon">👥</span>
                 <span>
-                  <span class="bv-dropdown-item-title">Portal do Coach</span>
-                  <span class="bv-dropdown-item-sub">Elenco, chamada, estudos, jogadas e vídeo</span>
+                  <span class="bv-dropdown-item-title">Elenco &amp; Cadastro</span>
+                  <span class="bv-dropdown-item-sub">Atletas e mensalidades automáticas</span>
                 </span>
               </span>
-            </a>
-            <a href="transparencia.html" class="bv-dropdown-item">
+            </button>
+
+            <button type="button" class="bv-dropdown-item" data-coachtab="attendance">
+              <span class="bv-dropdown-item-left">
+                <span class="bv-dropdown-icon">✓</span>
+                <span>
+                  <span class="bv-dropdown-item-title">Frequência &amp; Chamada</span>
+                  <span class="bv-dropdown-item-sub">Sábado 80% • Semana 50% • Estudos 75%</span>
+                </span>
+              </span>
+            </button>
+
+            <button type="button" class="bv-dropdown-item" data-coachtab="study">
+              <span class="bv-dropdown-item-left">
+                <span class="bv-dropdown-icon">▶</span>
+                <span>
+                  <span class="bv-dropdown-item-title">Espaço de Estudo</span>
+                  <span class="bv-dropdown-item-sub">Publicar YouTube, PDFs e slides</span>
+                </span>
+              </span>
+            </button>
+
+            <button type="button" class="bv-dropdown-item" data-coachtab="playbook">
+              <span class="bv-dropdown-item-left">
+                <span class="bv-dropdown-icon">✦</span>
+                <span>
+                  <span class="bv-dropdown-item-title">Jogadas &amp; Wrist</span>
+                  <span class="bv-dropdown-item-sub">Formações, quadro tático, JPEG e Wrist</span>
+                </span>
+              </span>
+            </button>
+
+            <button type="button" class="bv-dropdown-item" data-coachtab="video">
+              <span class="bv-dropdown-item-left">
+                <span class="bv-dropdown-icon">🎬</span>
+                <span>
+                  <span class="bv-dropdown-item-title">Estúdio de Vídeo</span>
+                  <span class="bv-dropdown-item-sub">YouTube + desenhar e compilar vídeos</span>
+                </span>
+              </span>
+            </button>
+
+            <div class="bv-dropdown-divider"></div>
+            <div class="bv-dropdown-group-label">Outros Portais</div>
+            <a href="transparencia.html?view=atleta" class="bv-dropdown-item">
               <span class="bv-dropdown-item-left">
                 <span class="bv-dropdown-icon">◎</span>
                 <span>
@@ -59,18 +103,15 @@
                 </span>
               </span>
             </a>
-            <div class="bv-dropdown-divider"></div>
-            <div class="bv-dropdown-group-label">Administração</div>
-            <a href="admin.html?mod=acessos" class="bv-dropdown-item">
+            <a href="admin.html?mod=acessos" class="bv-dropdown-item tp-hidden" id="coachDropdownAdminLink">
               <span class="bv-dropdown-item-left">
-                <span class="bv-dropdown-icon">✓</span>
+                <span class="bv-dropdown-icon">★</span>
                 <span>
                   <span class="bv-dropdown-item-title">Painel Admin</span>
                   <span class="bv-dropdown-item-sub">Aprovar acessos, Financeiro, Rifas e Inventário</span>
                 </span>
               </span>
             </a>
-            <div class="bv-dropdown-divider"></div>
             <a href="index.html" class="bv-dropdown-item">
               <span class="bv-dropdown-item-left">
                 <span class="bv-dropdown-icon">←</span>
@@ -210,7 +251,7 @@
               </div>
             </div>
             <div class="tp-user-actions">
-              <a href="transparencia.html" class="tp-btn-outline">Portal Atleta ↗</a>
+              <a href="transparencia.html?view=atleta" class="tp-btn-outline">Portal Atleta ↗</a>
               <a href="admin.html" class="tp-btn-outline tp-hidden" id="coachAdminShortcut">Painel Admin ↗</a>
               <button type="button" class="tp-btn-outline" id="btnCoachLogout">Sair</button>
             </div>
@@ -218,8 +259,17 @@
 
           <div class="tp-alert tp-alert--success" id="coachFlashSuccess" role="status"></div>
 
-          <!-- KPIs do Elenco -->
-          <div class="tp-kpi-grid">
+          <!-- Abas do Portal do Coach (SEMPRE VISÍVEIS NO TOPO!) -->
+          <div class="tp-portal-tabs" role="tablist">
+            <button type="button" class="tp-portal-tab active" data-coachtab="roster">Elenco &amp; Cadastro</button>
+            <button type="button" class="tp-portal-tab" data-coachtab="attendance">Frequência &amp; Chamada</button>
+            <button type="button" class="tp-portal-tab" data-coachtab="study">Espaço de Estudo</button>
+            <button type="button" class="tp-portal-tab" data-coachtab="playbook">Jogadas &amp; Wrist</button>
+            <button type="button" class="tp-portal-tab" data-coachtab="video">Estúdio de Vídeo</button>
+          </div>
+
+          <!-- KPIs do Elenco (Exibidos nas abas Elenco e Frequência) -->
+          <div class="tp-kpi-grid" id="coachKpiGrid">
             <article class="tp-kpi-card tp-kpi-card--gold">
               <div class="tp-kpi-label">Atletas Ativas</div>
               <div class="tp-kpi-value tp-kpi-value--gold" id="ckpiActive">0</div>
@@ -240,15 +290,6 @@
               <div class="tp-kpi-value tp-kpi-value--amber" id="ckpiSessions">0</div>
               <div class="tp-kpi-sub" id="ckpiSessionsSub">0 sáb • 0 sem • 0 est</div>
             </article>
-          </div>
-
-          <!-- Abas do Portal do Coach -->
-          <div class="tp-portal-tabs" role="tablist">
-            <button type="button" class="tp-portal-tab active" data-coachtab="roster">Elenco &amp; Cadastro</button>
-            <button type="button" class="tp-portal-tab" data-coachtab="attendance">Frequência &amp; Chamada</button>
-            <button type="button" class="tp-portal-tab" data-coachtab="study">Espaço de Estudo</button>
-            <button type="button" class="tp-portal-tab" data-coachtab="playbook">Jogadas &amp; Wrist</button>
-            <button type="button" class="tp-portal-tab" data-coachtab="video">Estúdio de Vídeo</button>
           </div>
 
           <!-- ==================== ABA 1: ELENCO & CADASTRO DE ATLETAS ==================== -->
@@ -525,14 +566,14 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="rifa-config.js"></script>
-  <script src="finance-store.js"></script>
-  <script src="platform-store.js"></script>
-  <script src="phases234-store.js"></script>
-  <script src="study-netflix.js"></script>
-  <script src="playbook-studio.js"></script>
-  <script src="video-studio.js"></script>
-  <script src="portal-nav.js"></script>
-  <script src="coach.js"></script>
+  <script src="rifa-config.js?v=20261229b"></script>
+  <script src="finance-store.js?v=20261229b"></script>
+  <script src="platform-store.js?v=20261229b"></script>
+  <script src="phases234-store.js?v=20261229b"></script>
+  <script src="study-netflix.js?v=20261229b"></script>
+  <script src="playbook-studio.js?v=20261229b"></script>
+  <script src="video-studio.js?v=20261229b"></script>
+  <script src="portal-nav.js?v=20261229b"></script>
+  <script src="coach.js?v=20261229b"></script>
 </body>
 </html>
