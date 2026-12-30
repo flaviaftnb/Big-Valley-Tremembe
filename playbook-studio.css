@@ -267,3 +267,108 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================================
+   UPGRADES FASE 3 - TAGS DE SITUAÇÃO, ROTAS POR TEXTO E SNAP LATERAL
+   ============================================================================ */
+
+.pb-tags-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.pb-tag-chip {
+  padding: 0.32rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0D0F14;
+  color: #CBD5E1;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+
+.pb-tag-chip:hover {
+  border-color: rgba(212, 160, 23, 0.55);
+  color: #FFFFFF;
+}
+
+.pb-tag-chip.active {
+  background: rgba(212, 160, 23, 0.22);
+  border-color: #F2C94C;
+  color: #F2C94C;
+}
+
+.pb-route-text-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.38rem;
+}
+
+.pb-route-text-row {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.pb-route-text-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  border-radius: 8px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 900;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.pb-snap-btn {
+  border-color: rgba(220, 38, 38, 0.55) !important;
+  color: #FCA5A5 !important;
+}
+
+.pb-snap-btn.active {
+  background: #DC2626 !important;
+  border-color: #DC2626 !important;
+  color: #FFFFFF !important;
+}
+
+.pb-mini-pop {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.pb-mini-pop.open {
+  display: flex;
+}
+
+.pb-mini-pop-card {
+  width: 100%;
+  max-width: 390px;
+  background: #14171F;
+  border: 1px solid rgba(220, 38, 38, 0.55);
+  border-radius: 16px;
+  padding: 1.35rem 1.3rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  text-align: center;
+}
+
+.pb-mini-pop-targets {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.55rem;
+  margin: 1rem 0;
+}

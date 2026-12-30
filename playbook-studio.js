@@ -7,21 +7,30 @@
   const PS = window.PhasesStore;
   if (!PS) return;
 
-  /* === PADRÃO VISUAL OFICIAL BIG VALLEY (NOMES, CORES E ESPESSURA FIXAS) === */
+  /* === PADRÃO VISUAL OFICIAL BIG VALLEY (NOMES, CORES E ESPESSURA FIXAS) ===
+     Ataque:
+       S  = Snapper (Branco / borda preta | rota Azul Claro #0284C7)
+       QB = Quarterback (Dourado #D4A017 | rota #B45309)
+       Y  = Aberto na Esquerda (Verde #16A34A | rota #16A34A)
+       X  = Solo na Direita (Laranja #EA580C | rota #EA580C) -> Vermelho reservado p/ Snap Lateral!
+       H  = Híbrido (Roxo #9333EA | rota #9333EA)
+     Snap Lateral: linha pontilhada Vermelha (#DC2626) saindo do S até a atleta escolhida.
+  ============================================================================ */
   const BASE_W = 1000;
   const BASE_H = 640;
   const HEADER_H = 56;
-  const LOS_Y = 475; // Linha de Scrimmage
+  const LOS_Y = 475;
   const STD_LINE_WIDTH = 4.6;
   const PLAYER_RADIUS = 20;
+  const LATERAL_SNAP_COLOR = "#DC2626";
 
   const PLAYERS_PRESET = {
     offense: [
-      { id: "C",  label: "C",  name: "Center",     fill: "#FFFFFF", stroke: "#0A0A0A", text: "#0A0A0A", routeColor: "#0284C7", x: 500, y: LOS_Y },
-      { id: "QB", label: "QB", name: "Quarterback", fill: "#D4A017", stroke: "#0A0A0A", text: "#0A0A0A", routeColor: "#B45309", x: 500, y: LOS_Y + 62 },
-      { id: "X",  label: "X",  name: "WR Esq.",    fill: "#DC2626", stroke: "#FFFFFF", text: "#FFFFFF", routeColor: "#DC2626", x: 170, y: LOS_Y + 6 },
-      { id: "Y",  label: "Y",  name: "Slot",       fill: "#16A34A", stroke: "#FFFFFF", text: "#FFFFFF", routeColor: "#16A34A", x: 675, y: LOS_Y + 14 },
-      { id: "Z",  label: "Z",  name: "WR Dir.",    fill: "#9333EA", stroke: "#FFFFFF", text: "#FFFFFF", routeColor: "#9333EA", x: 840, y: LOS_Y + 6 }
+      { id: "S",  label: "S",  name: "Snapper",      fill: "#FFFFFF", stroke: "#0A0A0A", text: "#0A0A0A", routeColor: "#0284C7", x: 500, y: LOS_Y },
+      { id: "QB", label: "QB", name: "Quarterback",  fill: "#D4A017", stroke: "#0A0A0A", text: "#0A0A0A", routeColor: "#B45309", x: 500, y: LOS_Y + 62 },
+      { id: "Y",  label: "Y",  name: "Aberto (Esq)", fill: "#16A34A", stroke: "#FFFFFF", text: "#FFFFFF", routeColor: "#16A34A", x: 165, y: LOS_Y + 6 },
+      { id: "H",  label: "H",  name: "Híbrido",      fill: "#9333EA", stroke: "#FFFFFF", text: "#FFFFFF", routeColor: "#9333EA", x: 320, y: LOS_Y + 14 },
+      { id: "X",  label: "X",  name: "Solo (Dir)",   fill: "#EA580C", stroke: "#FFFFFF", text: "#FFFFFF", routeColor: "#EA580C", x: 840, y: LOS_Y + 6 }
     ],
     defense: [
       { id: "R",   label: "R",   name: "Rusher",    fill: "#DC2626", stroke: "#FFFFFF", text: "#FFFFFF", routeColor: "#DC2626", x: 500, y: LOS_Y - 120 },
@@ -32,24 +41,54 @@
     ]
   };
 
+  const SITUATION_TAGS = {
+    offense: [
+      "1ª descida",
+      "2ª descida longa",
+      "2ª descida curta",
+      "3ª descida longa",
+      "3ª descida curta",
+      "4ª descida curta",
+      "4ª descida longa",
+      "Especiais",
+      "Redzone",
+      "Conversão 1",
+      "Conversão 2"
+    ],
+    defense: [
+      "1ª descida",
+      "2ª descida longa",
+      "2ª descida curta",
+      "3ª descida longa",
+      "3ª descida curta",
+      "4ª descida",
+      "Redzone",
+      "Conversão 1",
+      "Conversão 2",
+      "Blitz / Pressão",
+      "Prevent / Fundo",
+      "Especiais"
+    ]
+  };
+
   const BUILTIN_FORMATIONS = [
-    { name: "Twins Right", side: "offense", players: [
-      { id: "C", x: 500, y: 475 }, { id: "QB", x: 500, y: 540 }, { id: "X", x: 165, y: 482 }, { id: "Y", x: 690, y: 492 }, { id: "Z", x: 845, y: 482 }
-    ]},
     { name: "Twins Left", side: "offense", players: [
-      { id: "C", x: 500, y: 475 }, { id: "QB", x: 500, y: 540 }, { id: "X", x: 155, y: 482 }, { id: "Y", x: 310, y: 492 }, { id: "Z", x: 835, y: 482 }
+      { id: "S", x: 500, y: 475 }, { id: "QB", x: 500, y: 540 }, { id: "Y", x: 155, y: 482 }, { id: "H", x: 310, y: 492 }, { id: "X", x: 840, y: 482 }
     ]},
-    { name: "Trips Right", side: "offense", players: [
-      { id: "C", x: 500, y: 475 }, { id: "QB", x: 500, y: 540 }, { id: "X", x: 640, y: 492 }, { id: "Y", x: 750, y: 496 }, { id: "Z", x: 870, y: 482 }
+    { name: "Twins Right", side: "offense", players: [
+      { id: "S", x: 500, y: 475 }, { id: "QB", x: 500, y: 540 }, { id: "Y", x: 165, y: 482 }, { id: "H", x: 690, y: 492 }, { id: "X", x: 845, y: 482 }
     ]},
     { name: "Trips Left", side: "offense", players: [
-      { id: "C", x: 500, y: 475 }, { id: "QB", x: 500, y: 540 }, { id: "X", x: 130, y: 482 }, { id: "Y", x: 250, y: 496 }, { id: "Z", x: 360, y: 492 }
+      { id: "S", x: 500, y: 475 }, { id: "QB", x: 500, y: 540 }, { id: "Y", x: 130, y: 482 }, { id: "H", x: 250, y: 496 }, { id: "X", x: 360, y: 492 }
+    ]},
+    { name: "Trips Right", side: "offense", players: [
+      { id: "S", x: 500, y: 475 }, { id: "QB", x: 500, y: 540 }, { id: "Y", x: 640, y: 492 }, { id: "H", x: 750, y: 496 }, { id: "X", x: 870, y: 482 }
     ]},
     { name: "Bunch Right", side: "offense", players: [
-      { id: "C", x: 500, y: 475 }, { id: "QB", x: 500, y: 540 }, { id: "X", x: 690, y: 482 }, { id: "Y", x: 740, y: 512 }, { id: "Z", x: 790, y: 482 }
+      { id: "S", x: 500, y: 475 }, { id: "QB", x: 500, y: 540 }, { id: "Y", x: 690, y: 482 }, { id: "H", x: 740, y: 512 }, { id: "X", x: 790, y: 482 }
     ]},
     { name: "Spread / Balanced", side: "offense", players: [
-      { id: "C", x: 500, y: 475 }, { id: "QB", x: 500, y: 540 }, { id: "X", x: 160, y: 482 }, { id: "Y", x: 500, y: 598 }, { id: "Z", x: 840, y: 482 }
+      { id: "S", x: 500, y: 475 }, { id: "QB", x: 500, y: 540 }, { id: "Y", x: 160, y: 482 }, { id: "H", x: 500, y: 598 }, { id: "X", x: 840, y: 482 }
     ]},
     { name: "Defesa 3-2 Cover 2", side: "defense", players: [
       { id: "R", x: 500, y: 355 }, { id: "CB1", x: 185, y: 388 }, { id: "CB2", x: 815, y: 388 }, { id: "S1", x: 335, y: 245 }, { id: "S2", x: 665, y: 245 }
@@ -67,195 +106,22 @@
       .replace(/"/g, "&quot;");
   }
 
+  // Compatibilidade automática com jogadas antigas salvas com C->S e Z->H
+  function normalizeLegacyPlayerId(id) {
+    if (id === "C") return "S";
+    if (id === "Z") return "H";
+    return id;
+  }
+
   function clonePlayers(side, coordsOverride) {
     const base = PLAYERS_PRESET[side === "defense" ? "defense" : "offense"];
     return base.map((p) => {
-      const ov = Array.isArray(coordsOverride) ? coordsOverride.find((c) => c.id === p.id) : null;
+      let ov = null;
+      if (Array.isArray(coordsOverride)) {
+        ov = coordsOverride.find((c) => normalizeLegacyPlayerId(c.id) === p.id);
+      }
       return { ...p, x: ov ? Number(ov.x) : p.x, y: ov ? Number(ov.y) : p.y };
     });
-  }
-
-  /* === RENDERIZADOR VETORIAL DO QUADRO DE JOGADAS (SERVE PRO CANVAS, JPEG E WRIST) === */
-  function renderPlayToCanvas(canvas, scene, targetW = BASE_W, targetH = BASE_H, options = {}) {
-    canvas.width = targetW;
-    canvas.height = targetH;
-    const ctx = canvas.getContext("2d");
-    const sx = targetW / BASE_W;
-    const sy = targetH / BASE_H;
-    const scale = Math.min(sx, sy);
-
-    const theme = scene.theme || "white";
-    const bgColor = theme === "green" ? "#14532D" : theme === "dark" ? "#0E0E0E" : "#FFFFFF";
-    const gridColor = theme === "white" ? "rgba(15,23,42,0.08)" : "rgba(255,255,255,0.12)";
-    const losColor = theme === "white" ? "#0F172A" : "#F2C94C";
-    const headerBg = theme === "white" ? "#0A0A0A" : "#111111";
-
-    ctx.save();
-    ctx.fillStyle = bgColor;
-    ctx.fillRect(0, 0, targetW, targetH);
-
-    // Escala proporcional mantendo enquadramento limpo
-    const drawW = BASE_W * scale;
-    const drawH = BASE_H * scale;
-    const offX = (targetW - drawW) / 2;
-    const offY = (targetH - drawH) / 2;
-    ctx.translate(offX, offY);
-    ctx.scale(scale, scale);
-
-    // Fundo do quadro
-    ctx.fillStyle = bgColor;
-    ctx.fillRect(0, 0, BASE_W, BASE_H);
-
-    // Cabeçalho Padronizado: FORMAÇÃO: Nome | JOGADA: Nome
-    if (!options.hideHeader) {
-      ctx.fillStyle = headerBg;
-      ctx.fillRect(0, 0, BASE_W, HEADER_H);
-      ctx.fillStyle = "#D4A017";
-      ctx.fillRect(0, HEADER_H - 3, BASE_W, 3);
-
-      const formLabel = `FORMAÇÃO: ${(scene.formationName || "SEM FORMAÇÃO").toUpperCase()}`;
-      const playLabel = (scene.playName || "NOVA JOGADA").toUpperCase();
-
-      ctx.font = "bold 21px Montserrat, Arial, sans-serif";
-      ctx.fillStyle = "#F2C94C";
-      ctx.textBaseline = "middle";
-      ctx.textAlign = "left";
-      ctx.fillText(formLabel, 22, HEADER_H / 2);
-
-      ctx.fillStyle = "#FFFFFF";
-      ctx.textAlign = "right";
-      ctx.fillText(playLabel, BASE_W - 22, HEADER_H / 2);
-    }
-
-    // Linhas de jardas (+5, +10, +15, +20)
-    const yardStep = 85;
-    ctx.strokeStyle = gridColor;
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([]);
-    ctx.font = "700 13px Montserrat, Arial, sans-serif";
-    ctx.fillStyle = theme === "white" ? "rgba(15,23,42,0.35)" : "rgba(255,255,255,0.32)";
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-
-    for (let y = LOS_Y - yardStep, yd = 5; y > HEADER_H + 15; y -= yardStep, yd += 5) {
-      ctx.beginPath();
-      ctx.moveTo(20, y);
-      ctx.lineTo(BASE_W - 20, y);
-      ctx.stroke();
-      ctx.fillText(`+${yd} yds`, 24, y - 10);
-    }
-
-    // Linha de Scrimmage (LOS)
-    ctx.strokeStyle = losColor;
-    ctx.lineWidth = 2.8;
-    ctx.setLineDash([12, 8]);
-    ctx.beginPath();
-    ctx.moveTo(20, LOS_Y);
-    ctx.lineTo(BASE_W - 20, LOS_Y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.fillStyle = losColor;
-    ctx.font = "800 12px Montserrat, Arial, sans-serif";
-    ctx.textAlign = "right";
-    ctx.fillText("LOS", BASE_W - 24, LOS_Y - 10);
-
-    // Zonas de cobertura (desenhadas por baixo das rotas)
-    (scene.zones || []).forEach((z) => {
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(z.cx, z.cy, Math.max(12, z.rx), Math.max(12, z.ry), 0, 0, Math.PI * 2);
-      ctx.fillStyle = hexToRgba(z.color || "#3B82F6", 0.22);
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = z.color || "#3B82F6";
-      ctx.setLineDash([6, 5]);
-      ctx.stroke();
-      ctx.restore();
-    });
-
-    // Rotas e Motions (Espessura Padronizada!)
-    const drawRoute = (r, isDraft) => {
-      if (!r.points || r.points.length < 2) return;
-      ctx.save();
-      ctx.strokeStyle = r.color || "#DC2626";
-      ctx.lineWidth = STD_LINE_WIDTH;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      if (r.kind === "motion") {
-        ctx.setLineDash([10, 9]);
-      } else {
-        ctx.setLineDash([]);
-      }
-      if (isDraft) ctx.globalAlpha = 0.78;
-
-      ctx.beginPath();
-      ctx.moveTo(r.points[0].x, r.points[0].y);
-      for (let i = 1; i < r.points.length; i++) {
-        ctx.lineTo(r.points[i].x, r.points[i].y);
-      }
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Ponta de seta padronizada no último segmento
-      const p2 = r.points[r.points.length - 1];
-      let p1 = r.points[r.points.length - 2];
-      for (let i = r.points.length - 2; i >= 0; i--) {
-        if (Math.hypot(p2.x - r.points[i].x, p2.y - r.points[i].y) > 4) {
-          p1 = r.points[i];
-          break;
-        }
-      }
-      const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
-      const headLen = 17;
-      ctx.fillStyle = r.color || "#DC2626";
-      ctx.beginPath();
-      ctx.moveTo(p2.x, p2.y);
-      ctx.lineTo(p2.x - headLen * Math.cos(angle - Math.PI / 6.5), p2.y - headLen * Math.sin(angle - Math.PI / 6.5));
-      ctx.lineTo(p2.x - headLen * Math.cos(angle + Math.PI / 6.5), p2.y - headLen * Math.sin(angle + Math.PI / 6.5));
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    };
-
-    (scene.routes || []).forEach((r) => drawRoute(r, false));
-    if (scene.draftRoute) drawRoute(scene.draftRoute, true);
-
-    // Jogadores (Padronizados: C, QB, X, Y, Z ou Defesa)
-    (scene.players || []).forEach((p) => {
-      ctx.save();
-      ctx.beginPath();
-      if (p.id === "C") {
-        // Center tradicional: quadrado arredondado para distinguir imediatamente
-        const s = PLAYER_RADIUS * 1.9;
-        roundRect(ctx, p.x - s / 2, p.y - s / 2, s, s, 6);
-      } else {
-        ctx.arc(p.x, p.y, PLAYER_RADIUS, 0, Math.PI * 2);
-      }
-      ctx.fillStyle = p.fill;
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = (theme === "white" && p.stroke === "#FFFFFF") ? "#0A0A0A" : p.stroke;
-      ctx.stroke();
-
-      ctx.fillStyle = p.text;
-      ctx.font = "900 15px Montserrat, Arial, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(p.label, p.x, p.y + 1);
-      ctx.restore();
-    });
-
-    // Marca d'água sutil Big Valley no canto inferior direito
-    if (!options.hideWatermark) {
-      ctx.fillStyle = theme === "white" ? "rgba(10,10,10,0.38)" : "rgba(242,201,76,0.45)";
-      ctx.font = "800 12px Montserrat, Arial, sans-serif";
-      ctx.textAlign = "right";
-      ctx.textBaseline = "bottom";
-      ctx.fillText("TREMEMBÉ BIG VALLEY • PLAYBOOK", BASE_W - 18, BASE_H - 12);
-    }
-
-    ctx.restore();
   }
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -289,6 +155,241 @@
     a.remove();
   }
 
+  /* === DESENHO DE SETA LIMPA (LINHA TERMINA EXATAMENTE NA BASE DA PONTA DA SETA!) === */
+  function drawCleanArrowPath(ctx, points, color, lineWidth, dashed, headLen, isDraft) {
+    if (!points || points.length < 2) return;
+    const p2 = points[points.length - 1];
+    let p1 = points[points.length - 2];
+    for (let i = points.length - 2; i >= 0; i--) {
+      if (Math.hypot(p2.x - points[i].x, p2.y - points[i].y) > 4) {
+        p1 = points[i];
+        break;
+      }
+    }
+    const segLen = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+
+    // Recua o ponto final da linha até a base da ponta da seta para NÃO vazar pra fora
+    const trim = Math.min(headLen * 0.78, Math.max(0, segLen - 2));
+    const endX = p2.x - trim * Math.cos(angle);
+    const endY = p2.y - trim * Math.sin(angle);
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (dashed) ctx.setLineDash([10, 9]);
+    else ctx.setLineDash([]);
+    if (isDraft) ctx.globalAlpha = 0.78;
+
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length - 1; i++) {
+      ctx.lineTo(points[i].x, points[i].y);
+    }
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Triângulo nítido da ponta da seta exatamente no ponto final p2
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(p2.x, p2.y);
+    ctx.lineTo(p2.x - headLen * Math.cos(angle - Math.PI / 6.2), p2.y - headLen * Math.sin(angle - Math.PI / 6.2));
+    ctx.lineTo(p2.x - headLen * Math.cos(angle + Math.PI / 6.2), p2.y - headLen * Math.sin(angle + Math.PI / 6.2));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* === RENDERIZADOR VETORIAL DO QUADRO DE JOGADAS (CANVAS, JPEG E WRIST) === */
+  function renderPlayToCanvas(canvas, scene, targetW = BASE_W, targetH = BASE_H, options = {}) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext("2d");
+
+    const wristMode = Boolean(options.wristMode);
+    const theme = scene.theme || "white";
+    const bgColor = theme === "green" ? "#14532D" : theme === "dark" ? "#0E0E0E" : "#FFFFFF";
+    const gridColor = theme === "white" ? "rgba(15,23,42,0.08)" : "rgba(255,255,255,0.12)";
+    const losColor = theme === "white" ? "#0F172A" : "#F2C94C";
+    const headerBg = theme === "white" ? "#0A0A0A" : "#111111";
+
+    ctx.save();
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, targetW, targetH);
+
+    // No modo Wrist, recorta as margens vazias do topo/laterais para dar ZOOM real nas rotas e atletas!
+    let viewX = 0, viewY = 0, viewW = BASE_W, viewH = BASE_H;
+    if (wristMode) {
+      viewX = 45;
+      viewY = HEADER_H + 10;
+      viewW = BASE_W - 90;
+      viewH = BASE_H - (HEADER_H + 22);
+    }
+
+    const scale = Math.min(targetW / viewW, targetH / viewH);
+    const drawW = viewW * scale;
+    const drawH = viewH * scale;
+    const offX = (targetW - drawW) / 2;
+    const offY = (targetH - drawH) / 2;
+    ctx.translate(offX, offY);
+    ctx.scale(scale, scale);
+    ctx.translate(-viewX, -viewY);
+
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(viewX, viewY, viewW, viewH);
+
+    // Cabeçalho Padronizado: FORMAÇÃO: Nome | JOGADA: Nome
+    if (!options.hideHeader) {
+      ctx.fillStyle = headerBg;
+      ctx.fillRect(0, 0, BASE_W, HEADER_H);
+      ctx.fillStyle = "#D4A017";
+      ctx.fillRect(0, HEADER_H - 3, BASE_W, 3);
+
+      const formLabel = `FORMAÇÃO: ${(scene.formationName || "SEM FORMAÇÃO").toUpperCase()}`;
+      const playLabel = (scene.playName || "NOVA JOGADA").toUpperCase();
+
+      ctx.font = "bold 21px Montserrat, Arial, sans-serif";
+      ctx.fillStyle = "#F2C94C";
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      ctx.fillText(formLabel, 22, HEADER_H / 2);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "right";
+      ctx.fillText(playLabel, BASE_W - 22, HEADER_H / 2);
+    }
+
+    // Linhas de jardas (+5, +10, +15, +20)
+    const yardStep = 85;
+    ctx.strokeStyle = gridColor;
+    ctx.lineWidth = wristMode ? 2 : 1.6;
+    ctx.setLineDash([]);
+    ctx.font = "700 13px Montserrat, Arial, sans-serif";
+    ctx.fillStyle = theme === "white" ? "rgba(15,23,42,0.35)" : "rgba(255,255,255,0.32)";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+
+    for (let y = LOS_Y - yardStep, yd = 5; y > HEADER_H + 15; y -= yardStep, yd += 5) {
+      ctx.beginPath();
+      ctx.moveTo(20, y);
+      ctx.lineTo(BASE_W - 20, y);
+      ctx.stroke();
+      if (!wristMode) ctx.fillText(`+${yd} yds`, 24, y - 10);
+    }
+
+    // Linha de Scrimmage (LOS)
+    ctx.strokeStyle = losColor;
+    ctx.lineWidth = wristMode ? 3.5 : 2.8;
+    ctx.setLineDash([12, 8]);
+    ctx.beginPath();
+    ctx.moveTo(20, LOS_Y);
+    ctx.lineTo(BASE_W - 20, LOS_Y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (!wristMode) {
+      ctx.fillStyle = losColor;
+      ctx.font = "800 12px Montserrat, Arial, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("LOS", BASE_W - 24, LOS_Y - 10);
+    }
+
+    // Zonas de cobertura
+    (scene.zones || []).forEach((z) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(z.cx, z.cy, Math.max(12, z.rx), Math.max(12, z.ry), 0, 0, Math.PI * 2);
+      ctx.fillStyle = hexToRgba(z.color || "#3B82F6", 0.22);
+      ctx.fill();
+      ctx.lineWidth = wristMode ? 3.5 : 2.5;
+      ctx.strokeStyle = z.color || "#3B82F6";
+      ctx.setLineDash([6, 5]);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    const routeWidth = wristMode ? STD_LINE_WIDTH * 1.6 : STD_LINE_WIDTH;
+    const arrowHead = wristMode ? 24 : 17;
+
+    // Snap Lateral (linha pontilhada VERMELHA saindo do Snapper S até o alvo)
+    if (scene.lateralSnap && scene.lateralSnap.targetId) {
+      const snapper = (scene.players || []).find((p) => p.id === "S");
+      const target = (scene.players || []).find((p) => p.id === scene.lateralSnap.targetId);
+      if (snapper && target) {
+        // Se o alvo tiver motion, aponta pro ponto final do motion; senão pro alvo direto
+        const targetMotions = (scene.routes || []).filter((r) => normalizeLegacyPlayerId(r.playerId) === target.id && r.kind === "motion" && r.points && r.points.length >= 2);
+        const dest = targetMotions.length
+          ? targetMotions[targetMotions.length - 1].points[targetMotions[targetMotions.length - 1].points.length - 1]
+          : { x: target.x, y: target.y };
+
+        // Encurta levemente para encostar na borda do círculo do alvo
+        const dist = Math.hypot(dest.x - snapper.x, dest.y - snapper.y);
+        const ang = Math.atan2(dest.y - snapper.y, dest.x - snapper.x);
+        const stopOffset = targetMotions.length ? 4 : (PLAYER_RADIUS + 4);
+        const endPt = dist > stopOffset + 10
+          ? { x: dest.x - stopOffset * Math.cos(ang), y: dest.y - stopOffset * Math.sin(ang) }
+          : dest;
+
+        drawCleanArrowPath(
+          ctx,
+          [{ x: snapper.x, y: snapper.y }, endPt],
+          LATERAL_SNAP_COLOR,
+          routeWidth,
+          true,
+          arrowHead,
+          false
+        );
+      }
+    }
+
+    // Rotas e Motions
+    (scene.routes || []).forEach((r) => {
+      drawCleanArrowPath(ctx, r.points, r.color || "#EA580C", routeWidth, r.kind === "motion", arrowHead, false);
+    });
+    if (scene.draftRoute) {
+      drawCleanArrowPath(ctx, scene.draftRoute.points, scene.draftRoute.color || "#EA580C", routeWidth, scene.draftRoute.kind === "motion", arrowHead, true);
+    }
+
+    // Jogadores
+    const radius = wristMode ? PLAYER_RADIUS * 1.38 : PLAYER_RADIUS;
+    const fontSz = wristMode ? 20 : 15;
+    (scene.players || []).forEach((p) => {
+      ctx.save();
+      ctx.beginPath();
+      if (p.id === "S") {
+        const s = radius * 1.9;
+        roundRect(ctx, p.x - s / 2, p.y - s / 2, s, s, 6);
+      } else {
+        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+      }
+      ctx.fillStyle = p.fill;
+      ctx.fill();
+      ctx.lineWidth = wristMode ? 4 : 3;
+      ctx.strokeStyle = (theme === "white" && p.stroke === "#FFFFFF") ? "#0A0A0A" : p.stroke;
+      ctx.stroke();
+
+      ctx.fillStyle = p.text;
+      ctx.font = `900 ${fontSz}px Montserrat, Arial, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(p.label, p.x, p.y + 1);
+      ctx.restore();
+    });
+
+    if (!options.hideWatermark) {
+      ctx.fillStyle = theme === "white" ? "rgba(10,10,10,0.38)" : "rgba(242,201,76,0.45)";
+      ctx.font = "800 12px Montserrat, Arial, sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "bottom";
+      ctx.fillText("TREMEMBÉ BIG VALLEY • PLAYBOOK", BASE_W - 18, BASE_H - 12);
+    }
+
+    ctx.restore();
+  }
+
   /* ============================================================================
      MODO 1: PORTAL DO COACH (CRIADOR DE JOGADAS + FORMAÇÕES + JPEG + WRIST)
      ============================================================================ */
@@ -297,17 +398,20 @@
     if (!root) return;
 
     const st = {
-      subtab: "designer", // 'designer' | 'library' | 'wrist'
+      subtab: "designer",
       formations: [],
       plays: [],
       editingPlayId: null,
       side: "offense",
       theme: "white",
-      tool: "route", // 'move' | 'route' | 'motion' | 'free' | 'zone'
-      activePlayerId: "X",
+      tool: "route",
+      activePlayerId: "Y",
       players: clonePlayers("offense"),
       routes: [],
       zones: [],
+      lateralSnap: null, // { targetId: 'X' | 'Y' | 'H' | 'QB' }
+      selectedTags: ["1ª descida"],
+      routeLabels: {},   // { S: '...', QB: '...', Y: '...', H: '...', X: '...' }
       draftRoute: null,
       draggingPlayer: null,
       drawingFree: false,
@@ -332,7 +436,7 @@
             <div class="tp-field" style="margin-bottom:0;">
               <label for="pbSide">Lado da Bola</label>
               <select id="pbSide" class="tp-select" style="padding:0.55rem 0.75rem;font-size:0.84rem;">
-                <option value="offense">Ataque (C, QB, X, Y, Z)</option>
+                <option value="offense">Ataque (S, QB, Y, H, X)</option>
                 <option value="defense">Defesa (R, CB1, CB2, S1, S2)</option>
               </select>
             </div>
@@ -345,7 +449,7 @@
             <div class="tp-field" style="margin-bottom:0;">
               <label for="pbFormationName">Formação: Nome *</label>
               <div style="display:flex;gap:0.4rem;">
-                <input type="text" id="pbFormationName" class="tp-input" style="padding:0.55rem 0.75rem;font-size:0.84rem;" value="Twins Right" placeholder="Ex.: Twins Right">
+                <input type="text" id="pbFormationName" class="tp-input" style="padding:0.55rem 0.75rem;font-size:0.84rem;" value="Twins Left" placeholder="Ex.: Twins Left">
                 <button type="button" class="tp-btn-outline" id="btnPbSaveFormation" title="Salvar posicionamento atual como nova formação" style="padding:0.5rem 0.72rem;font-size:0.72rem;">Salvar Formação</button>
               </div>
             </div>
@@ -355,20 +459,21 @@
               <input type="text" id="pbPlayName" class="tp-input" style="padding:0.55rem 0.75rem;font-size:0.84rem;" placeholder="Ex.: Carcará Flood, Slant &amp; Go...">
             </div>
 
+            <!-- TAGS DE SITUAÇÃO (MÚLTIPLA ESCOLHA, CONDICIONADAS A ATAQUE/DEFESA) -->
             <div class="tp-field" style="margin-bottom:0;">
-              <label for="pbCategory">Categoria</label>
-              <select id="pbCategory" class="tp-select" style="padding:0.55rem 0.75rem;font-size:0.84rem;">
-                <option value="Ataque">Ataque</option>
-                <option value="Defesa">Defesa</option>
-                <option value="Red Zone">Red Zone</option>
-                <option value="Extra Point">Extra Point (1pt / 2pt)</option>
-                <option value="Especiais">Jogadas Especiais</option>
-              </select>
+              <label>Situações / Tags (pode escolher várias)</label>
+              <div class="pb-tags-wrap" id="pbTagsWrap"></div>
+            </div>
+
+            <!-- ROTA DE CADA ATLETA POR TEXTO (OPCIONAL) -->
+            <div class="tp-field" style="margin-bottom:0;">
+              <label>Rota / Função de cada atleta (opcional)</label>
+              <div class="pb-route-text-grid" id="pbRouteTextGrid"></div>
             </div>
 
             <div class="tp-field" style="margin-bottom:0;">
               <label for="pbNotes">Leitura / Observações da Jogada</label>
-              <textarea id="pbNotes" class="tp-input" rows="3" style="padding:0.55rem 0.75rem;font-size:0.82rem;" placeholder="Ex.: 1ª leitura X no post, 2ª leitura Y no flat..."></textarea>
+              <textarea id="pbNotes" class="tp-input" rows="2" style="padding:0.55rem 0.75rem;font-size:0.82rem;" placeholder="Ex.: 1ª leitura X no post, 2ª leitura H no flat..."></textarea>
             </div>
 
             <div style="display:flex;flex-direction:column;gap:0.55rem;margin-top:0.25rem;">
@@ -388,6 +493,7 @@
                 <button type="button" class="pb-tool-btn" data-pbtool="motion">⋯ Motion</button>
                 <button type="button" class="pb-tool-btn" data-pbtool="free">✏ Mão Livre</button>
                 <button type="button" class="pb-tool-btn" data-pbtool="zone">◯ Zona</button>
+                <button type="button" class="pb-tool-btn pb-snap-btn" id="btnPbLateralSnap">⚡ Snap Lateral</button>
               </div>
               <div class="pb-tool-group">
                 <button type="button" class="pb-tool-btn" id="btnPbFinishRoute">✓ Finalizar Rota</button>
@@ -410,7 +516,7 @@
             </div>
 
             <div class="pb-hint" id="pbToolHint">
-              <strong>Modo Rota (Pontos):</strong> selecione a atleta acima (a cor e espessura são padronizadas automaticamente), clique nos pontos de quebra da rota no quadro e dê <strong>duplo clique</strong> (ou clique em <em>Finalizar Rota</em>) para concluir com seta.
+              <strong>Modo Rota (Pontos):</strong> selecione a atleta acima, clique nos pontos da rota e dê <strong>duplo clique</strong> (ou <em>Finalizar Rota</em>). Se a atleta já tiver um <strong>Motion</strong>, a rota normal continua automaticamente a partir da ponta do motion!
             </div>
 
             <!-- Exportar JPEG com tamanho específico -->
@@ -432,6 +538,19 @@
         </div>
       </div>
 
+      <!-- MINI POP-UP: SNAP LATERAL -->
+      <div class="pb-mini-pop" id="pbSnapPopup" role="dialog" aria-modal="true">
+        <div class="pb-mini-pop-card">
+          <h4 style="font-family:'Bebas Neue',sans-serif;font-size:1.65rem;color:#FFFFFF;margin:0 0 0.35rem;letter-spacing:0.04em;">⚡ SNAP LATERAL</h4>
+          <p style="font-size:0.8rem;color:#94A3B8;margin:0;">Escolha para qual atleta o Snapper (S) fará o snap lateral (linha pontilhada vermelha):</p>
+          <div class="pb-mini-pop-targets" id="pbSnapTargets"></div>
+          <div style="display:flex;gap:0.5rem;justify-content:center;">
+            <button type="button" class="tp-btn-outline" id="btnPbSnapClear" style="padding:0.48rem 0.85rem;font-size:0.74rem;color:#FCA5A5;border-color:rgba(239,68,68,0.45);">Remover Snap Lateral</button>
+            <button type="button" class="tp-btn-outline" id="btnPbSnapClose" style="padding:0.48rem 0.85rem;font-size:0.74rem;">Fechar</button>
+          </div>
+        </div>
+      </div>
+
       <!-- ==================== SUB-ABA 2: CONSULTAR JOGADAS & FORMAÇÕES ==================== -->
       <div id="pbSubLibrary" class="tp-hidden">
         <div class="coach-card" style="margin-bottom:1.25rem;">
@@ -443,15 +562,13 @@
 
         <div class="tp-toolbar">
           <div class="tp-toolbar-left">
-            <input type="search" id="pbLibSearch" class="tp-input" style="max-width:280px;padding:0.5rem 0.85rem;font-size:0.84rem;" placeholder="Buscar jogada ou formação...">
-            <select id="pbLibCatFilter" class="tp-select" style="width:auto;padding:0.5rem 0.85rem;font-size:0.84rem;">
-              <option value="">Todas as categorias</option>
-              <option value="Ataque">Ataque</option>
-              <option value="Defesa">Defesa</option>
-              <option value="Red Zone">Red Zone</option>
-              <option value="Extra Point">Extra Point</option>
-              <option value="Especiais">Especiais</option>
+            <input type="search" id="pbLibSearch" class="tp-input" style="max-width:260px;padding:0.5rem 0.85rem;font-size:0.84rem;" placeholder="Buscar jogada, formação ou tag...">
+            <select id="pbLibSideFilter" class="tp-select" style="width:auto;padding:0.5rem 0.85rem;font-size:0.84rem;">
+              <option value="">Ataque &amp; Defesa</option>
+              <option value="offense">Somente Ataque</option>
+              <option value="defense">Somente Defesa</option>
             </select>
+            <select id="pbLibTagFilter" class="tp-select" style="width:auto;padding:0.5rem 0.85rem;font-size:0.84rem;"></select>
           </div>
           <button type="button" class="tp-btn-gold" id="btnPbGoCreate">+ Criar Nova Jogada</button>
         </div>
@@ -468,6 +585,15 @@
             <div class="tp-field" style="margin-bottom:0;">
               <label for="wrTitle">Título na Wrist (opcional)</label>
               <input type="text" id="wrTitle" class="tp-input" value="BIG VALLEY • ATAQUE" style="padding:0.55rem 0.75rem;font-size:0.84rem;">
+            </div>
+
+            <div class="tp-field" style="margin-bottom:0;">
+              <label for="wrLayout">Estilo / Layout da Wrist</label>
+              <select id="wrLayout" class="tp-select" style="padding:0.55rem 0.75rem;font-size:0.82rem;">
+                <option value="minimal" selected>Minimalista Limpo (máximo espaço p/ rotas)</option>
+                <option value="classic">Clássico Fino (barra escura compacta)</option>
+                <option value="tactical">Card Tático (faixa dourada + formação)</option>
+              </select>
             </div>
 
             <div class="tp-field-grid">
@@ -506,7 +632,7 @@
 
             <div class="tp-field" style="margin-bottom:0;">
               <label>Escolha as Jogadas da Wrist (<span id="wrSelCount">0</span> selecionadas)</label>
-              <div id="wrPlaysPicker" style="display:flex;flex-direction:column;gap:0.4rem;max-height:260px;overflow-y:auto;"></div>
+              <div id="wrPlaysPicker" style="display:flex;flex-direction:column;gap:0.4rem;max-height:240px;overflow-y:auto;"></div>
             </div>
 
             <div style="display:flex;flex-direction:column;gap:0.55rem;">
@@ -537,12 +663,56 @@
         players: st.players,
         routes: st.routes,
         zones: st.zones,
+        lateralSnap: st.lateralSnap,
         draftRoute: st.draftRoute
       };
     }
 
     function redraw() {
       renderPlayToCanvas(canvas, getScene(), BASE_W, BASE_H);
+      const snapBtn = root.querySelector("#btnPbLateralSnap");
+      if (snapBtn) {
+        snapBtn.classList.toggle("tp-hidden", st.side !== "offense");
+        snapBtn.classList.toggle("active", Boolean(st.lateralSnap && st.lateralSnap.targetId));
+        snapBtn.textContent = (st.lateralSnap && st.lateralSnap.targetId)
+          ? `⚡ Snap Lateral → ${st.lateralSnap.targetId}`
+          : "⚡ Snap Lateral";
+      }
+    }
+
+    function renderTagsSelector() {
+      const wrap = root.querySelector("#pbTagsWrap");
+      const options = SITUATION_TAGS[st.side] || SITUATION_TAGS.offense;
+      wrap.innerHTML = options.map((tag) => {
+        const active = st.selectedTags.includes(tag);
+        return `<button type="button" class="pb-tag-chip ${active ? "active" : ""}" data-tag="${esc(tag)}">${esc(tag)}</button>`;
+      }).join("");
+
+      wrap.querySelectorAll(".pb-tag-chip").forEach((b) => {
+        b.addEventListener("click", () => {
+          const t = b.dataset.tag;
+          const idx = st.selectedTags.indexOf(t);
+          if (idx === -1) st.selectedTags.push(t);
+          else st.selectedTags.splice(idx, 1);
+          b.classList.toggle("active", idx === -1);
+        });
+      });
+    }
+
+    function renderRouteTextInputs() {
+      const wrap = root.querySelector("#pbRouteTextGrid");
+      wrap.innerHTML = st.players.map((p) => `
+        <div class="pb-route-text-row">
+          <span class="pb-route-text-badge" style="background:${p.fill};color:${p.text};border-color:${p.stroke === "#FFFFFF" ? "rgba(255,255,255,0.28)" : "#0A0A0A"};">${p.label}</span>
+          <input type="text" class="tp-input pb-route-txt-inp" data-pid="${p.id}" value="${esc(st.routeLabels[p.id] || "")}" placeholder="${esc(p.name)} — ex.: Go, Slant, Flat..." style="padding:0.38rem 0.65rem;font-size:0.78rem;">
+        </div>
+      `).join("");
+
+      wrap.querySelectorAll(".pb-route-txt-inp").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          st.routeLabels[inp.dataset.pid] = inp.value;
+        });
+      });
     }
 
     function renderPlayerChips() {
@@ -573,6 +743,26 @@
         `<optgroup label="Formações Padrão 5x5">${builtins.map((f, idx) => `<option value="bi:${idx}">${esc(f.name)}</option>`).join("")}</optgroup>`;
     }
 
+    function populateLibTagFilter() {
+      const sel = root.querySelector("#pbLibTagFilter");
+      const allTags = [...new Set([...SITUATION_TAGS.offense, ...SITUATION_TAGS.defense])];
+      sel.innerHTML = `<option value="">Todas as situações</option>` +
+        allTags.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+    }
+
+    /* === PONTO DE PARTIDA DA ROTA: SE HOUVER MOTION ANTERIOR DA MESMA ATLETA, SEGUE DO FIM DO MOTION! === */
+    function getStartPointForPlayer(player, kind) {
+      if (kind !== "motion") {
+        const motions = st.routes.filter((r) => normalizeLegacyPlayerId(r.playerId) === player.id && r.kind === "motion" && r.points && r.points.length >= 2);
+        if (motions.length > 0) {
+          const lastMotion = motions[motions.length - 1];
+          const endPt = lastMotion.points[lastMotion.points.length - 1];
+          return { x: endPt.x, y: endPt.y };
+        }
+      }
+      return { x: player.x, y: player.y };
+    }
+
     function finishDraftRoute() {
       if (st.draftRoute && st.draftRoute.points.length >= 2) {
         st.routes.push(st.draftRoute);
@@ -599,6 +789,22 @@
       return st.players.find((p) => p.id === st.activePlayerId) || st.players[0];
     }
 
+    function resetForNewPlay() {
+      finishDraftRoute();
+      st.editingPlayId = null;
+      root.querySelector("#pbPlayName").value = "";
+      root.querySelector("#pbNotes").value = "";
+      st.routes = [];
+      st.zones = [];
+      st.lateralSnap = null;
+      st.routeLabels = {};
+      st.selectedTags = st.side === "defense" ? ["1ª descida"] : ["1ª descida"];
+      st.draftRoute = null;
+      renderTagsSelector();
+      renderRouteTextInputs();
+      redraw();
+    }
+
     /* === INTERAÇÃO DO QUADRO (MOUSE & TOUCH) === */
     canvas.addEventListener("pointerdown", (e) => {
       canvas.setPointerCapture(e.pointerId);
@@ -618,22 +824,24 @@
         if (hit && !st.draftRoute) {
           st.activePlayerId = hit.id;
           renderPlayerChips();
+          const origin = getStartPointForPlayer(hit, st.tool);
           st.draftRoute = {
             playerId: hit.id,
             color: hit.routeColor,
             kind: st.tool,
-            points: [{ x: hit.x, y: hit.y }]
+            points: [origin]
           };
           redraw();
           return;
         }
         if (!st.draftRoute) {
           const ap = activePlayer();
+          const origin = getStartPointForPlayer(ap, st.tool);
           st.draftRoute = {
             playerId: ap.id,
             color: ap.routeColor,
             kind: st.tool,
-            points: [{ x: ap.x, y: ap.y }, pt]
+            points: [origin, pt]
           };
         } else {
           st.draftRoute.points.push(pt);
@@ -647,11 +855,12 @@
         st.activePlayerId = ap.id;
         renderPlayerChips();
         st.drawingFree = true;
+        const origin = getStartPointForPlayer(ap, "route");
         st.draftRoute = {
           playerId: ap.id,
           color: ap.routeColor,
           kind: "route",
-          points: [{ x: hit ? hit.x : pt.x, y: hit ? hit.y : pt.y }]
+          points: [origin, pt]
         };
         redraw();
         return;
@@ -704,13 +913,48 @@
       if (st.draftRoute) finishDraftRoute();
     });
 
-    /* === BOTÕES DE FERRAMENTAS === */
+    /* === MINI POP-UP: SNAP LATERAL === */
+    const snapPop = root.querySelector("#pbSnapPopup");
+    function openSnapPopup() {
+      finishDraftRoute();
+      const wrap = root.querySelector("#pbSnapTargets");
+      const targets = st.players.filter((p) => p.id !== "S");
+      wrap.innerHTML = targets.map((p) => {
+        const isSel = st.lateralSnap && st.lateralSnap.targetId === p.id;
+        return `
+          <button type="button" class="tp-btn-outline btn-pick-snap" data-tid="${p.id}" style="padding:0.65rem 0.7rem;font-size:0.8rem;${isSel ? "border-color:#DC2626;background:rgba(220,38,38,0.2);color:#fff;" : ""}">
+            <span class="pb-swatch" style="background:${p.fill};"></span>
+            <span>${p.label} (${p.name})</span>
+          </button>
+        `;
+      }).join("");
+
+      wrap.querySelectorAll(".btn-pick-snap").forEach((b) => {
+        b.addEventListener("click", () => {
+          st.lateralSnap = { targetId: b.dataset.tid };
+          snapPop.classList.remove("open");
+          redraw();
+        });
+      });
+      snapPop.classList.add("open");
+    }
+
+    root.querySelector("#btnPbLateralSnap").addEventListener("click", openSnapPopup);
+    root.querySelector("#btnPbSnapClose").addEventListener("click", () => snapPop.classList.remove("open"));
+    root.querySelector("#btnPbSnapClear").addEventListener("click", () => {
+      st.lateralSnap = null;
+      snapPop.classList.remove("open");
+      redraw();
+    });
+    snapPop.addEventListener("click", (e) => { if (e.target === snapPop) snapPop.classList.remove("open"); });
+
+    /* === FERRAMENTAS === */
     const HINTS = {
-      move: "<strong>Modo Mover Atletas:</strong> arraste qualquer atleta pelo campo para montar sua formação e depois clique em <em>Salvar Formação</em>.",
-      route: "<strong>Modo Rota (Pontos):</strong> selecione a atleta acima, clique nos pontos de quebra da rota e dê <strong>duplo clique</strong> (ou clique em <em>Finalizar Rota</em>).",
-      motion: "<strong>Modo Motion:</strong> desenha linha pontilhada de pré-snap na cor padronizada da atleta selecionada.",
-      free: "<strong>Modo Mão Livre:</strong> clique e arraste no campo para desenhar uma rota curva livre com seta automática.",
-      zone: "<strong>Modo Zona:</strong> clique e arraste no campo para criar uma zona de cobertura translúcida."
+      move: "<strong>Modo Mover Atletas:</strong> arraste qualquer atleta pelo campo para montar sua formação e clique em <em>Salvar Formação</em>.",
+      route: "<strong>Modo Rota (Pontos):</strong> selecione a atleta acima, clique nos pontos da rota e dê <strong>duplo clique</strong> (ou <em>Finalizar Rota</em>). Se houver <strong>Motion</strong> da atleta, a rota continua automaticamente da ponta do motion!",
+      motion: "<strong>Modo Motion:</strong> desenha linha pontilhada de pré-snap. Depois troque para <em>Rota (Pontos)</em> para seguir a rota a partir do fim do motion!",
+      free: "<strong>Modo Mão Livre:</strong> clique e arraste para desenhar uma rota curva livre com seta limpa.",
+      zone: "<strong>Modo Zona:</strong> clique e arraste para criar uma zona de cobertura translúcida."
     };
 
     root.querySelectorAll("[data-pbtool]").forEach((btn) => {
@@ -725,13 +969,10 @@
     root.querySelector("#btnPbFinishRoute").addEventListener("click", finishDraftRoute);
 
     root.querySelector("#btnPbUndo").addEventListener("click", () => {
-      if (st.draftRoute) {
-        st.draftRoute = null;
-      } else if (st.routes.length > 0) {
-        st.routes.pop();
-      } else if (st.zones.length > 0) {
-        st.zones.pop();
-      }
+      if (st.draftRoute) st.draftRoute = null;
+      else if (st.routes.length > 0) st.routes.pop();
+      else if (st.zones.length > 0) st.zones.pop();
+      else if (st.lateralSnap) st.lateralSnap = null;
       redraw();
     });
 
@@ -739,14 +980,11 @@
       st.draftRoute = null;
       st.routes = [];
       st.zones = [];
+      st.lateralSnap = null;
       redraw();
     });
 
-    root.querySelector("#pbTheme").addEventListener("change", (e) => {
-      st.theme = e.target.value;
-      redraw();
-    });
-
+    root.querySelector("#pbTheme").addEventListener("change", (e) => { st.theme = e.target.value; redraw(); });
     root.querySelector("#pbFormationName").addEventListener("input", redraw);
     root.querySelector("#pbPlayName").addEventListener("input", redraw);
 
@@ -757,16 +995,26 @@
       st.activePlayerId = st.players[0].id;
       st.routes = [];
       st.zones = [];
-      root.querySelector("#pbCategory").value = st.side === "defense" ? "Defesa" : "Ataque";
+      st.lateralSnap = null;
+      st.routeLabels = {};
+      st.selectedTags = ["1ª descida"];
       populateFormationSelect();
+      renderTagsSelector();
+      renderRouteTextInputs();
       renderPlayerChips();
       redraw();
     });
 
+    // AO TROCAR FORMAÇÃO: APAGA AUTOMATICAMENTE O DESENHO ANTERIOR!
     root.querySelector("#pbFormationSelect").addEventListener("change", (e) => {
       const val = e.target.value;
       if (!val) return;
       finishDraftRoute();
+      st.routes = [];
+      st.zones = [];
+      st.lateralSnap = null;
+      st.draftRoute = null;
+
       if (val.startsWith("db:")) {
         const f = st.formations.find((x) => x.id === val.slice(3));
         if (f) {
@@ -774,6 +1022,8 @@
           root.querySelector("#pbSide").value = f.side;
           st.players = clonePlayers(f.side, f.players);
           root.querySelector("#pbFormationName").value = f.name;
+          renderTagsSelector();
+          renderRouteTextInputs();
         }
       } else if (val.startsWith("bi:")) {
         const builtins = BUILTIN_FORMATIONS.filter((x) => x.side === st.side);
@@ -788,7 +1038,7 @@
       redraw();
     });
 
-    /* === SALVAR FORMAÇÃO === */
+    /* === SALVAR FORMAÇÃO & JOGADA === */
     function showFeedback(okMsg, errMsg) {
       const ok = root.querySelector("#pbSaveOk");
       const err = root.querySelector("#pbSaveErr");
@@ -814,7 +1064,6 @@
       }
     });
 
-    /* === SALVAR JOGADA NO PLAYBOOK (BANCO + JPEG NO STORAGE) === */
     root.querySelector("#btnPbSavePlay").addEventListener("click", async () => {
       finishDraftRoute();
       const name = root.querySelector("#pbPlayName").value.trim();
@@ -825,17 +1074,26 @@
       btn.disabled = true;
       btn.textContent = "Salvando jogada...";
       try {
-        // Gera JPEG HD da jogada para salvar no Storage e exibir instantaneamente no Portal da Atleta
         const expCanvas = document.createElement("canvas");
         renderPlayToCanvas(expCanvas, getScene(), 1200, 768);
         const blob = await new Promise((resolve) => expCanvas.toBlob(resolve, "image/jpeg", 0.92));
         const imageUrl = await PS.uploadTeamMedia("playbooks", blob, `${name}.jpg`, "image/jpeg");
 
+        const sideLabel = st.side === "defense" ? "Defesa" : "Ataque";
+        const tagsClean = [...st.selectedTags];
+        const categorySummary = tagsClean.length ? `${sideLabel} • ${tagsClean.join(", ")}` : sideLabel;
+
+        // Monta resumo limpo das rotas por texto (se preenchidas)
+        const cleanRouteLabels = {};
+        Object.entries(st.routeLabels).forEach(([k, v]) => {
+          if (String(v || "").trim()) cleanRouteLabels[k] = String(v).trim();
+        });
+
         const saved = await PS.savePlay({
           id: st.editingPlayId,
           name,
           formation_name: formationName,
-          category: root.querySelector("#pbCategory").value,
+          category: categorySummary,
           side: st.side,
           notes: root.querySelector("#pbNotes").value,
           image_url: imageUrl,
@@ -845,7 +1103,10 @@
             theme: st.theme,
             players: st.players.map((p) => ({ id: p.id, x: Math.round(p.x), y: Math.round(p.y) })),
             routes: st.routes,
-            zones: st.zones
+            zones: st.zones,
+            lateralSnap: st.lateralSnap,
+            tags: tagsClean,
+            routeLabels: cleanRouteLabels
           }
         });
         st.editingPlayId = saved.id;
@@ -859,17 +1120,9 @@
       }
     });
 
-    root.querySelector("#btnPbNewBlank").addEventListener("click", () => {
-      st.editingPlayId = null;
-      root.querySelector("#pbPlayName").value = "";
-      root.querySelector("#pbNotes").value = "";
-      st.routes = [];
-      st.zones = [];
-      st.draftRoute = null;
-      redraw();
-    });
+    root.querySelector("#btnPbNewBlank").addEventListener("click", resetForNewPlay);
 
-    /* === EXPORTAR JPEG COM TAMANHO ESPECÍFICO === */
+    /* === EXPORTAR JPEG === */
     root.querySelectorAll("[data-expres]").forEach((b) => {
       b.addEventListener("click", () => {
         const [w, h] = b.dataset.expres.split("x");
@@ -889,6 +1142,13 @@
     });
 
     /* === SUB-ABA 2: CONSULTAR JOGADAS & FORMAÇÕES === */
+    function extractPlayTags(p) {
+      const cd = p.canvas_data || {};
+      if (Array.isArray(cd.tags) && cd.tags.length) return cd.tags;
+      if (p.category) return [p.category];
+      return [];
+    }
+
     function renderLibrary() {
       const fWrap = root.querySelector("#pbFormationsLibrary");
       if (st.formations.length === 0) {
@@ -907,13 +1167,14 @@
           b.addEventListener("click", () => {
             const f = st.formations.find((x) => x.id === b.dataset.id);
             if (!f) return;
+            resetForNewPlay();
             st.side = f.side;
             root.querySelector("#pbSide").value = f.side;
             st.players = clonePlayers(f.side, f.players);
             root.querySelector("#pbFormationName").value = f.name;
-            st.routes = [];
-            st.zones = [];
             populateFormationSelect();
+            renderTagsSelector();
+            renderRouteTextInputs();
             renderPlayerChips();
             redraw();
             switchSubtab("designer");
@@ -931,38 +1192,51 @@
 
       const pWrap = root.querySelector("#pbPlaysLibrary");
       const q = root.querySelector("#pbLibSearch").value.trim().toLowerCase();
-      const cat = root.querySelector("#pbLibCatFilter").value;
+      const sideF = root.querySelector("#pbLibSideFilter").value;
+      const tagF = root.querySelector("#pbLibTagFilter").value;
+
       const filtered = st.plays.filter((p) => {
-        if (cat && p.category !== cat) return false;
+        const pSide = (p.canvas_data && p.canvas_data.side) || p.side || "offense";
+        if (sideF && pSide !== sideF) return false;
+        const tags = extractPlayTags(p);
+        if (tagF && !tags.some((t) => t.toLowerCase() === tagF.toLowerCase()) && !String(p.category || "").toLowerCase().includes(tagF.toLowerCase())) return false;
         if (!q) return true;
-        return [p.name, p.formation_name, p.category, p.notes].join(" ").toLowerCase().includes(q);
+        return [p.name, p.formation_name, p.category, p.notes, tags.join(" ")].join(" ").toLowerCase().includes(q);
       });
 
       if (filtered.length === 0) {
-        pWrap.innerHTML = `<div class="tp-empty" style="grid-column:1/-1;">Nenhuma jogada salva encontrada. Desenhe uma jogada na primeira aba e clique em Salvar!</div>`;
+        pWrap.innerHTML = `<div class="tp-empty" style="grid-column:1/-1;">Nenhuma jogada salva encontrada para este filtro.</div>`;
         return;
       }
 
-      pWrap.innerHTML = filtered.map((p) => `
-        <article class="pb-play-card">
-          <div class="pb-play-img-wrap">
-            ${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="tp-empty">Sem imagem</div>`}
-          </div>
-          <div class="pb-play-body">
-            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-              <span class="nf-badge nf-badge--gold">${esc(p.formation_name || "Formação")}</span>
-              <span class="nf-badge nf-badge--playbook">${esc(p.category)}</span>
+      pWrap.innerHTML = filtered.map((p) => {
+        const tags = extractPlayTags(p);
+        const cd = p.canvas_data || {};
+        const rl = cd.routeLabels || {};
+        const rlSummary = Object.entries(rl).map(([k, v]) => `<strong>${esc(k)}:</strong> ${esc(v)}`).join(" • ");
+        return `
+          <article class="pb-play-card">
+            <div class="pb-play-img-wrap">
+              ${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="tp-empty">Sem imagem</div>`}
             </div>
-            <div class="pb-play-title">${esc(p.name)}</div>
-            ${p.notes ? `<div style="font-size:0.78rem;color:#A3A3A3;line-height:1.45;">${esc(p.notes)}</div>` : ""}
-            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:auto;padding-top:0.65rem;">
-              <button type="button" class="pb-tool-btn btn-edit-play" data-id="${p.id}">Editar</button>
-              <button type="button" class="pb-tool-btn btn-jpg-play" data-id="${p.id}">JPEG</button>
-              <button type="button" class="pb-tool-btn btn-del-play" data-id="${p.id}" style="color:#FCA5A5;">Excluir</button>
+            <div class="pb-play-body">
+              <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                <span class="nf-badge nf-badge--gold">${esc(p.formation_name || "Formação")}</span>
+                ${tags.slice(0, 3).map((t) => `<span class="nf-badge nf-badge--playbook">${esc(t)}</span>`).join("")}
+                ${tags.length > 3 ? `<span class="nf-badge" style="background:rgba(255,255,255,0.08);color:#ccc;">+${tags.length - 3}</span>` : ""}
+              </div>
+              <div class="pb-play-title">${esc(p.name)}</div>
+              ${rlSummary ? `<div style="font-size:0.74rem;color:#CBD5E1;line-height:1.4;">${rlSummary}</div>` : ""}
+              ${p.notes ? `<div style="font-size:0.76rem;color:#94A3B8;line-height:1.4;">${esc(p.notes)}</div>` : ""}
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:auto;padding-top:0.65rem;">
+                <button type="button" class="pb-tool-btn btn-edit-play" data-id="${p.id}">Editar</button>
+                <button type="button" class="pb-tool-btn btn-jpg-play" data-id="${p.id}">JPEG</button>
+                <button type="button" class="pb-tool-btn btn-del-play" data-id="${p.id}" style="color:#FCA5A5;">Excluir</button>
+              </div>
             </div>
-          </div>
-        </article>
-      `).join("");
+          </article>
+        `;
+      }).join("");
 
       pWrap.querySelectorAll(".btn-edit-play").forEach((b) => {
         b.addEventListener("click", () => {
@@ -976,12 +1250,16 @@
           root.querySelector("#pbTheme").value = st.theme;
           root.querySelector("#pbFormationName").value = p.formation_name || "";
           root.querySelector("#pbPlayName").value = p.name || "";
-          root.querySelector("#pbCategory").value = p.category || "Ataque";
           root.querySelector("#pbNotes").value = p.notes || "";
           st.players = clonePlayers(st.side, cd.players);
           st.routes = JSON.parse(JSON.stringify(cd.routes || []));
           st.zones = JSON.parse(JSON.stringify(cd.zones || []));
+          st.lateralSnap = cd.lateralSnap ? { ...cd.lateralSnap } : null;
+          st.selectedTags = Array.isArray(cd.tags) ? [...cd.tags] : [];
+          st.routeLabels = cd.routeLabels ? { ...cd.routeLabels } : {};
           populateFormationSelect();
+          renderTagsSelector();
+          renderRouteTextInputs();
           renderPlayerChips();
           redraw();
           switchSubtab("designer");
@@ -1003,7 +1281,8 @@
             playName: p.name,
             players: clonePlayers(cd.side || p.side || "offense", cd.players),
             routes: cd.routes || [],
-            zones: cd.zones || []
+            zones: cd.zones || [],
+            lateralSnap: cd.lateralSnap || null
           }, w, h);
           downloadDataUrl(expC.toDataURL("image/jpeg", 0.94), `${p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${w}x${h}.jpg`);
         });
@@ -1019,10 +1298,31 @@
     }
 
     root.querySelector("#pbLibSearch").addEventListener("input", renderLibrary);
-    root.querySelector("#pbLibCatFilter").addEventListener("change", renderLibrary);
-    root.querySelector("#btnPbGoCreate").addEventListener("click", () => switchSubtab("designer"));
+    root.querySelector("#pbLibSideFilter").addEventListener("change", renderLibrary);
+    root.querySelector("#pbLibTagFilter").addEventListener("change", renderLibrary);
 
-    /* === SUB-ABA 3: GERADOR DE WRIST (TAMANHO EM CM × QUANTAS POR PÁGINA A4) === */
+    // CORRIGIDO: "+ Criar Nova Jogada" agora LIMPA tudo e inicia uma jogada nova sem sobrescrever a anterior!
+    root.querySelector("#btnPbGoCreate").addEventListener("click", () => {
+      resetForNewPlay();
+      switchSubtab("designer");
+    });
+
+    /* === SUB-ABA 3: GERADOR DE WRIST (3 LAYOUTS LIMPOS + ZOOM NAS ROTAS) === */
+    function fitTextToWidth(ctx, text, maxWidth, startSize, minSize, weight = "800") {
+      let sz = startSize;
+      ctx.font = `${weight} ${sz}px Montserrat, Arial, sans-serif`;
+      while (sz > minSize && ctx.measureText(text).width > maxWidth) {
+        sz -= 1;
+        ctx.font = `${weight} ${sz}px Montserrat, Arial, sans-serif`;
+      }
+      let out = text;
+      while (out.length > 3 && ctx.measureText(out).width > maxWidth) {
+        out = out.slice(0, -1);
+      }
+      if (out !== text) out = out.trimEnd() + "…";
+      return { text: out, size: sz };
+    }
+
     function renderWristPicker() {
       const picker = root.querySelector("#wrPlaysPicker");
       if (st.plays.length === 0) {
@@ -1061,26 +1361,35 @@
       renderWristPreview();
     }
 
-    function drawSingleWristToCanvas(targetCanvas, playsList, wristTitle, cols, rows, pxW, pxH) {
+    function drawSingleWristToCanvas(targetCanvas, playsList, wristTitle, cols, rows, pxW, pxH, layoutStyle = "minimal") {
       targetCanvas.width = pxW;
       targetCanvas.height = pxH;
       const ctx = targetCanvas.getContext("2d");
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(0, 0, pxW, pxH);
 
-      const headerH = Math.round(pxH * 0.11);
-      ctx.fillStyle = "#0A0A0A";
-      ctx.fillRect(0, 0, pxW, headerH);
-      ctx.fillStyle = "#F2C94C";
-      ctx.font = `900 ${Math.max(10, Math.round(headerH * 0.56))}px Montserrat, Arial, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText((wristTitle || "TREMEMBÉ BIG VALLEY").toUpperCase(), pxW / 2, headerH / 2);
+      // Cabeçalho compacto e proporcional (sem texto gigante!)
+      const hasTitle = Boolean(wristTitle);
+      const headerH = hasTitle ? Math.max(14, Math.round(pxH * 0.075)) : 0;
+      if (hasTitle) {
+        ctx.fillStyle = "#0A0A0A";
+        ctx.fillRect(0, 0, pxW, headerH);
+        ctx.fillStyle = "#D4A017";
+        ctx.fillRect(0, headerH - Math.max(1, Math.round(pxH * 0.006)), pxW, Math.max(1, Math.round(pxH * 0.006)));
+
+        const fit = fitTextToWidth(ctx, wristTitle.toUpperCase(), pxW - 14, Math.round(headerH * 0.62), 7, "800");
+        ctx.fillStyle = "#F2C94C";
+        ctx.font = `800 ${fit.size}px Montserrat, Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(fit.text, pxW / 2, headerH / 2);
+      }
 
       const bodyH = pxH - headerH;
       const cellW = pxW / cols;
       const cellH = bodyH / rows;
       const totalSlots = cols * rows;
+      const accentColors = ["#D4A017", "#0284C7", "#16A34A", "#9333EA", "#EA580C", "#DC2626"];
 
       const tmpCanvas = document.createElement("canvas");
       for (let i = 0; i < totalSlots; i++) {
@@ -1090,21 +1399,72 @@
         const y = headerH + r * cellH;
 
         ctx.strokeStyle = "#CBD5E1";
-        ctx.lineWidth = Math.max(1, pxW / 400);
+        ctx.lineWidth = Math.max(1, pxW / 550);
         ctx.strokeRect(x, y, cellW, cellH);
 
         const play = playsList[i];
         if (!play) continue;
 
-        const barH = Math.round(cellH * 0.22);
-        ctx.fillStyle = "#1E293B";
-        ctx.fillRect(x + 1, y + 1, cellW - 2, barH);
-        ctx.fillStyle = "#F2C94C";
-        ctx.font = `800 ${Math.max(8, Math.round(barH * 0.58))}px Montserrat, Arial, sans-serif`;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        const label = `#${i + 1} ${play.name}`.slice(0, 22);
-        ctx.fillText(label, x + 5, y + 1 + barH / 2);
+        let barH = Math.max(13, Math.round(cellH * 0.145));
+
+        if (layoutStyle === "minimal") {
+          // Layout 1: Minimalista Limpo (badge pequeno #1 + nome discreto no topo, máximo espaço p/ rotas)
+          barH = Math.max(12, Math.round(cellH * 0.135));
+          ctx.fillStyle = "#F8FAFC";
+          ctx.fillRect(x + 1, y + 1, cellW - 2, barH);
+          ctx.fillStyle = "#E2E8F0";
+          ctx.fillRect(x + 1, y + barH, cellW - 2, 1);
+
+          const numBoxW = Math.max(16, Math.round(barH * 1.35));
+          ctx.fillStyle = "#0A0A0A";
+          ctx.fillRect(x + 1, y + 1, numBoxW, barH - 1);
+          ctx.fillStyle = "#F2C94C";
+          ctx.font = `900 ${Math.max(7, Math.round(barH * 0.58))}px Montserrat, Arial, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(i + 1), x + 1 + numBoxW / 2, y + 1 + barH / 2);
+
+          const fit = fitTextToWidth(ctx, play.name, cellW - numBoxW - 10, Math.round(barH * 0.56), 6, "800");
+          ctx.fillStyle = "#0F172A";
+          ctx.font = `800 ${fit.size}px Montserrat, Arial, sans-serif`;
+          ctx.textAlign = "left";
+          ctx.fillText(fit.text, x + numBoxW + 5, y + 1 + barH / 2);
+        } else if (layoutStyle === "tactical") {
+          // Layout 3: Card Tático (faixa colorida + nome + formação no canto)
+          barH = Math.max(14, Math.round(cellH * 0.16));
+          const acc = accentColors[i % accentColors.length];
+          ctx.fillStyle = acc;
+          ctx.fillRect(x + 1, y + 1, cellW - 2, Math.max(2, Math.round(barH * 0.18)));
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(x + 1, y + Math.max(2, Math.round(barH * 0.18)) + 1, cellW - 2, barH - Math.max(2, Math.round(barH * 0.18)));
+
+          const label = `#${i + 1} ${play.name}`;
+          const fit = fitTextToWidth(ctx, label, cellW * 0.68, Math.round(barH * 0.52), 6, "800");
+          ctx.fillStyle = "#0F172A";
+          ctx.font = `800 ${fit.size}px Montserrat, Arial, sans-serif`;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(fit.text, x + 4, y + barH * 0.6);
+
+          if (play.formation_name) {
+            const fitF = fitTextToWidth(ctx, play.formation_name, cellW * 0.28, Math.round(barH * 0.42), 5, "700");
+            ctx.fillStyle = "#64748B";
+            ctx.font = `700 ${fitF.size}px Montserrat, Arial, sans-serif`;
+            ctx.textAlign = "right";
+            ctx.fillText(fitF.text, x + cellW - 4, y + barH * 0.6);
+          }
+        } else {
+          // Layout 2: Clássico Fino (barra escura compacta sem estourar texto)
+          ctx.fillStyle = "#111827";
+          ctx.fillRect(x + 1, y + 1, cellW - 2, barH);
+          const label = `#${i + 1} ${play.name}`;
+          const fit = fitTextToWidth(ctx, label, cellW - 10, Math.round(barH * 0.55), 6, "800");
+          ctx.fillStyle = "#F2C94C";
+          ctx.font = `800 ${fit.size}px Montserrat, Arial, sans-serif`;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(fit.text, x + 5, y + 1 + barH / 2);
+        }
 
         const cd = play.canvas_data || {};
         renderPlayToCanvas(tmpCanvas, {
@@ -1114,15 +1474,19 @@
           playName: play.name,
           players: clonePlayers(cd.side || play.side || "offense", cd.players),
           routes: cd.routes || [],
-          zones: cd.zones || []
-        }, Math.max(240, Math.round(cellW * 2)), Math.max(150, Math.round((cellH - barH) * 2)), { hideHeader: true, hideWatermark: true });
+          zones: cd.zones || [],
+          lateralSnap: cd.lateralSnap || null
+        }, Math.max(360, Math.round(cellW * 2.4)), Math.max(240, Math.round((cellH - barH) * 2.4)), {
+          hideHeader: true,
+          hideWatermark: true,
+          wristMode: true
+        });
 
         ctx.drawImage(tmpCanvas, x + 2, y + barH + 2, cellW - 4, cellH - barH - 4);
       }
 
-      // Borda externa pontilhada para recorte
       ctx.strokeStyle = "#0A0A0A";
-      ctx.lineWidth = Math.max(1.5, pxW / 300);
+      ctx.lineWidth = Math.max(1.4, pxW / 380);
       ctx.strokeRect(0, 0, pxW, pxH);
     }
 
@@ -1132,11 +1496,12 @@
       const [cols, rows] = (root.querySelector("#wrGrid").value || "3x2").split("x").map(Number);
       const perPage = Math.max(1, parseInt(root.querySelector("#wrPerPage").value, 10) || 4);
       const title = root.querySelector("#wrTitle").value.trim();
+      const layoutStyle = root.querySelector("#wrLayout").value || "minimal";
       const playsList = st.wristSelectedIds.map((id) => st.plays.find((p) => p.id === id)).filter(Boolean);
-      return { wCm, hCm, cols, rows, perPage, title, playsList };
+      return { wCm, hCm, cols, rows, perPage, title, layoutStyle, playsList };
     }
 
-    function renderWristSheetToCanvas(sheetCanvas, dpi = 96) {
+    function renderWristSheetToCanvas(sheetCanvas, dpi = 110) {
       const cfg = getWristConfig();
       const pxPerCm = dpi / 2.54;
       const a4W = Math.round(21.0 * pxPerCm);
@@ -1148,8 +1513,8 @@
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(0, 0, a4W, a4H);
 
-      const margin = Math.round(0.8 * pxPerCm);
-      const gap = Math.round(0.5 * pxPerCm);
+      const margin = Math.round(0.7 * pxPerCm);
+      const gap = Math.round(0.45 * pxPerCm);
       const wPx = Math.round(cfg.wCm * pxPerCm);
       const hPx = Math.round(cfg.hCm * pxPerCm);
 
@@ -1159,42 +1524,40 @@
       const drawCount = Math.min(cfg.perPage, maxCapacity);
 
       const singleCanvas = document.createElement("canvas");
-      drawSingleWristToCanvas(singleCanvas, cfg.playsList, cfg.title, cfg.cols, cfg.rows, wPx, hPx);
+      drawSingleWristToCanvas(singleCanvas, cfg.playsList, cfg.title, cfg.cols, cfg.rows, wPx, hPx, cfg.layoutStyle);
 
       const usedCols = Math.min(maxCols, drawCount);
-      const usedRows = Math.ceil(drawCount / usedCols);
       const totalGridW = usedCols * wPx + (usedCols - 1) * gap;
       const startX = Math.max(margin, Math.round((a4W - totalGridW) / 2));
-      const startY = margin;
 
       for (let i = 0; i < drawCount; i++) {
         const c = i % usedCols;
         const r = Math.floor(i / usedCols);
         const x = startX + c * (wPx + gap);
-        const y = startY + r * (hPx + gap);
+        const y = margin + r * (hPx + gap);
         ctx.drawImage(singleCanvas, x, y, wPx, hPx);
       }
 
-      return { cfg, drawCount, maxCapacity, usedCols, usedRows, startX, startY, gap, pxPerCm };
+      return { cfg, drawCount, maxCapacity };
     }
 
     function renderWristPreview() {
       const prevCanvas = root.querySelector("#wrPreviewCanvas");
-      const info = renderWristSheetToCanvas(prevCanvas, 96);
+      const info = renderWristSheetToCanvas(prevCanvas, 110);
       root.querySelector("#wrFitInfo").textContent =
         `${info.drawCount} wrist(s) de ${info.cfg.wCm}×${info.cfg.hCm} cm na folha A4 (cabem até ${info.maxCapacity} nesse tamanho)`;
     }
 
-    ["#wrTitle", "#wrWidthCm", "#wrHeightCm", "#wrGrid", "#wrPerPage"].forEach((sel) => {
+    ["#wrTitle", "#wrLayout", "#wrWidthCm", "#wrHeightCm", "#wrGrid", "#wrPerPage"].forEach((sel) => {
       root.querySelector(sel).addEventListener("input", renderWristPreview);
       root.querySelector(sel).addEventListener("change", renderWristPreview);
     });
 
     root.querySelector("#btnWrExportJpeg").addEventListener("click", () => {
       const hiCanvas = document.createElement("canvas");
-      const info = renderWristSheetToCanvas(hiCanvas, 240);
+      const info = renderWristSheetToCanvas(hiCanvas, 260);
       downloadDataUrl(
-        hiCanvas.toDataURL("image/jpeg", 0.95),
+        hiCanvas.toDataURL("image/jpeg", 0.96),
         `wrist-big-valley-${info.cfg.wCm}x${info.cfg.hCm}cm-${info.drawCount}por-pagina.jpg`
       );
     });
@@ -1209,15 +1572,24 @@
       const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       const wMm = cfg.wCm * 10;
       const hMm = cfg.hCm * 10;
-      const marginMm = 8;
-      const gapMm = 5;
+      const marginMm = 7;
+      const gapMm = 4.5;
       const maxCols = Math.max(1, Math.floor((210 - marginMm * 2 + gapMm) / (wMm + gapMm)));
       const maxRows = Math.max(1, Math.floor((297 - marginMm * 2 + gapMm) / (hMm + gapMm)));
       const drawCount = Math.min(cfg.perPage, maxCols * maxRows);
 
       const singleCanvas = document.createElement("canvas");
-      drawSingleWristToCanvas(singleCanvas, cfg.playsList, cfg.title, cfg.cols, cfg.rows, Math.round(cfg.wCm * 118), Math.round(cfg.hCm * 118));
-      const imgData = singleCanvas.toDataURL("image/jpeg", 0.95);
+      drawSingleWristToCanvas(
+        singleCanvas,
+        cfg.playsList,
+        cfg.title,
+        cfg.cols,
+        cfg.rows,
+        Math.round(cfg.wCm * 130),
+        Math.round(cfg.hCm * 130),
+        cfg.layoutStyle
+      );
+      const imgData = singleCanvas.toDataURL("image/jpeg", 0.96);
 
       const usedCols = Math.min(maxCols, drawCount);
       const totalGridW = usedCols * wMm + (usedCols - 1) * gapMm;
@@ -1262,6 +1634,9 @@
     }
 
     populateFormationSelect();
+    populateLibTagFilter();
+    renderTagsSelector();
+    renderRouteTextInputs();
     renderPlayerChips();
     redraw();
 
@@ -1275,17 +1650,15 @@
     const root = document.getElementById(containerId);
     if (!root) return;
 
-    const st = { plays: [], cat: "", search: "" };
+    const st = { plays: [], side: "", tag: "", search: "" };
 
     root.innerHTML = `
       <div class="tp-toolbar">
         <div class="tp-toolbar-left">
-          <input type="search" id="apbSearch" class="tp-input" style="max-width:260px;padding:0.5rem 0.85rem;font-size:0.84rem;" placeholder="Buscar jogada ou formação...">
-          <button type="button" class="tp-pill active" data-apbcat="">Todas</button>
-          <button type="button" class="tp-pill" data-apbcat="Ataque">Ataque</button>
-          <button type="button" class="tp-pill" data-apbcat="Defesa">Defesa</button>
-          <button type="button" class="tp-pill" data-apbcat="Red Zone">Red Zone</button>
-          <button type="button" class="tp-pill" data-apbcat="Extra Point">Extra Point</button>
+          <input type="search" id="apbSearch" class="tp-input" style="max-width:250px;padding:0.5rem 0.85rem;font-size:0.84rem;" placeholder="Buscar jogada, formação ou tag...">
+          <button type="button" class="tp-pill active" data-apbside="">Todas</button>
+          <button type="button" class="tp-pill" data-apbside="offense">Ataque</button>
+          <button type="button" class="tp-pill" data-apbside="defense">Defesa</button>
         </div>
       </div>
       <div class="pb-gallery-grid" id="apbGrid"><div class="tp-empty" style="grid-column:1/-1;">Carregando Playbooks...</div></div>
@@ -1298,6 +1671,7 @@
           <div style="background:#fff;border-radius:12px;overflow:hidden;margin-bottom:1rem;">
             <img id="apbModalImg" src="" alt="" style="width:100%;height:auto;display:block;">
           </div>
+          <div id="apbModalRoutes" style="margin-bottom:0.85rem;font-size:0.84rem;color:#E2E8F0;line-height:1.55;"></div>
           <p id="apbModalNotes" class="nf-hero-desc" style="margin-bottom:1rem;"></p>
           <a id="apbModalDownload" href="#" download class="tp-btn-gold">Baixar Imagem da Jogada (JPEG) →</a>
         </div>
@@ -1313,9 +1687,11 @@
       const grid = root.querySelector("#apbGrid");
       const q = st.search.trim().toLowerCase();
       const filtered = st.plays.filter((p) => {
-        if (st.cat && p.category !== st.cat) return false;
+        const pSide = (p.canvas_data && p.canvas_data.side) || p.side || "offense";
+        if (st.side && pSide !== st.side) return false;
         if (!q) return true;
-        return [p.name, p.formation_name, p.category, p.notes].join(" ").toLowerCase().includes(q);
+        const tags = (p.canvas_data && Array.isArray(p.canvas_data.tags)) ? p.canvas_data.tags.join(" ") : "";
+        return [p.name, p.formation_name, p.category, p.notes, tags].join(" ").toLowerCase().includes(q);
       });
 
       if (filtered.length === 0) {
@@ -1323,33 +1699,47 @@
         return;
       }
 
-      grid.innerHTML = filtered.map((p) => `
-        <article class="pb-play-card" data-pid="${p.id}" style="cursor:pointer;">
-          <div class="pb-play-img-wrap">
-            ${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="tp-empty">Sem imagem</div>`}
-          </div>
-          <div class="pb-play-body">
-            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-              <span class="nf-badge nf-badge--gold">${esc(p.formation_name || "Formação")}</span>
-              <span class="nf-badge nf-badge--playbook">${esc(p.category)}</span>
+      grid.innerHTML = filtered.map((p) => {
+        const tags = (p.canvas_data && Array.isArray(p.canvas_data.tags) && p.canvas_data.tags.length)
+          ? p.canvas_data.tags
+          : [p.category || "Ataque"];
+        return `
+          <article class="pb-play-card" data-pid="${p.id}" style="cursor:pointer;">
+            <div class="pb-play-img-wrap">
+              ${p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="tp-empty">Sem imagem</div>`}
             </div>
-            <div class="pb-play-title">${esc(p.name)}</div>
-            ${p.notes ? `<div style="font-size:0.78rem;color:#A3A3A3;">${esc(p.notes)}</div>` : ""}
-          </div>
-        </article>
-      `).join("");
+            <div class="pb-play-body">
+              <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                <span class="nf-badge nf-badge--gold">${esc(p.formation_name || "Formação")}</span>
+                ${tags.slice(0, 3).map((t) => `<span class="nf-badge nf-badge--playbook">${esc(t)}</span>`).join("")}
+              </div>
+              <div class="pb-play-title">${esc(p.name)}</div>
+              ${p.notes ? `<div style="font-size:0.78rem;color:#A3A3A3;">${esc(p.notes)}</div>` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
 
       grid.querySelectorAll(".pb-play-card").forEach((c) => {
         c.addEventListener("click", () => {
           const p = st.plays.find((x) => x.id === c.dataset.pid);
           if (!p) return;
+          const cd = p.canvas_data || {};
+          const tags = Array.isArray(cd.tags) && cd.tags.length ? cd.tags : [p.category || "Ataque"];
           root.querySelector("#apbModalBadges").innerHTML = `
             <span class="nf-badge nf-badge--gold">Formação: ${esc(p.formation_name || "—")}</span>
-            <span class="nf-badge nf-badge--playbook">${esc(p.category)}</span>
+            ${tags.map((t) => `<span class="nf-badge nf-badge--playbook">${esc(t)}</span>`).join("")}
           `;
           root.querySelector("#apbModalTitle").textContent = p.name;
           root.querySelector("#apbModalImg").src = p.image_url || "";
-          root.querySelector("#apbModalNotes").textContent = p.notes || "Sem observações adicionais.";
+
+          const rl = cd.routeLabels || {};
+          const rlEntries = Object.entries(rl).filter(([, v]) => v);
+          root.querySelector("#apbModalRoutes").innerHTML = rlEntries.length
+            ? `<strong style="color:#F2C94C;">Rotas:</strong> ` + rlEntries.map(([k, v]) => `<strong>${esc(k)}:</strong> ${esc(v)}`).join(" &nbsp;|&nbsp; ")
+            : "";
+
+          root.querySelector("#apbModalNotes").textContent = p.notes || "";
           const dl = root.querySelector("#apbModalDownload");
           dl.href = p.image_url || "#";
           dl.download = `${p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.jpg`;
@@ -1360,11 +1750,11 @@
     }
 
     root.querySelector("#apbSearch").addEventListener("input", (e) => { st.search = e.target.value; renderGrid(); });
-    root.querySelectorAll("[data-apbcat]").forEach((b) => {
+    root.querySelectorAll("[data-apbside]").forEach((b) => {
       b.addEventListener("click", () => {
-        root.querySelectorAll("[data-apbcat]").forEach((x) => x.classList.remove("active"));
+        root.querySelectorAll("[data-apbside]").forEach((x) => x.classList.remove("active"));
         b.classList.add("active");
-        st.cat = b.dataset.apbcat;
+        st.side = b.dataset.apbside;
         renderGrid();
       });
     });
